@@ -1,0 +1,67 @@
+name: Native binaries
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            target: linux-x86_64
+            digest: 22bc7b4896607dfc0d69dab91db54416b94367b81646e77d12054f682866ec9a
+          - runner: ubuntu-24.04-arm
+            target: linux-arm64
+            digest: d91624e00ac7560d213b17b6e0e44bd147710971a15a4fbd6985bf6efb506d7e
+          - runner: macos-15
+            target: macos-arm64
+            digest: f211878a859e2c230a952092a10b07979783afc18d68ab321f4ea927c3e34355
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    env:
+      TARGET: ${{ matrix.target }}
+      DIGEST: ${{ matrix.digest }}
+    steps:
+      - name: Build on target architecture
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/slashml/blood-web.git src
+          cd src
+          git checkout --detach "$GITHUB_SHA"
+          mkdir .blood
+          curl --retry 3 -fsSL "https://github.com/anomalyco/blood/releases/download/v0.0.23/blood-0.0.23-$TARGET.tar.gz" -o compiler.tar.gz
+          echo "$DIGEST  compiler.tar.gz" | shasum -a 256 -c -
+          tar -xzf compiler.tar.gz -C .blood
+          export PATH="$PWD/.blood:$PATH"
+          if [[ $RUNNER_OS == Linux ]]; then
+            clang-18 --version || { sudo apt-get update && sudo apt-get install -y clang-18; }
+          fi
+          ./build.sh
+          file blood-html
+          if [[ $RUNNER_OS == macOS ]]; then
+            codesign --force --sign - blood-html
+            codesign --verify blood-html
+            otool -L blood-html
+          else
+            ldd blood-html || file blood-html | grep -q 'statically linked'
+          fi
+      - name: Package and test the extracted executable
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir package smoke
+          cp src/{index.html,hello.html,LICENSE,BLOOD-LICENSE} package/
+          cp src/blood-html package/blood-web
+          tar -czf "blood-web-$TARGET.tar.gz" -C package blood-web index.html hello.html LICENSE BLOOD-LICENSE
+          tar -xzf "blood-web-$TARGET.tar.gz" -C smoke
+          cp src/test.sh smoke/
+          cd smoke
+          ln -s blood-web blood-html
+          ./test.sh
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: blood-web-${{ matrix.target }}
+          path: blood-web-*.tar.gz
+          if-no-files-found: error
