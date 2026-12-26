@@ -140,6 +140,16 @@ On the full 85,308-byte site, Blood served **19,557 requests/s** versus **20,715
 
 These are medians from three short loopback trials on one Google Cloud Shell machine. We verified identical bodies before timing. [Read the story, setup and p99 latencies](docs/README.md) · [Raw trials](docs/trials.txt)
 
+![Blood handled 2.73 times as many requests per second as Node HTTP for the same 922-byte llms.txt file](assets/benchmarks/blood-llms-benchmark.jpg)
+
+### Mobile page loads
+
+On December 26, 2026, Lighthouse Metrics tested our Cloud Run URL twice from the US. Blood HTML scored **87/100** in both runs, with a **1.3 s Largest Contentful Paint**. Each project served its own documentation, so differences in content, assets and hosting all affect the results. Click either screenshot to open the full report.
+
+[![Mobile performance scores for Blood HTML (87), Astro Starlight (99) and Blume (89)](assets/benchmarks/starlight-blume.jpg)](https://lighthouse-metrics.com/lighthouse/compare/9115f108-3b29-4896-ac8d-de4e1a050580)
+
+[![Mobile performance scores for Blood HTML (87), GitBook (48) and Mintlify (71)](assets/benchmarks/gitbook-mintlify.jpg)](https://lighthouse-metrics.com/lighthouse/compare/a28e906d-8e56-4b06-8b72-5e8d7d0d40eb)
+
 ### Small HTML fixture
 
 The following comparison ran on a different host with a much smaller response. Compare servers within each test.
