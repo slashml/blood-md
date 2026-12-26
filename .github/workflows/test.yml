@@ -1,0 +1,43 @@
+name: Test
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Clone the public repository at this revision
+        run: |
+          git clone https://github.com/slashml/blood-md.git
+          cd blood-md
+          git fetch origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
+      - name: Build from the quick start
+        working-directory: blood-md
+        run: |
+          clang-18 --version
+          ./install-linux.sh .blood
+          export PATH="$PWD/.blood:$PATH"
+          ./build.sh
+      - name: Verify the README examples
+        working-directory: blood-md
+        run: |
+          set -eu
+          ./blood-md --help | grep Usage
+          ./blood-md README.md &
+          pid=$!
+          trap 'kill "$pid" || true' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:8080/ -o /tmp/page
+          grep -q '<h1.*>blood-md</h1>' /tmp/page
+          curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/ | cmp - README.md
+          curl -fsS http://127.0.0.1:8080/index.md | cmp - README.md
+          kill "$pid"
+          wait "$pid" || true
+          PORT=9090 ./blood-md README.md --raw &
+          pid=$!
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:9090/ | cmp - README.md
+          curl -fsS http://127.0.0.1:9090/index.html | cmp - /tmp/page
+      - name: Run the HTTP smoke tests
+        working-directory: blood-md
+        run: ./test.sh

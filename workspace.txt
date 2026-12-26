@@ -1,0 +1,3 @@
+Workspace {
+ members: ["std", "pkg/html", "pkg/schedule", "pkg/tls", "pkg/tls/io", "pkg/http", "pkg/verify", "pkg/ansi", "pkg/md", "docs"]
+}
