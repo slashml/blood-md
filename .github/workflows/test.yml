@@ -60,4 +60,4 @@ jobs:
           export PATH="$(find "$RUNNER_TOOL_CACHE/node/24."* -type d -name bin | grep '/x64/bin$' | sort -V | tail -1):$PATH"
           node --version
           npm ci --prefix deploy/cloudflare --ignore-scripts
-          deploy/cloudflare/node_modules/.bin/wrangler deploy --dry-run
+          deploy/cloudflare/node_modules/.bin/wrangler deploy --dry-run --containers-rollout=none
