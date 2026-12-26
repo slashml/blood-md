@@ -1,0 +1,17 @@
+# Blood HTML
+
+> A single-file HTTP server written in Blood.
+
+## Documentation
+
+- [Blood HTML](https://blood.docsalot.dev/introduction.md): Serve HTML from memory.
+- [Getting started](https://blood.docsalot.dev/getting-started.md): Serve a single HTML page from memory with Blood HTML.
+- [Template mode](https://blood.docsalot.dev/templates.md): Use one name slot to personalize a page for each request.
+- [Self-hosting](https://blood.docsalot.dev/self-hosting.md): Run Blood HTML on a Linux machine and reach it privately over SSH.
+- [HTTP and caching](https://blood.docsalot.dev/http-reference.md): Look up routes, startup options, and the lifetime of a cached page.
+- [Benchmarks](https://blood.docsalot.dev/benchmarks.md): Compare prebuilt HTML and per-request rendering across five servers.
+
+## Optional
+
+- [Full documentation](https://blood.docsalot.dev/llms-full.txt)
+- [Source](https://github.com/slashml/blood-md)

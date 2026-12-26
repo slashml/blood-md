@@ -1,0 +1,46 @@
+# Benchmarks
+
+Compare prebuilt HTML and per-request rendering across five servers.
+
+Blood HTML served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
+
+## Median throughput
+
+| Server | Prebuilt req/s | Dynamic req/s |
+| --- | ---: | ---: |
+| **Blood 0.0.23** | **183,233** | **181,010** |
+| Node.js 22.23.5 | 45,524 | 43,249 |
+| Fastify 5.12.10 | 43,517 | 41,272 |
+| Express 5.3.0 | 14,956 | 14,462 |
+| Next.js 16.5.3 | 2,083 | 1,815 |
+
+## Tail latency
+
+Each value is the median of three trials’ 99th-percentile response times in milliseconds. Lower is better.
+
+| Server | Prebuilt p99 | Dynamic p99 |
+| --- | ---: | ---: |
+| Blood | 0.058 | 0.061 |
+| Node.js | 0.340 | 0.422 |
+| Fastify | 0.420 | 0.370 |
+| Express | 2.900 | 2.830 |
+| Next.js | 7.080 | 7.710 |
+
+## What the test measures
+
+A single Ubuntu runner used one wrk thread and eight persistent connections over loopback. Each target had three 3-second trials, with a one-second warm-up before each. Blood used a release build and Node ran in production mode.
+
+The prebuilt test fetched `/` from memory or a Next.js static route with a verified cache hit. The dynamic test fetched `/hello/World` and substituted the name on each request. Next.js used App Router route handlers. The test excludes React component rendering, TLS, CDN hits and browser loading.
+
+## Reproduce the run
+
+After [building the server](https://blood.docsalot.dev/getting-started.md), install Node.js 22.23.5 with npm, then run these commands from the repository root.
+
+```bash
+sudo apt-get install -y wrk python3
+./bench/run.sh
+```
+
+Keep ports 8100–8104 free. Expect different results on other hardware.
+
+[Raw trials](https://github.com/slashml/blood-md/blob/main/bench/results.txt) · [GitHub Actions run](https://github.com/slashml/blood-md/actions/runs/52009981881) · [Methodology](https://github.com/slashml/blood-md/tree/main/bench)

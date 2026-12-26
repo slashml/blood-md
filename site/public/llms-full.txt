@@ -1,0 +1,237 @@
+# Blood HTML
+
+Serve HTML from memory.
+
+Blood HTML loads a single file at startup and serves it from memory. This documentation site uses a dedicated Blood build with additional Markdown and discovery routes.
+
+[Quick start](https://blood.docsalot.dev/getting-started.md) · [GitHub](https://github.com/slashml/blood-md)
+
+---
+
+# Getting started
+
+Serve a single HTML page from memory with Blood HTML.
+
+Give `blood-html` a self-contained HTML file. The server reads it once at startup, then returns the same bytes on every request. No database or JavaScript runtime is required.
+
+## Build on Ubuntu
+
+Use Ubuntu 24.04 on x86-64. Install the build tools first.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl clang-18 build-essential ca-certificates
+```
+
+The repository still uses its original name, `blood-md`. The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.
+
+```bash
+git clone https://github.com/slashml/blood-md.git
+cd blood-md
+./install-linux.sh .blood
+export PATH="$PWD/.blood:$PATH"
+./build.sh
+./test.sh
+```
+
+If Blood 0.0.23 is already on your PATH, skip the installer and export commands. Look for **Both modes passed** before starting the server.
+
+## Open the sample page
+
+```bash
+./blood-html index.html
+```
+
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) on the same machine. You should see **Your server is running.** From another terminal, check the health route.
+
+```bash
+curl -fsS http://127.0.0.1:8080/health
+```
+
+The response is `ok`. Press Ctrl+C in the server terminal to stop it.
+
+## Serve your own HTML
+
+```bash
+printf '%s\n' '<!doctype html><title>My page</title><h1>Hello, Blood</h1>' > my-page.html
+PORT=9090 ./blood-html my-page.html
+```
+
+Open [port 9090](http://127.0.0.1:9090/). Keep styles and scripts inline because the server only serves one file. Restart after editing.
+
+
+- [Add a template](https://blood.docsalot.dev/templates.md) — Use a name from the request URL.
+- [Run on a remote host](https://blood.docsalot.dev/self-hosting.md) — Connect through a private SSH tunnel.
+
+---
+
+# Template mode
+
+Use one name slot to personalize a page for each request.
+
+The optional `--template` flag splits your HTML at each `{{name}}` marker when the server starts. The root page uses **World**. A request to `/hello/Ada` inserts **Ada** instead.
+
+## Try the included template
+
+```bash
+PORT=9090 ./blood-html hello.html --template
+```
+
+Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.
+
+```bash
+curl -i http://127.0.0.1:9090/hello/Grace
+```
+
+## Write a template
+
+Save this example as `greeting.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Welcome</title>
+  <h1>Hello, {{name}}.</h1>
+  <p>Good to see you, {{name}}.</p>
+</html>
+```
+
+```bash
+PORT=8081 ./blood-html greeting.html --template
+```
+
+Both markers receive the same value. Without the flag, the server leaves the markers untouched and the greeting route returns 404.
+
+## Input rules
+
+Use 1–64 ASCII letters, digits, hyphens or underscores. A matched name such as `bad.name` returns 400. Use the marker only in ordinary HTML text. There are no loops, conditionals or expression evaluation.
+
+See the [HTTP reference](https://blood.docsalot.dev/http-reference.md) for cache behavior.
+
+---
+
+# Self-hosting
+
+Run Blood HTML on a Linux machine and reach it privately over SSH.
+
+Blood HTML is experimental and binds to loopback. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
+
+## Start on the server
+
+Follow the [build instructions](https://blood.docsalot.dev/getting-started.md) on the remote host. From the repository directory, start the included page.
+
+```bash
+PORT=9090 ./blood-html index.html
+```
+
+Once built, you need only the executable and your HTML file on a compatible host. Keep the process running.
+
+## Connect from your laptop
+
+Replace `user@host` with your SSH destination. Run this in a separate terminal on your laptop.
+
+```bash
+ssh -N -L 9090:127.0.0.1:9090 user@host
+```
+
+Visit [the forwarded page](http://127.0.0.1:9090/). Press Ctrl+C to close the tunnel. Stop the server separately on the host.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The installer cannot create `.blood` | Reuse the existing compiler by exporting its directory on PATH. |
+| The server exits with an I/O error | Check the input path, read permissions and port availability. |
+| The browser shows old content | Restart the server and reload after the one-minute cache lifetime. |
+| Images or styles return 404 | Inline local assets in the HTML file. |
+| The tunnel cannot bind locally | Change the first 9090 in the tunnel command to an unused local port. |
+
+---
+
+# HTTP and caching
+
+Look up routes, startup options, and the lifetime of a cached page.
+
+## Command line
+
+```text
+blood-html [FILE] [--template]
+```
+
+The default input is `index.html` in the working directory. Set `PORT` to a number from 1 through 65535. The default is 8080. Use `./blood-html --help` to print the usage line.
+
+## GET routes
+
+| Path | Static mode | Template mode |
+| --- | --- | --- |
+| `/` | Original HTML | Prebuilt greeting for World |
+| `/index.html` | Same as root | Same as root |
+| `/hello/Ada` | 404 | Greeting for Ada |
+| `/health` | Plain text `ok` | Plain text `ok` |
+
+Unknown paths return 404. A request path never selects a file from your disk.
+
+## Two layers of caching
+
+**Server memory.** The process reads the file once. In template mode it also prebuilds the default page. Restart to load changes.
+
+**HTTP cache.** Successful root and index responses send `Cache-Control: public, max-age=60`. A browser or shared cache may reuse that response for a minute after fetching it. Personalized greeting responses send `Cache-Control: no-store`.
+
+Inspect both headers with template mode running on port 9090.
+
+```bash
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
+```
+
+The [performance tests](https://blood.docsalot.dev/benchmarks.md) send every request to the origin, including requests for prebuilt HTML.
+
+---
+
+# Benchmarks
+
+Compare prebuilt HTML and per-request rendering across five servers.
+
+Blood HTML served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
+
+## Median throughput
+
+| Server | Prebuilt req/s | Dynamic req/s |
+| --- | ---: | ---: |
+| **Blood 0.0.23** | **183,233** | **181,010** |
+| Node.js 22.23.5 | 45,524 | 43,249 |
+| Fastify 5.12.10 | 43,517 | 41,272 |
+| Express 5.3.0 | 14,956 | 14,462 |
+| Next.js 16.5.3 | 2,083 | 1,815 |
+
+## Tail latency
+
+Each value is the median of three trials’ 99th-percentile response times in milliseconds. Lower is better.
+
+| Server | Prebuilt p99 | Dynamic p99 |
+| --- | ---: | ---: |
+| Blood | 0.058 | 0.061 |
+| Node.js | 0.340 | 0.422 |
+| Fastify | 0.420 | 0.370 |
+| Express | 2.900 | 2.830 |
+| Next.js | 7.080 | 7.710 |
+
+## What the test measures
+
+A single Ubuntu runner used one wrk thread and eight persistent connections over loopback. Each target had three 3-second trials, with a one-second warm-up before each. Blood used a release build and Node ran in production mode.
+
+The prebuilt test fetched `/` from memory or a Next.js static route with a verified cache hit. The dynamic test fetched `/hello/World` and substituted the name on each request. Next.js used App Router route handlers. The test excludes React component rendering, TLS, CDN hits and browser loading.
+
+## Reproduce the run
+
+After [building the server](https://blood.docsalot.dev/getting-started.md), install Node.js 22.23.5 with npm, then run these commands from the repository root.
+
+```bash
+sudo apt-get install -y wrk python3
+./bench/run.sh
+```
+
+Keep ports 8100–8104 free. Expect different results on other hardware.
+
+[Raw trials](https://github.com/slashml/blood-md/blob/main/bench/results.txt) · [GitHub Actions run](https://github.com/slashml/blood-md/actions/runs/52009981881) · [Methodology](https://github.com/slashml/blood-md/tree/main/bench)
