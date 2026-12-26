@@ -1,0 +1,67 @@
+Run https://github.com/slashml/blood-md/actions/runs/52009981881
+# TRIAL round server mode requests_per_second p99_ms
+# MEDIAN server mode requests_per_second p99_ms
+PAYLOAD 977 50ef202dd1f9fc962fef676ec663e724a2090bf052a790ef2fec031c1d28bb58
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) 6973P-C
+CPU(s) scaling MHz:                      159%
+v22.23.5
+├── express@5.3.0
+├── fastify@5.12.10
+├── next@16.5.3
+├── react@19.3.1
+VERIFIED Blood / public, max-age=60 None
+VERIFIED Blood /hello/World no-store None
+VERIFIED Blood /hello/Ada no-store None
+VERIFIED Express / public, max-age=60 None
+VERIFIED Express /hello/World no-store None
+VERIFIED Express /hello/Ada no-store None
+VERIFIED Fastify / public, max-age=60 None
+VERIFIED Fastify /hello/World no-store None
+VERIFIED Fastify /hello/Ada no-store None
+VERIFIED Node / public, max-age=60 None
+VERIFIED Node /hello/World no-store None
+VERIFIED Node /hello/Ada no-store None
+VERIFIED Next / public, max-age=60 HIT
+VERIFIED Next /hello/World no-store None
+VERIFIED Next /hello/Ada no-store None
+TRIAL 1 Blood cached 183232.51 0.058
+TRIAL 1 Blood dynamic 185626.98 0.057
+TRIAL 1 Express cached 14956.01 2.38
+TRIAL 1 Express dynamic 14898.39 2.29
+TRIAL 1 Fastify cached 40905.83 0.42
+TRIAL 1 Fastify dynamic 41272.29 0.367
+TRIAL 1 Node cached 46193.5 0.331
+TRIAL 1 Node dynamic 42486.55 0.349
+TRIAL 1 Next cached 1468.59 9.65
+TRIAL 1 Next dynamic 1613.46 8.24
+TRIAL 2 Express dynamic 13765.68 2.83
+TRIAL 2 Fastify cached 43642.41 0.357
+TRIAL 2 Fastify dynamic 41504.46 0.37
+TRIAL 2 Node cached 43729.03 0.351
+TRIAL 2 Node dynamic 44348.1 0.471
+TRIAL 2 Next cached 2097.1 6.82
+TRIAL 2 Next dynamic 1814.83 7.71
+TRIAL 2 Blood cached 185705.72 0.056
+TRIAL 2 Blood dynamic 178619.95 0.061
+TRIAL 2 Express cached 14767.88 2.9
+TRIAL 3 Node cached 45524.14 0.34
+TRIAL 3 Node dynamic 43248.56 0.422
+TRIAL 3 Next cached 2082.54 7.08
+TRIAL 3 Next dynamic 1831.64 6.78
+TRIAL 3 Blood cached 180140.18 0.058
+TRIAL 3 Blood dynamic 181010.04 0.061
+TRIAL 3 Express cached 15017.61 3.04
+TRIAL 3 Express dynamic 14461.94 3.14
+TRIAL 3 Fastify cached 43516.57 0.469
+TRIAL 3 Fastify dynamic 39488.85 0.385
+MEDIAN Blood cached 183232.51 0.058
+MEDIAN Blood dynamic 181010.04 0.061
+MEDIAN Express cached 14956.01 2.9
+MEDIAN Express dynamic 14461.94 2.83
+MEDIAN Fastify cached 43516.57 0.42
+MEDIAN Fastify dynamic 41272.29 0.37
+MEDIAN Node cached 45524.14 0.34
+MEDIAN Node dynamic 43248.56 0.422
+MEDIAN Next cached 2082.54 7.08
+MEDIAN Next dynamic 1814.83 7.71

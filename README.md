@@ -1,8 +1,8 @@
-# blood-md
+# blood-html
 
-A small, self-hosted documentation server written in [Blood](https://github.com/anomalyco/blood). It renders one Markdown file at startup and serves HTML and the original Markdown from memory. Each request skips disk reads and Markdown parsing.
+A small, self-hosted HTML server written in [Blood](https://github.com/anomalyco/blood). Point it at an HTML file and it serves that file from memory. Use the optional template mode to insert a name for each request.
 
-Open a page in your browser or give a tool the same URL with `Accept: text/markdown`. Both formats come from the same snapshot. No database, JavaScript runtime or client-side rendering required.
+[Quick start](#quick-start) · [Performance](#performance) · [Benchmark instructions](bench/README.md)
 
 ## Quick start
 
@@ -13,69 +13,66 @@ sudo apt-get update
 sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 ```
 
-Clone the repository and build the server. The installer verifies the Linux x86-64 compiler archive against a pinned SHA-256 digest and extracts it into a new local directory. If [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) is already on your PATH, skip the installer and PATH lines. The upstream Apple Silicon compiler requires macOS 15 or newer.
-
 ```sh
 git clone https://github.com/slashml/blood-md.git
 cd blood-md
 ./install-linux.sh .blood
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
-./blood-md README.md
+./test.sh
+./blood-html index.html
 ```
 
-Open [the preview](http://127.0.0.1:8080/) and select **Raw Markdown** to get the original text. Press Ctrl+C to stop. The build fetches a pinned Blood source revision for its libraries in a temporary directory. You can copy the resulting executable to another directory on the same system.
+Open [localhost on port 8080](http://127.0.0.1:8080/). Press Ctrl+C to stop. The server defaults to `index.html` in the working directory. Replace that file with your own self-contained page and restart to pick up changes.
 
-## Serve your own file
+The installer checks the Linux x86-64 compiler archive against a pinned SHA-256 digest. If [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) is already on your PATH, skip the installer and PATH lines. The build fetches the matching libraries at a fixed commit. Only the built executable and your page are needed at runtime on a compatible host.
+
+## Template mode
 
 ```sh
-./blood-md "my notes.md"
+PORT=9090 ./blood-html hello.html --template
 ```
 
-With no arguments, blood-md reads README.md from the current directory. To make the root URL return Markdown by default, pass the file followed by `--raw`. Use a different port if the previous socket is still busy.
+Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada). The sample uses `<h1>Hello, {{name}}.</h1>`. Use the placeholder only in HTML text. Names accept 1–64 ASCII letters, digits, hyphens or underscores. This is simple text substitution with no expression evaluation.
 
-```sh
-PORT=9090 ./blood-md README.md --raw
-```
+| GET | Static mode | Template mode | Cache policy |
+| --- | --- | --- | --- |
+| `/`, `/index.html` | Original file | Prebuilt with `World` | Public, 60 seconds |
+| `/hello/Ada` | 404 | Rendered with `Ada` | Dynamic response uses no-store |
+| `/health` | ok | ok | No explicit policy |
 
-| GET | Response |
-| --- | --- |
-| `/` | HTML by default, Markdown with `--raw` or the exact header `Accept: text/markdown` |
-| `/index.html` | HTML in either mode |
-| `/index.md` | Original UTF-8 Markdown in either mode |
-| `/health` | Plain text `ok` |
+The server keeps one page in memory. The 60-second lifetime applies to downstream caches. Restarting reloads the origin, and an existing browser cache may still serve an older copy until it expires. Use public content only. The server does not serve directories, linked CSS, scripts or local images.
 
-Try these in another terminal with the default port.
+## Performance
 
-```sh
-curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/
-curl -fsS http://127.0.0.1:8080/index.md
-```
+Blood served **183,233 requests/s** for prebuilt HTML and **181,010 requests/s** for a one-slot template in a [Linux benchmark](https://github.com/slashml/blood-md/actions/runs/52009981881). Every server returned the same 977-byte HTML document. These numbers measure origin throughput on loopback. They do not predict browser page-load time.
 
-The root response varies by Accept. Use an explicit path for clients that send lists or quality weights. Browsers may download Markdown.
+| Server | Cached req/s | Cached p99 (ms) | Dynamic req/s | Dynamic p99 (ms) |
+| --- | ---: | ---: | ---: | ---: |
+| Blood 0.0.23 | 183,233 | 0.058 | 181,010 | 0.061 |
+| Node.js 22.23.5 HTTP | 45,524 | 0.340 | 43,249 | 0.422 |
+| Fastify 5.12.10 | 43,517 | 0.420 | 41,272 | 0.370 |
+| Express 5.3.0 | 14,956 | 2.900 | 14,462 | 2.830 |
+| Next.js 16.5.3 | 2,083 | 7.080 | 1,815 | 7.710 |
 
-## Run on your own server
+On this small cached response, Blood handled **4.0×** the throughput of Node HTTP, **4.2×** Fastify, **12.25×** Express and **88×** Next.js. The small difference between Blood's two workloads suggests that substituting one short name cost little here. Larger pages and more complex rendering need separate measurements.
 
-Build on the Linux host, then run `PORT=9090 ./blood-md /path/to/guide.md` there. To read it privately from your laptop, keep that process running and open a tunnel in a local terminal. Replace `user@host` with your SSH destination.
+- **Cached** uses prebuilt HTML in memory or a Next.js static route with a verified cache hit. Every request still reaches the server.
+- **Dynamic** validates a name and inserts it into HTML on every request. Next.js uses a dynamic App Router route handler. No React component tree is rendered.
+- **Setup** uses a Blood release build and production Node processes, including `next build` and `next start`. One Ubuntu 24.04 GitHub runner, four logical CPUs, one wrk thread, eight connections. Each number is the median of three 3-second runs with a warm-up before each. No CDN or TLS.
 
-```sh
-ssh -N -L 9090:127.0.0.1:9090 user@host
-```
+[Reproduce the benchmark](bench/README.md) · [View all 30 trials](bench/results.txt) · [Tested revision](https://github.com/slashml/blood-md/tree/44ee4a7adb6fecff0f3514dadab1ffbfcb404ece)
 
-Open [the forwarded page](http://127.0.0.1:9090/). Stop the tunnel with Ctrl+C.
+## Self-hosting
 
-## Scope
+Build on a compatible Linux host and run `PORT=9090 ./blood-html /path/to/index.html`. The listener binds to loopback. For a private preview, forward the port from your laptop with `ssh -N -L 9090:127.0.0.1:9090 user@host` and open [the forwarded page](http://127.0.0.1:9090/).
 
-The server reads one UTF-8 file and renders it once at startup. Restart to pick up edits. Routes never select files from disk. Sibling documents and local images are outside the served paths. Remote image references may still load in the browser.
+Blood is experimental. This server has no authentication or TLS. Keep it on loopback. Benchmarking production builds does not establish readiness for public traffic.
 
-This experimental local preview binds to 127.0.0.1. Use trusted documents. Anyone who can reach the server can retrieve the full source. There is no authentication or TLS. Avoid exposing it to the public internet.
+## Earlier Markdown version
 
-## Development
-
-Run `./test.sh` after building. The smoke test needs curl, grep and cmp. It uses temporary files and two loopback ports. If you change the handler, rebuild before testing.
-
-The server is in `main.blood`. The build copies `workspace.txt` to the temporary workspace as `workspace.blood` and checks the dependency commit before compiling.
+The GitHub repository keeps its original name. The [original Markdown server](https://github.com/slashml/blood-md/tree/ce520918635b70f50f8e21316f9751260ca270cd) remains available with its own build instructions.
 
 ## License
 
-MIT. See LICENSE.
+MIT. See [LICENSE](LICENSE).
