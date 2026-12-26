@@ -45,4 +45,8 @@ for mode in static template; do
     wait "$pid" || true
     pid=
 done
+# With no flag, a template-like string must pass through literally.
+PORT=$((port+1)) ./blood-html hello.html &
+pid=$!
+get --retry 3 --retry-connrefused "http://127.0.0.1:$((port+1))/" | cmp - hello.html
 echo 'Both modes passed.'

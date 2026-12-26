@@ -24,7 +24,7 @@ jobs:
         working-directory: blood-md
         run: ./test.sh
       - name: Production loopback benchmark
-        if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/html-server')
+        if: github.event_name == 'workflow_dispatch'
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y wrk
