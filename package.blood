@@ -3,6 +3,5 @@ Package {
  entry: "docs.main"
  deps: [
   Dep { name: "http", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-  Dep { name: "md" }
  ]
 }

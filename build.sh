@@ -11,6 +11,6 @@ mkdir -p "$work/ws"/{pkg,docs}
 cp package.blood main.blood "$work/ws/docs/"
 cp workspace.txt "$work/ws/workspace.blood"
 cd "$work/ws"
-cp -R ../src/pkg/{html,schedule,tls,http,verify,ansi,md} pkg/
+cp -R ../src/pkg/{html,schedule,tls,http,verify} pkg/
 cp -R ../src/std .
-BLOOD_STD_STORE=0 blood build --release docs.main -o "$here/blood-md"
+BLOOD_STD_STORE=0 blood build --release docs.main -o "$here/blood-html"

@@ -1,52 +1,69 @@
 namespace docs
 
-priv fn render(source: str) -> str {
-    let html = md.to_html(source)
-    let head = "<!doctype html><html lang='en'><head><meta charset='utf-8'><meta name='viewport' content='width=device-width,initial-scale=1'><title>Markdown preview</title><link rel='alternate' type='text/markdown' href='/index.md'>"
-    let css = "<style>body{color-scheme:light dark;background:Canvas;color:CanvasText;margin:4vh auto;padding:0 6vw;max-width:46rem;font:17px/1.65 system-ui;overflow-wrap:anywhere}nav,blockquote,td,th{border-bottom:1px solid #8886;padding:.6em}nav{display:flex;justify-content:space-between;font-size:.85em}a{color:light-dark(#075c96,#84cbff)}h1,h2,h3{line-height:1.2;letter-spacing:-.03em}pre,code{background:#8882;border-radius:.4em;padding:.15em .3em}pre{overflow:auto;padding:1em}pre code{background:none;padding:0}table{display:block;overflow:auto;border-collapse:collapse}img{max-width:100%}</style>"
-    "$head$css</head><body><nav><strong>blood-md</strong><a href='/index.md'>Raw Markdown</a></nav><main>$html</main></body></html>"
+// Allow only short ASCII slugs in the optional text slot.
+priv fn valid(name: str) -> bool {
+    if name.len() == 0 || name.len() > 64 { return false }
+    for i in 0..name.len() {
+        let c = name.byte(i)
+        if (c >= 65 && c <= 90) || (c >= 97 && c <= 122) || (c >= 48 && c <= 57) || c == 45 || c == 95 { continue }
+        return false
+    }
+    true
 }
 
-priv layer App.Reader(source: str, page: str, raw: bool): http.App {
+priv fn render(parts: Vec<str>, name: str) -> str {
+    let out = ""
+    for i in 0..parts.len() {
+        if i > 0 { out.push(name) }
+        out.push(parts[i])
+    }
+    out
+}
+
+priv fn html(move body: str, policy: str) -> http.Response {
+    http.Response.text(200, move body).with_content_type("text/html; charset=utf-8")
+        .with_header("Cache-Control", policy).with_header("X-Content-Type-Options", "nosniff")
+}
+
+priv layer App.Reader(page: str, parts: Vec<str>, template: bool): http.App {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Get, "/", 1)?
-        b.add(.Get, "/index.md", 2)?
-        b.add(.Get, "/index.html", 3)?
-        b.add(.Get, "/health", 4)?
+        b.add(.Get, "/index.html", 2)?
+        b.add(.Get, "/health", 3)?
+        b.add(.Get, "/hello/{name}", 4)?
     }
 
     fn handle(mut req: http.Request) -> http.Response {
         let id = req.route_id()
-        if id == 4 { return http.Response.text(200, "ok") }
-        let markdown = (req.header("accept") ?? "").trim() == "text/markdown"
-        if id == 2 || (id == 1 && (raw || markdown)) {
-            return http.Response.text(200, source.clone()).with_content_type("text/markdown; charset=utf-8")
-                .with_header("Vary", "Accept").with_header("X-Content-Type-Options", "nosniff")
-        }
-        if id == 1 || id == 3 {
-            return http.Response.text(200, page.clone()).with_content_type("text/html; charset=utf-8")
-                .with_header("Vary", "Accept").with_header("X-Content-Type-Options", "nosniff")
+        if id == 3 { return http.Response.text(200, "ok") }
+        if id == 1 || id == 2 { return html(page.clone(), "public, max-age=60") }
+        if id == 4 && template {
+            let name = req.param(0) ?? ""
+            if !valid(name) { return http.Response.status(400) }
+            return html(render(parts, name), "no-store")
         }
         http.unmatched_response(req) ?? http.Response.status(404)
     }
 }
 
 pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
-    let path = std.sys.Env.arg(0) ?? "README.md"
+    let path = std.sys.Env.arg(0) ?? "index.html"
     let mode = std.sys.Env.arg(1) ?? ""
-    if std.sys.Env.arg(2) is .Some(_) || path == "--help" || (mode != "" && mode != "--raw") {
-        std.sys.Stdio.write_out("Usage: blood-md [FILE] [--raw]\n")?
+    if std.sys.Env.arg(2) is .Some(_) || path == "--help" || (mode != "" && mode != "--template") {
+        std.sys.Stdio.write_out("Usage: blood-html [FILE] [--template]\\n")?
         return
     }
     let port = std.num.parse_u64(std.sys.Env.var("PORT") ?? "8080") ?? 0
     if port == 0 || port > 65535 {
-        std.sys.Stdio.write_out("PORT must be between 1 and 65535\n")?
+        std.sys.Stdio.write_out("PORT must be between 1 and 65535\\n")?
         return
     }
     let source = std.sys.Fs.read_text(path)?
-    let page = render(source)
-    std.sys.Stdio.write_out("Serving $path at http://127.0.0.1:$port/\n")?
-    provide { App.Reader(source, page, mode == "--raw") } {
+    let parts = source.split("{{name}}")
+    let template = mode == "--template"
+    let page = if template { render(parts, "World") } else { source.clone() }
+    std.sys.Stdio.write_out("Serving $path at http://127.0.0.1:$port/\\n")?
+    provide { App.Reader(page, parts, template) } {
         http.serve_with(port.to_u16(), http.ServeOptions { addr: http.LOOPBACK }) { _ => .Continue }?
     }
 }

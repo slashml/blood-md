@@ -1,2 +1,4 @@
-/blood-md
+/blood-html
 /.blood/
+/bench/node_modules/
+/bench/.next/
