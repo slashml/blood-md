@@ -2,3 +2,7 @@
 /.blood/
 /bench/node_modules/
 /bench/.next/
+/deploy/cloudflare/node_modules/
+.wrangler/
+/dist/
+.vercel/

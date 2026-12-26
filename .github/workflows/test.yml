@@ -37,3 +37,27 @@ jobs:
           lscpu | head -20
           cd blood-web
           ./bench/run.sh
+  deployment:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - name: Clone the public repository at this revision
+        run: |
+          git clone https://github.com/slashml/blood-web.git
+          cd blood-web
+          git fetch origin "$GITHUB_REF"
+          git checkout --detach "$GITHUB_SHA"
+      - name: Check static output and test both container modes
+        working-directory: blood-web
+        run: |
+          node -p 'require("./vercel.json").buildCommand' | bash -e
+          cmp dist/index.html index.html
+          test "$(find dist -type f | wc -l)" = 1
+          ./deploy/test-container.sh
+      - name: Validate Worker and container configuration without deploying
+        working-directory: blood-web
+        run: |
+          export PATH="$(find "$RUNNER_TOOL_CACHE/node/24."* -type d -name bin | grep '/x64/bin$' | sort -V | tail -1):$PATH"
+          node --version
+          npm ci --prefix deploy/cloudflare --ignore-scripts
+          deploy/cloudflare/node_modules/.bin/wrangler deploy --dry-run

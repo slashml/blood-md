@@ -62,8 +62,11 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
     let parts = source.split("{{name}}")
     let template = mode == "--template"
     let page = if template { render(parts, "World") } else { source.clone() }
-    std.sys.Stdio.write_out("Serving $path at http://127.0.0.1:$port/\n")?
+    let exposed = (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1"
+    let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
+    let host = if exposed { "0.0.0.0" } else { "127.0.0.1" }
+    std.sys.Stdio.write_out("Serving $path at http://$host:$port/\n")?
     provide { App.Reader(page, parts, template) } {
-        http.serve_with(port.to_u16(), http.ServeOptions { addr: http.LOOPBACK }) { _ => .Continue }?
+        http.serve_with(port.to_u16(), http.ServeOptions { addr: addr }) { _ => .Continue }?
     }
 }
