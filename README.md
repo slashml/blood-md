@@ -7,11 +7,54 @@
 
 # Blood Web
 
-Blood Web (`blood-web`) is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
+Build a landing page, personalize HTML from a URL, or publish your docs. Blood Web is an experimental web framework written in [Blood](https://github.com/anomalyco/blood). The server loads one self-contained HTML file into memory and serves it from a single executable.
 
-[Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Deploy](#deploy) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
+[Quick start](#quick-start) · [Examples](#examples) · [Deploy to DocsAlot](#deploy) · [Documentation](https://blood.docsalot.dev/) · [Benchmarks](#performance)
+
+## Quick start
+
+Start with a working page. You need Git, curl and tar. The [installer](install.sh) downloads a [v0.1.0 binary](https://github.com/slashml/blood-web/releases/tag/v0.1.0), verifies its checksum and installs it in `~/.local/bin`. No compiler required.
+
+```sh
+git clone https://github.com/slashml/blood-web.git my-site
+cd my-site
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
+blood-web examples/landing.html
+```
+
+Visit [localhost:8080](http://127.0.0.1:8080/). Edit the heading in [landing.html](examples/landing.html), press Ctrl+C, then run the last command again and refresh. To start from scratch, save your own HTML in `index.html` and run `blood-web`.
+
+**Supported builds** · Linux x86-64 and ARM64 with glibc (tested on Ubuntu 24.04), and Apple Silicon with macOS 15 or newer. The Mac build is ad hoc signed and has no Apple notarization. Gatekeeper may block it. For other systems use [Docker with Linux amd64 support](deploy/README.md#docker-or-a-container-host).
+
+## Examples
+
+Run one example at a time from your project directory. Stop it with Ctrl+C.
+
+| Start with | Run | What to try |
+| --- | --- | --- |
+| [Landing page](examples/landing.html) | `blood-web examples/landing.html` | Change the headline and inline styles. |
+| [Personalized welcome](examples/welcome.html) | `blood-web examples/welcome.html --template` | Open [Ada](http://127.0.0.1:8080/hello/Ada) and [Grace](http://127.0.0.1:8080/hello/Grace). |
+| [DocsAlot starter](examples/docs/) | `docsalot docs preview --dir examples/docs --port 41329` | [Install the DocsAlot CLI](deploy/README.md#docsalot-cloud), edit an MDX guide and [preview it](http://127.0.0.1:41329/). |
+
+For a minimal dynamic page, create a file with a single placeholder.
+
+```sh
+printf '%s\n' '<!doctype html><title>Welcome</title><h1>Hello, {{name}}!</h1>' > greeting.html
+blood-web greeting.html --template
+```
+
+A request to [the root](http://127.0.0.1:8080/) returns **Hello, World!**. A request to [/hello/Ada](http://127.0.0.1:8080/hello/Ada) returns **Hello, Ada!**. The path and placeholder are fixed in v0.1.0.
 
 ## Deploy
+
+### DocsAlot Cloud
+
+[**Deploy with DocsAlot**](deploy/README.md#docsalot-cloud) · [View a live site](https://blood.docsalot.dev/)
+
+Our recommended host is [DocsAlot](https://docsalot.dev/). For a native Blood Web site, [request managed hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repository and preferred domain. This runtime is available by request. For self-service documentation hosting, publish the [MDX starter](examples/docs/) with the DocsAlot CLI.
+
+### Other providers
 
 | Target | What runs | Start here |
 | --- | --- | --- |
@@ -19,9 +62,11 @@ Blood Web (`blood-web`) is an experimental HTTP server written in [Blood](https:
 | Docker or Cloud Run | Native Blood server with static or template mode | [Run the container](deploy/README.md#docker-or-a-container-host) |
 | Vercel | Static HTML, or forward requests to your own Blood server | [Static deploy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fslashml%2Fblood-web) · [Connect a live origin](deploy/README.md#use-vercel-with-a-live-blood-origin) |
 
-Replace `index.html` with your page before deploying your fork. The container includes the compiler only during the build. The local executable retains the name `blood-html`.
+These configurations serve the root `index.html` by default. To publish your landing page, copy it there with `cp examples/landing.html index.html` in your fork.
 
-## Quick start
+## Build from source
+
+The source build produces `./blood-html`. The release installer names the same program `blood-web`. In the examples below, substitute `blood-web` for `./blood-html` if you installed the release. The v0.1.0 help text still shows the source name.
 
 On **Ubuntu 24.04 x86-64**, install the build tools.
 

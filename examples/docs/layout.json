@@ -1,0 +1,24 @@
+{
+  "name": "Visitor Pass",
+  "favicon": "/pass.svg",
+  "description": "Create a personal welcome page with Blood Web.",
+  "colors": {
+    "primary": "#BD0733",
+    "light": "#FF8797",
+    "dark": "#A4072D"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "groups": [
+          {
+            "group": "Visitor Pass",
+            "pages": ["getting-started", "customize"]
+          }
+        ]
+      }
+    ]
+  }
+}

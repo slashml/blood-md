@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood Web · Serve HTML from memory</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: auto; width: min(1120px, 88%); background: #faf8f4; color: #21181b; font: 1rem/1.55 system-ui, sans-serif }
+    a { color: inherit; text-underline-offset: .25em }
+    a:hover { color: #b40027 }
+    a:focus-visible { outline: 3px solid #1760b0; outline-offset: 5px }
+    header, footer, nav, strong { display: flex; align-items: center; gap: 1.3rem; flex-wrap: wrap }
+    header, footer { padding: 1.5rem 0; justify-content: space-between }
+    header { border-bottom: 1px solid #d7cec9 }
+    strong { gap: .55rem; font-size: 1.25rem; letter-spacing: -.04em }
+    main { display: grid; align-items: center; grid-template-columns: 1.2fr 1fr; gap: 5%; padding: clamp(3rem, 9vw, 7rem) 0 }
+    h1 { margin: 0; font-size: clamp(3rem, 7.5vw, 6.7rem); letter-spacing: -.075em; line-height: .99 }
+    h1 span { display: block; color: #bc002b }
+    p { max-width: 37ch; margin: 1.5rem 0 2rem; font-size: 1.15rem; color: #524649 }
+    .action { display: inline-block; padding: .85rem 1.35rem; border-radius: .45rem; background: #ba002c; color: white; text-decoration: none; font-weight: 650 }
+    .action:hover { background: #8a0020; color: white }
+    main svg { width: 100%; display: block }
+    footer { border-top: 1px solid #d7cec9; font-size: .92rem; color: #524649 }
+    code { overflow-wrap: anywhere }
+    @media (max-width: 740px) {
+      main { grid-template-columns: 1fr; gap: 2rem }
+      main svg { max-width: 20rem; justify-self: center }
+      header, footer { gap: .85rem }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>
+      <svg width="24" height="29" viewBox="0 0 24 29" aria-hidden="true">
+        <path fill="#bc002b" d="M12 0C9 6 1 12 1 18a11 11 0 0 0 22 0C23 12 15 6 12 0Z"/>
+        <path stroke="white" stroke-width="1.7" fill="none" d="m9 15-3 3 3 3m6-6 3 3-3 3m-2-8-2 10"/>
+      </svg>
+      Blood Web
+    </strong>
+    <nav aria-label="Project">
+      <a href="https://blood.docsalot.dev/">Docs</a>
+      <a href="https://github.com/slashml/blood-web">GitHub ↗</a>
+    </nav>
+  </header>
+  <main>
+    <section>
+      <h1>One file.<span>One server.</span></h1>
+      <p>Give Blood Web an HTML file. It reads the page once at startup and serves every request from memory.</p>
+      <a class="action" href="https://blood.docsalot.dev/getting-started">Serve your first page →</a>
+    </section>
+    <svg viewBox="0 0 440 440" role="img" aria-label="A stack of red browser windows with a white code symbol on top">
+      <defs>
+        <pattern id="dots" width="20" height="20" patternUnits="userSpaceOnUse">
+          <circle cx="10" cy="10" r="1.3" fill="#d1bfb9"/>
+        </pattern>
+        <rect id="page" x="72" y="77" width="296" height="210" rx="17"/>
+      </defs>
+      <rect width="440" height="440" fill="url(#dots)"/>
+      <g transform="translate(0 50) skewY(-12)">
+        <use href="#page" y="84" fill="#4b0719"/>
+        <use href="#page" y="56" fill="#870a28"/>
+        <use href="#page" y="28" fill="#c50833"/>
+        <use href="#page" fill="#f2324e"/>
+        <path stroke="#850921" stroke-width="2" d="M72 120H368"/>
+        <g fill="#fff6ed">
+          <circle cx="95" cy="99" r="5"/><circle cx="112" cy="99" r="5"/><circle cx="129" cy="99" r="5"/>
+        </g>
+        <path stroke="#fff6ed" stroke-width="14" stroke-linejoin="round" fill="none" d="m187 170-37 34 37 34m66-68 37 34-37 34m-18-84-30 100"/>
+      </g>
+    </svg>
+  </main>
+  <footer>
+    <code>blood-web examples/landing.html</code>
+    <a href="/health">Check server health ↗</a>
+  </footer>
+</body>
+</html>

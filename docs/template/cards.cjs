@@ -1,9 +1,9 @@
 const panels={
- 'getting-started':['Build the server and open your first HTML page.',
+ 'getting-started':['Install the binary and open a working example.',
  '<span class="window"><span class="toolbar">● ● ● <b>● Live</b></span><span class="lines"><i></i><i></i><i></i></span></span>'],
  templates:['Insert a name into your HTML on each request.',
  '<span class="snippet"><span>Hello, <b>{{name}}</b></span><span>↓</span><span>Hello, <b>Ada</b></span></span>'],
- 'self-hosting':['Run Blood on Linux and connect over SSH.',
+ 'self-hosting':['Start with DocsAlot Cloud or bring your own host.',
  '<span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span>'],
  'http-reference':['Check response headers, cache lifetimes, and routes.',
  '<span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span>'],

@@ -5,10 +5,10 @@ Look up routes, startup options, and the lifetime of a cached page.
 ## Command line
 
 ```text
-blood-html [FILE] [--template]
+blood-web [FILE] [--template]
 ```
 
-The default input is `index.html` in the working directory. Set `PORT` to a number from 1 through 65535. The default is 8080. Use `./blood-html --help` to print the usage line.
+The default input is `index.html` in the working directory. Set `PORT` to a number from 1 through 65535. The default is 8080. Use `blood-web --help` to print the usage line.
 
 ## GET routes
 

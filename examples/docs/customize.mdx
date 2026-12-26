@@ -1,0 +1,24 @@
+---
+title: "Customize the guest list"
+description: "Add a guest shortcut and check the HTML that Blood Web sends."
+---
+
+## Add a guest
+
+Open `examples/welcome.html`. In the navigation below the pass, add a link before **Reset**.
+
+```html
+<a href="/hello/Sam-Lee">Sam Lee</a>
+```
+
+Blood Web replaces every `{{name}}` in the template with the last part of the URL. The button reads **Sam Lee** and the pass shows **Sam-Lee**. Choose a public nickname with 1–64 ASCII letters, digits, hyphens, or underscores.
+
+## Check the result
+
+Save the file, stop the server with Ctrl+C, and [start it again](/getting-started). Blood Web reads the template at startup. In a second terminal, check the page title.
+
+```sh
+curl -fsS http://127.0.0.1:8080/hello/Sam-Lee | grep -F 'Welcome, Sam-Lee'
+```
+
+If the page still shows the old guest list, refresh the browser. If the link returns HTTP 404, check that you started the server with `--template`.

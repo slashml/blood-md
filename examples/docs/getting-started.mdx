@@ -1,0 +1,22 @@
+---
+title: "Create a visitor pass"
+description: "Run the Blood Web example and give each guest a personal welcome link."
+---
+
+A visitor pass shows a guest’s name in the browser tab, the greeting, and the link printed on the pass. Anyone can choose a name, so use it as a greeting only.
+
+## Start the server
+
+Install [Blood Web](https://github.com/slashml/blood-web#quick-start), then run this command from the root of the [example repository](https://github.com/slashml/blood-web).
+
+```sh
+blood-web examples/welcome.html --template
+```
+
+If you built from source, use `./blood-html` in place of `blood-web`.
+
+## Try the pass
+
+Open [the local welcome page](http://127.0.0.1:8080/) and select **Ada**. The greeting changes from “Welcome, World!” to “Welcome, Ada!” and the link reads `/hello/Ada`. Select **Reset** to return to the default pass.
+
+Keep the server running while you [customize the guest list](/customize).

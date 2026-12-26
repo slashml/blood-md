@@ -50,14 +50,15 @@ ${read('theme.css')}</style><body>
 <div class="grid"><nav id="side">${sidebar}</nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve HTML<br><em>from memory</em></h1>
-<p>Give Blood HTML one file. It loads the page at startup and serves it from a single executable.</p>
+<p>Start with a landing page or a personalized template. Deploy Blood Web on DocsAlot Cloud.</p>
 <div class="actions"><a class="pill" href="#getting-started">Quickstart</a><button id="clone">${icon('copy')}Copy git clone</button></div></div>
-<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># Start the server after building</span>
-<span class="cmd">./blood-html</span> index.html
+<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
+<span class="cmd">sh</span> install.sh
+~/.local/bin/blood-web examples/landing.html
 
 <span class="comment"># In a second terminal</span>
 <span class="cmd">curl</span> http://127.0.0.1:8080/health</code></pre></figure></div>
-<small>Requires a <a href="#getting-started">Linux build</a>. The health check returns <code>ok</code>.</small></div></div>
+<small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
 ${require('./cards.cjs')(groups,titles)}</section>
 ${body}<footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="${github}">GitHub ↗</a></footer></main></div>
 <dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>

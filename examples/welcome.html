@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Welcome, {{name}} · Blood Web</title>
+  <style>
+    * { box-sizing: border-box }
+    body { margin: 0; background: #160f15; color: #fff9f4; font: 1rem/1.55 system-ui, sans-serif }
+    main { width: min(90%, 46rem); margin: auto; padding: clamp(2rem, 10vh, 7rem) 0 }
+    header, footer, nav { display: flex; align-items: center; flex-wrap: wrap; gap: .85rem }
+    header, footer { justify-content: space-between }
+    header { font-weight: 700; font-size: 1.2rem; letter-spacing: -.035em }
+    a { color: inherit; text-underline-offset: .25em }
+    a:hover { color: #ff8797 }
+    a:focus-visible { outline: 3px solid #ff8797; outline-offset: 4px }
+    article { background: #fff5e9; color: #291721; border-radius: 1rem; margin: 1.8rem 0; overflow: hidden }
+    .top { height: .85rem; background: repeating-linear-gradient(115deg, #c30b39 0 16px, #fb4b62 16px 32px) }
+    section, footer { padding: clamp(1.4rem, 5vw, 3rem) }
+    small { font: bold .8rem ui-monospace, monospace; letter-spacing: .11em; text-transform: uppercase; color: #a4072d }
+    header small { color: #ff8797 }
+    h1 { font-size: clamp(3rem, 9vw, 5.8rem); line-height: 1.04; margin: 1.4rem 0 0; letter-spacing: -.065em }
+    h1 span { display: block; color: #bd0733; overflow-wrap: anywhere }
+    footer { border-top: 2px dashed #cebcb8; padding-block: 1.45rem; background: #ffeadc }
+    footer code { overflow-wrap: anywhere; min-width: 0; color: #7b0925 }
+    p { color: #e3d2da; max-width: 58ch }
+    nav a { border: 1px solid #795965; padding: .55rem 1.05rem; border-radius: 2rem; text-decoration: none }
+    nav a:hover { border-color: currentColor }
+  </style>
+</head>
+<body>
+  <main>
+    <header>Blood Web <small>Template demo</small></header>
+    <article>
+      <div class="top"></div>
+      <section>
+        <small>Visitor pass</small>
+        <h1>Welcome,<span>{{name}}!</span></h1>
+      </section>
+      <footer>
+        <small>Personal link</small>
+        <code>/hello/{{name}}</code>
+      </footer>
+    </article>
+    <p>Pick a guest or replace the name in <code>/hello/Ada</code>. Blood Web fills in the pass before your browser receives the page.</p>
+    <nav aria-label="Example guests">
+      <a href="/hello/Ada">Ada</a>
+      <a href="/hello/Grace">Grace</a>
+      <a href="/hello/Linus">Linus</a>
+      <a href="/">Reset</a>
+    </nav>
+  </main>
+</body>
+</html>

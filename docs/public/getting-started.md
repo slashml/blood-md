@@ -2,9 +2,33 @@
 
 Serve a single HTML page from memory with Blood HTML.
 
-Give `blood-html` a self-contained HTML file. The server reads it once at startup, then returns the same bytes on every request. No database or JavaScript runtime is required.
+## Start with an example
 
-## Build on Ubuntu
+Use the prebuilt executable on Linux x86-64 or ARM64 with glibc, or on Apple Silicon with macOS 15 or newer. The Mac build is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host).
+
+```bash
+git clone https://github.com/slashml/blood-web.git my-site
+cd my-site
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
+blood-web examples/landing.html
+```
+
+Open [your landing page](http://127.0.0.1:8080/). Edit the heading in `examples/landing.html`, stop the process with Ctrl+C, then restart it to see the change.
+
+## Render a name from the URL
+
+Stop the first example and run the welcome template.
+
+```bash
+blood-web examples/welcome.html --template
+```
+
+Compare [Ada](http://127.0.0.1:8080/hello/Ada) and [Grace](http://127.0.0.1:8080/hello/Grace). The server inserts the name from the URL into the page. When ready, [deploy with DocsAlot](https://blood.docsalot.dev/self-hosting.md).
+
+## Build from source instead
+
+The remaining commands are for contributors starting from a fresh directory. The source build creates `./blood-html`. The installed command is `blood-web`.
 
 Use Ubuntu 24.04 on x86-64. Install the build tools first.
 
@@ -32,7 +56,7 @@ If Blood 0.0.23 is already on your PATH, skip the installer and export commands.
 ./blood-html index.html
 ```
 
-Open [127.0.0.1:8080](http://127.0.0.1:8080/) on the same machine. You should see **Your server is running.** From another terminal, check the health route.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) on the same machine. You should see **Your page is online.** From another terminal, check the health route.
 
 ```bash
 curl -fsS http://127.0.0.1:8080/health
@@ -51,4 +75,4 @@ Open [port 9090](http://127.0.0.1:9090/). Keep styles and scripts inline because
 
 
 - [Add a template](https://blood.docsalot.dev/templates.md) — Use a name from the request URL.
-- [Run on a remote host](https://blood.docsalot.dev/self-hosting.md) — Connect through a private SSH tunnel.
+- [Deploy your site](https://blood.docsalot.dev/self-hosting.md) — Choose DocsAlot Cloud or another host.

@@ -7,8 +7,10 @@ The optional `--template` flag splits your HTML at each `{{name}}` marker when t
 
 ## Try the included template
 
+Use the cloned project directory. For a source build, replace `blood-web` with `./blood-html`.
+
 ```bash
-PORT=9090 ./blood-html hello.html --template
+PORT=9090 blood-web hello.html --template
 ```
 
 Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.
@@ -32,7 +34,7 @@ Save this example as `greeting.html`.
 ```
 
 ```bash
-PORT=8081 ./blood-html greeting.html --template
+PORT=8081 blood-web greeting.html --template
 ```
 
 Both markers receive the same value. Without the flag, the server leaves the markers untouched and the greeting route returns 404.

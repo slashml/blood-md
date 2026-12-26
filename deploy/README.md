@@ -1,6 +1,68 @@
 # Deploy Blood Web
 
-Start in the root of your own clone. Replace `index.html` with one self-contained public page. Inline the assets. Rebuild after changes. The example has no authentication.
+## DocsAlot Cloud
+
+[DocsAlot](https://docsalot.dev/) hosts [Blood Web’s own docs](https://blood.docsalot.dev/) using the native Blood server. To use the same experimental hosting for your project, [request Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting). Include your **public repository URL**, desired domain, and which page or template to serve. Leave out passwords, tokens, and other secrets. The team will confirm availability and setup.
+
+### Publish a docs site yourself
+
+The [DocsAlot CLI](https://docs.docsalot.dev/cli/index) publishes standard documentation independently of the native hosting request. Publishing through the CLI does not enable the experimental Blood runtime.
+
+Install Node.js and run these commands from the repository root to preview [the starter docs](../examples/docs/).
+
+```sh
+npm install -g docsalot-cli
+docsalot docs preview --dir examples/docs --host 127.0.0.1 --port 41329
+```
+
+Open [the preview](http://127.0.0.1:41329/), edit the content, then press Ctrl+C. When ready, sign in and create a site once. For an existing site, use `docsalot docs list` to find its ID and skip creation.
+
+```sh
+docsalot auth login
+docsalot auth whoami
+docsalot docs create --name "My Project Docs"
+```
+
+Replace the ID below with the one returned by DocsAlot. Push only the docs directory.
+
+```sh
+DOCS_ID="your-documentation-id"
+docsalot docs push --documentation-id "$DOCS_ID" --dir examples/docs --message "Publish starter guides"
+```
+
+Set `VERSION` to the version number from that push, then publish it and open the live URL to verify your changes.
+
+```sh
+VERSION=1  # Replace 1 with the pushed version number.
+docsalot docs publish --documentation-id "$DOCS_ID" --version "$VERSION"
+```
+
+## Choose a page for your own cloud
+
+Run the following examples from the root of your fork. Use public content only. The demo has no authentication.
+
+- **Static landing page.** To use [the landing page](../examples/landing.html) on Docker, Cloud Run, Cloudflare or Vercel, run `cp examples/landing.html index.html` in a clean fork. This replaces the sample homepage. The existing Dockerfile and Vercel build already copy `index.html`. Commit the change for Git-based deployments.
+- **Personalized welcome page.** To serve [the visitor pass](../examples/welcome.html) at `/hello/Ada`, use a native container. For Vercel, [connect that container as an origin](#use-vercel-with-a-live-blood-origin).
+
+For the welcome page, append these lines to the root [`.dockerignore`](../.dockerignore) so Docker can read the template while excluding the rest of the examples.
+
+```text
+!examples/
+examples/**
+!examples/welcome.html
+```
+
+In the final stage of the root [Dockerfile](../Dockerfile), add the following line after `COPY index.html hello.html ./`.
+
+```dockerfile
+COPY examples/welcome.html /app/welcome.html
+```
+
+Replace the final `CMD` with the following line. Keep the existing `ENTRYPOINT`. Rebuild the image and visit `/hello/Ada` to verify that the pass shows Ada.
+
+```dockerfile
+CMD ["welcome.html", "--template"]
+```
 
 ## Docker or a container host
 
@@ -43,7 +105,7 @@ WRANGLER=./deploy/cloudflare/node_modules/.bin/wrangler
 
 Check the account shown by `whoami` before deploying. Open the printed HTTPS URL and check `/health`. The [Worker](cloudflare/worker.js) sends all paths to one named Durable Object. It starts a lite container with outbound internet disabled, waits for health, and forwards the original path and query. An idle container can sleep after two minutes. The next request may see a cold start. A 503 means the container was unavailable. Check Worker logs and the container status before retrying.
 
-For template mode change the final Dockerfile instruction to `CMD ["hello.html", "--template"]` and redeploy. To remove a test deployment, run `"$WRANGLER" delete` for that Worker and check the Containers dashboard and registry for remaining resources.
+For the personalized template, follow [the welcome page instructions](#choose-a-page-for-your-own-cloud) before deploying. To remove a test deployment, run `"$WRANGLER" delete` for that Worker and check the Containers dashboard and registry for remaining resources.
 
 ## Vercel
 
