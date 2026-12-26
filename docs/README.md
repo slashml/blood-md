@@ -1,3 +1,10 @@
+<a href="https://blood.docsalot.dev/">
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/blood-dark.png">
+  <img alt="Blood HTML" src="../assets/blood-light.png" width="264">
+</picture>
+</a>
+
 # Blood HTML documentation
 
 [Open the hosted docs](https://blood.docsalot.dev/) · [Markdown index](https://blood.docsalot.dev/llms.txt) · [Benchmark results](#real-docs-benchmark)

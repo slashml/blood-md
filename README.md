@@ -1,7 +1,9 @@
+<a href="https://blood.docsalot.dev/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/blood-dark.png">
   <img alt="Blood HTML" src="assets/blood-light.png" width="264">
 </picture>
+</a>
 
 # Serve HTML from memory
 
