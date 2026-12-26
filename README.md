@@ -1,17 +1,26 @@
-# blood-html
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/blood-dark.png">
+  <img alt="Blood HTML" src="assets/blood-light.png" width="264">
+</picture>
 
-A small, self-hosted HTML server written in [Blood](https://github.com/anomalyco/blood). Point it at an HTML file and it serves that file from memory. Use the optional template mode to insert a name for each request.
+# Serve HTML from memory
 
-[Quick start](#quick-start) · [Performance](#performance) · [Benchmark instructions](bench/README.md)
+Blood HTML is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
+
+[Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
+
+**Does Blood HTML serve its own docs?** Yes. For the experimental preview, we used [DocsAlot](https://docsalot.dev/) to compile the guides, then bundled the HTML, CSS, font and JavaScript into one file. Blood serves that file at `/`. The browser handles search, tabs and links like `/#benchmarks`. Switching between the six sections requires no extra page requests.
 
 ## Quick start
 
-On Ubuntu 24.04 x86-64, install the build tools if needed.
+On **Ubuntu 24.04 x86-64**, install the build tools.
 
 ```sh
 sudo apt-get update
 sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 ```
+
+Clone the repository, build the release executable and run the smoke tests.
 
 ```sh
 git clone https://github.com/slashml/blood-md.git
@@ -20,28 +29,84 @@ cd blood-md
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
 ./test.sh
+```
+
+The [installer](install-linux.sh) verifies the SHA-256 digest of the [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) archive. If that version is already on your PATH, skip the installer and export commands. The [build script](build.sh) fetches the matching libraries at a pinned revision.
+
+When you see `Both modes passed.`, start the [sample page](index.html).
+
+```sh
 ./blood-html index.html
 ```
 
-Open [localhost on port 8080](http://127.0.0.1:8080/). Press Ctrl+C to stop. The server defaults to `index.html` in the working directory. Replace that file with your own self-contained page and restart to pick up changes.
+Open [127.0.0.1:8080](http://127.0.0.1:8080/) or verify the response from a second terminal in the same directory.
 
-The installer checks the Linux x86-64 compiler archive against a pinned SHA-256 digest. If [Blood 0.0.23](https://github.com/anomalyco/blood/releases/tag/v0.0.23) is already on your PATH, skip the installer and PATH lines. The build fetches the matching libraries at a fixed commit. Only the built executable and your page are needed at runtime on a compatible host.
+```sh
+curl -fsS http://127.0.0.1:8080/health
+curl -fsS http://127.0.0.1:8080/ | cmp - index.html
+```
+
+The health check prints `ok`. A successful byte comparison prints nothing. Press Ctrl+C in the server terminal to stop it.
+
+### Serve your own page
+
+```sh
+printf '%s\n' '<!doctype html><title>My page</title><h1>Hello, Blood</h1>' > my-page.html
+PORT=9090 ./blood-html my-page.html
+```
+
+Visit [port 9090](http://127.0.0.1:9090/). Inline styles, scripts and images in your page. Blood HTML serves a single document and has no directory or asset routes. Restart after editing the file.
 
 ## Template mode
+
+The [example template](hello.html) contains `<h1>Hello, {{name}}.</h1>`. Start it with the template flag.
 
 ```sh
 PORT=9090 ./blood-html hello.html --template
 ```
 
-Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada). The sample uses `<h1>Hello, {{name}}.</h1>`. Use the placeholder only in HTML text. Names accept 1–64 ASCII letters, digits, hyphens or underscores. This is simple text substitution with no expression evaluation.
+Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada) or change the last path segment to `Grace`. At startup the server splits the HTML at every `{{name}}` marker and prebuilds the default greeting for `World`. Each named request substitutes the same value at every marker.
 
-| GET | Static mode | Template mode | Cache policy |
+Use the marker only in HTML text. Names accept 1–64 ASCII letters, digits, hyphens or underscores. An invalid name such as `bad.name` returns HTTP 400. Static mode leaves markers untouched.
+
+## Self-hosting
+
+Blood HTML listens on `127.0.0.1` and has no built-in authentication or TLS. Use public content only. To preview a page privately on a remote Linux host, run this on the host.
+
+```sh
+PORT=9090 ./blood-html index.html
+```
+
+On your laptop, replace `user@host` with your SSH destination and keep this tunnel open.
+
+```sh
+ssh -N -L 9090:127.0.0.1:9090 user@host
+```
+
+Visit [the forwarded page](http://127.0.0.1:9090/). If the local port is busy, change the first `9090` in the SSH command and use that port in your browser.
+
+## HTTP and caching
+
+```text
+blood-html [FILE] [--template]
+```
+
+The file defaults to `index.html` in the working directory. `PORT` defaults to `8080` and accepts values from 1 to 65535.
+
+| GET path | Static mode | Template mode | Cache-Control on success |
 | --- | --- | --- | --- |
-| `/`, `/index.html` | Original file | Prebuilt with `World` | Public, 60 seconds |
-| `/hello/Ada` | 404 | Rendered with `Ada` | Dynamic response uses no-store |
-| `/health` | ok | ok | No explicit policy |
+| `/`, `/index.html` | Original file | Prebuilt page for World | `public, max-age=60` |
+| `/hello/Ada` | 404 | Rendered for Ada | `no-store` |
+| `/health` | Plain text `ok` | Plain text `ok` | Unset |
 
-The server keeps one page in memory. The 60-second lifetime applies to downstream caches. Restarting reloads the origin, and an existing browser cache may still serve an older copy until it expires. Use public content only. The server does not serve directories, linked CSS, scripts or local images.
+Unknown paths return 404. The request path never selects a file on disk.
+
+**Why am I seeing an old page?** Restarting the process updates the copy in server memory. Browsers and shared caches can reuse an earlier response for up to a minute. Inspect the headers with template mode running on port 9090.
+
+```sh
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
+```
 
 ## Performance
 
@@ -76,3 +141,7 @@ The GitHub repository keeps its original name. The [original Markdown server](ht
 ## License
 
 MIT. See [LICENSE](LICENSE).
+
+---
+
+Powered by [DocsAlot](https://docsalot.dev/)
