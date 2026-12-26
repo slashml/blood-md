@@ -1,0 +1,26 @@
+name: Test published installer
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - name: Install the public release and exercise both routes
+        shell: bash
+        run: |
+          set -euo pipefail
+          git clone https://github.com/slashml/blood-web.git src
+          cd src
+          git checkout --detach "$GITHUB_SHA"
+          curl -fsSL --retry 3 https://github.com/slashml/blood-web/releases/download/v0.1.0/install.sh -o published.sh
+          cmp published.sh install.sh
+          export BLOOD_WEB_INSTALL_DIR="$RUNNER_TEMP/bin"
+          sh published.sh
+          ln -s "$BLOOD_WEB_INSTALL_DIR/blood-web" blood-html
+          ./test.sh
