@@ -9,7 +9,17 @@
 
 Blood Web (`blood-web`) is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
 
-[Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
+[Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Deploy](#deploy) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
+
+## Deploy
+
+| Target | What runs | Start here |
+| --- | --- | --- |
+| Cloudflare Containers | Native Blood server behind a Worker | [Deploy on Cloudflare](deploy/README.md#cloudflare-containers) |
+| Docker or Cloud Run | Native Blood server with static or template mode | [Run the container](deploy/README.md#docker-or-a-container-host) |
+| Vercel | Static HTML, or forward requests to your own Blood server | [Static deploy](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fslashml%2Fblood-web) · [Connect a live origin](deploy/README.md#use-vercel-with-a-live-blood-origin) |
+
+Replace `index.html` with your page before deploying your fork. The container includes the compiler only during the build. The local executable retains the name `blood-html`.
 
 ## Quick start
 
@@ -95,7 +105,7 @@ Use the marker only in HTML text. Names accept 1–64 ASCII letters, digits, hyp
 
 ## Self-hosting
 
-Blood HTML listens on `127.0.0.1` and has no built-in authentication or TLS. Use public content only. To preview a page privately on a remote Linux host, run this on the host.
+By default the standalone server listens on `127.0.0.1` and has no built-in authentication or TLS. Use public content only. To preview a page privately on a remote Linux host, run this on the host.
 
 ```sh
 PORT=9090 ./blood-html index.html
