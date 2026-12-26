@@ -144,11 +144,16 @@ These are medians from three short loopback trials on one Google Cloud Shell mac
 
 ### Mobile page loads
 
-On December 26, 2026, Lighthouse Metrics tested our Cloud Run URL twice from the US. Blood HTML scored **87/100** in both runs, with a **1.3 s Largest Contentful Paint**. Each project served its own documentation, so differences in content, assets and hosting all affect the results. Click either screenshot to open the full report.
+On December 26, 2026, Lighthouse Metrics tested our Cloud Run URL twice from the US. Blood HTML scored **87/100** in both runs, with a **1.3 s Largest Contentful Paint**. Each project served its own documentation, so differences in content, assets and hosting all affect the results.
 
-[![Mobile performance scores for Blood HTML (87), Astro Starlight (99) and Blume (89)](assets/benchmarks/starlight-blume.jpg)](https://lighthouse-metrics.com/lighthouse/compare/9115f108-3b29-4896-ac8d-de4e1a050580)
+![Mobile LCP and Lighthouse scores for Blood HTML (1.3 s, 87), Mintlify (1.3 s, 71), Astro Starlight (1.7 s, 99), Blume (2.3 s, 89) and GitBook (5.2 s, 48)](assets/benchmarks/mobile-performance.svg)
 
-[![Mobile performance scores for Blood HTML (87), GitBook (48) and Mintlify (71)](assets/benchmarks/gitbook-mintlify.jpg)](https://lighthouse-metrics.com/lighthouse/compare/a28e906d-8e56-4b06-8b72-5e8d7d0d40eb)
+Mintlify reached LCP 19 ms earlier than Blood HTML in their comparison. Both round to 1.3 seconds.
+
+| Comparison | Lighthouse Metrics | Original screenshot |
+| --- | --- | --- |
+| Blood HTML, Starlight and Blume | [Open report](https://lighthouse-metrics.com/lighthouse/compare/9115f108-3b29-4896-ac8d-de4e1a050580) | [View full size](assets/benchmarks/starlight-blume.jpg) |
+| Blood HTML, GitBook and Mintlify | [Open report](https://lighthouse-metrics.com/lighthouse/compare/a28e906d-8e56-4b06-8b72-5e8d7d0d40eb) | [View full size](assets/benchmarks/gitbook-mintlify.jpg) |
 
 ### Small HTML fixture
 
