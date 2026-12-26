@@ -2,7 +2,7 @@
 
 Compare prebuilt HTML and per-request rendering across five servers.
 
-Blood HTML served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
+Blood Web served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
 
 ## Median throughput
 
@@ -34,7 +34,7 @@ The prebuilt test fetched `/` from memory or a Next.js static route with a verif
 
 ## Reproduce the run
 
-After [building the server](https://blood.docsalot.dev/getting-started.md), install Node.js 22.23.5 with npm, then run these commands from the repository root.
+After [building from source](https://github.com/slashml/blood-web#build-from-source), install Node.js 22.23.5 with npm, then run these commands from the repository root.
 
 ```bash
 sudo apt-get install -y wrk python3

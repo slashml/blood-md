@@ -8,11 +8,11 @@ COPY install-linux.sh ./
 RUN ./install-linux.sh /opt/blood
 ENV PATH="/opt/blood:${PATH}"
 COPY main.blood package.blood workspace.txt build.sh ./
-RUN ./build.sh && ./blood-html --help | grep -q Usage
+RUN ./build.sh && ./blood-web --help | grep -q Usage
 
 FROM ubuntu:24.04
 WORKDIR /app
-COPY --from=build /build/blood-html /app/blood-web
+COPY --from=build /build/blood-web /app/blood-web
 COPY index.html hello.html ./
 ENV BLOOD_WEB_PUBLIC=1 PORT=8080
 USER 65532:65532

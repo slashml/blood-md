@@ -13,4 +13,6 @@ cp workspace.txt "$work/ws/workspace.blood"
 cd "$work/ws"
 cp -R ../src/pkg/{html,schedule,tls,http,verify} pkg/
 cp -R ../src/std .
-BLOOD_STD_STORE=0 blood build --release docs.main -o "$here/blood-html"
+BLOOD_STD_STORE=0 blood build --release docs.main -o "$here/blood-web"
+# Older checkouts and scripts invoke the original executable name.
+ln -sfn blood-web "$here/blood-html"

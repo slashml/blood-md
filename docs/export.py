@@ -1,4 +1,4 @@
-"""Export the public Blood HTML pages from the DocsAlot draft."""
+"""Export the public Blood Web pages from the DocsAlot draft."""
 from pathlib import Path
 import re,sys,json
 root=Path(sys.argv[1] if len(sys.argv)>1 else 'content')
@@ -13,7 +13,7 @@ for group in json.loads((root/'layout.json').read_text())['navigation']['languag
   body=re.sub(r' *<Card title="([^"]+)" icon="[^"]+" href="([^"]+)">([^<]+)</Card>',r'- [\1](\2) — \3',body)
   body=re.sub(r'\]\(/([a-z-]+)\)',r']('+url+r'/\1.md)',body)
   pages[slug]=(title,desc,body.strip())
-index='# Blood HTML\n\n> A single-file HTTP server written in Blood.\n\n## Documentation\n\n'
+index='# Blood Web\n\n> A small HTTP server for static HTML and personalized templates.\n\n## Documentation\n\n'
 full=[]
 for slug,(title,desc,body) in pages.items():
  text=f'# {title}\n\n{desc}\n\n{body}\n'

@@ -8,7 +8,7 @@ cleanup() {
     rm -rf "$work"
 }
 trap cleanup EXIT
-./blood-html --help | grep -q Usage
+./blood-web --help | grep -q Usage
 port=$((20000 + RANDOM))
 get() { curl --noproxy '*' --max-time 3 -fsS "$@"; }
 check_page() {
@@ -17,11 +17,11 @@ check_page() {
     export PORT=$((++port))
     if [[ $mode == template ]]; then
         grep -Fq '{{name}}' "$page"
-        ./blood-html "$page" --template &
+        ./blood-web "$page" --template &
     elif [[ $page == index.html ]]; then
-        ./blood-html &
+        ./blood-web &
     else
-        ./blood-html "$page" &
+        ./blood-web "$page" &
     fi
     pid=$!
     base=http://127.0.0.1:$PORT
@@ -58,7 +58,7 @@ if [[ -d examples || -f main.blood ]]; then
     check_page template examples/welcome.html
 fi
 # With no flag, a template-like string must pass through literally.
-PORT=$((port+1)) ./blood-html hello.html &
+PORT=$((port+1)) ./blood-web hello.html &
 pid=$!
 get --retry 3 --retry-connrefused "http://127.0.0.1:$((port+1))/" | cmp - hello.html
 echo 'Both modes passed.'

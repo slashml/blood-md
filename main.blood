@@ -50,7 +50,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
     let path = std.sys.Env.arg(0) ?? "index.html"
     let mode = std.sys.Env.arg(1) ?? ""
     if std.sys.Env.arg(2) is .Some(_) || path == "--help" || (mode != "" && mode != "--template") {
-        std.sys.Stdio.write_out("Usage: blood-html [FILE] [--template]\n")?
+        std.sys.Stdio.write_out("Usage: blood-web [FILE] [--template]\n")?
         return
     }
     let port = std.num.parse_u64(std.sys.Env.var("PORT") ?? "8080") ?? 0

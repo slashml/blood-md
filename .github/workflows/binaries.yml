@@ -39,13 +39,13 @@ jobs:
             clang-18 --version || { sudo apt-get update && sudo apt-get install -y clang-18; }
           fi
           ./build.sh
-          file blood-html
+          file blood-web
           if [[ $RUNNER_OS == macOS ]]; then
-            codesign --force --sign - blood-html
-            codesign --verify blood-html
-            otool -L blood-html
+            codesign --force --sign - blood-web
+            codesign --verify blood-web
+            otool -L blood-web
           else
-            ldd blood-html || file blood-html | grep -q 'statically linked'
+            ldd blood-web || file blood-web | grep -q 'statically linked'
           fi
       - name: Package and test the extracted executable
         shell: bash
@@ -53,12 +53,11 @@ jobs:
           set -euo pipefail
           mkdir package smoke
           cp src/{index.html,hello.html,LICENSE,BLOOD-LICENSE} package/
-          cp src/blood-html package/blood-web
+          cp src/blood-web package/blood-web
           tar -czf "blood-web-$TARGET.tar.gz" -C package blood-web index.html hello.html LICENSE BLOOD-LICENSE
           tar -xzf "blood-web-$TARGET.tar.gz" -C smoke
           cp src/test.sh smoke/
           cd smoke
-          ln -s blood-web blood-html
           ./test.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:

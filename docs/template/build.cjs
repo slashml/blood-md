@@ -41,24 +41,25 @@ async function build(){
  }
  const font=fs.readFileSync('font/files/rethink-sans-latin-wght-normal.woff2').toString('base64')
  const mark=read('blood-light.svg').split('<text')[0].replace('width="792" height="144" viewBox="0 0 264 48"','width="30" height="30" viewBox="0 0 48 48"').replace('#C41236','#e4233f')+'</svg>'
- fs.writeFileSync('../public/index.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood HTML</title><link rel="alternate" type="text/plain" href="/llms.txt"><meta name="description" content="Build and run a small HTTP server written in Blood. Serve prebuilt HTML, try templates and compare benchmarks.">
+ fs.writeFileSync('../public/index.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood Web</title><link rel="alternate" type="text/plain" href="/llms.txt"><meta name="description" content="Build and run a small HTTP server written in Blood. Serve prebuilt HTML, try templates and compare benchmarks.">
 <!--${read('font/LICENSE')}-->
 <style>footer{flex-wrap:wrap;gap:12px}@font-face{font-family:Rethink;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:400 800;font-display:swap}
 ${read('theme.css')}</style><body>
-<header><div class="top"><a class="brand" href="#introduction">${mark}Blood HTML</a><button id="search" aria-label="Search documentation">${icon('search')}<span>Search Blood HTML docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="${github}">GitHub ↗</a></div>
+<header><div class="top"><a class="brand" href="#introduction">${mark}Blood Web</a><button id="search" aria-label="Search documentation">${icon('search')}<span>Search Blood Web docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="${github}">GitHub ↗</a></div>
 <nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>${nav}<a class="issues" href="${github}/issues">Issues ↗</a></nav></header>
 <div class="grid"><nav id="side">${sidebar}</nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve HTML<br><em>from memory</em></h1>
-<p>Start with a landing page or a personalized template. Deploy Blood Web on DocsAlot Cloud.</p>
+<p>Serve a landing page or turn one template into a personal welcome page for every visitor.</p>
 <div class="actions"><a class="pill" href="#getting-started">Quickstart</a><button id="clone">${icon('copy')}Copy git clone</button></div></div>
 <div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
 <span class="cmd">sh</span> install.sh
-~/.local/bin/blood-web examples/landing.html
+~/.local/bin/blood-web examples/welcome.html --template
 
 <span class="comment"># In a second terminal</span>
-<span class="cmd">curl</span> http://127.0.0.1:8080/health</code></pre></figure></div>
+<span class="cmd">curl</span> http://127.0.0.1:8080/hello/Ada</code></pre></figure></div>
 <small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
+<p>Need more routes? This site uses a <a href="${github}/tree/main/docs">separate Blood server</a> for six guides, Markdown and <a href="/llms.txt">llms.txt</a>.</p>
 ${require('./cards.cjs')(groups,titles)}</section>
 ${body}<footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="${github}">GitHub ↗</a></footer></main></div>
 <dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>

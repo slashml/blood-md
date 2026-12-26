@@ -1,16 +1,20 @@
-# Blood HTML
+# Blood Web
 
-Serve HTML from memory.
+Serve HTML from memory and personalize a page from its URL.
 
-Blood HTML loads a single file at startup and serves it from memory. This documentation site uses a dedicated Blood build with additional Markdown and discovery routes.
+Blood Web is a small web server written in Blood. The v0.1.0 command loads one self-contained HTML file. Use it as a static page or render a different greeting for each visitor at `/hello/{name}`.
 
-[Quick start](https://blood.docsalot.dev/getting-started.md) · [GitHub](https://github.com/slashml/blood-web)
+This docs site uses a separate [Blood program](https://github.com/slashml/blood-web/blob/main/docs/main.blood). It defines routes for six guides, Markdown and the agent indexes. The CLI does not automatically serve directories or generate routes.
+
+[Quick start](https://blood.docsalot.dev/getting-started.md) · [Deployment options](https://blood.docsalot.dev/self-hosting.md) · [GitHub](https://github.com/slashml/blood-web)
 
 ---
 
 # Getting started
 
-Serve a single HTML page from memory with Blood HTML.
+Run a landing page, then personalize a visitor pass.
+
+The v0.1.0 CLI reads one HTML file at startup. It has fixed routes and one optional placeholder. For a site with multiple routes, see the [separate docs server](https://github.com/slashml/blood-web/tree/main/docs#run-the-blood-server).
 
 ## Start with an example
 
@@ -38,7 +42,7 @@ Compare [Ada](http://127.0.0.1:8080/hello/Ada) and [Grace](http://127.0.0.1:8080
 
 ## Build from source instead
 
-The remaining commands are for contributors starting from a fresh directory. The source build creates `./blood-html`. The installed command is `blood-web`.
+Start from a fresh directory. Run the compiled executable as `./blood-web` from the project root.
 
 Use Ubuntu 24.04 on x86-64. Install the build tools first.
 
@@ -63,7 +67,7 @@ If Blood 0.0.23 is already on your PATH, skip the installer and export commands.
 ## Open the sample page
 
 ```bash
-./blood-html index.html
+./blood-web index.html
 ```
 
 Open [127.0.0.1:8080](http://127.0.0.1:8080/) on the same machine. You should see **Your page is online.** From another terminal, check the health route.
@@ -78,7 +82,7 @@ The response is `ok`. Press Ctrl+C in the server terminal to stop it.
 
 ```bash
 printf '%s\n' '<!doctype html><title>My page</title><h1>Hello, Blood</h1>' > my-page.html
-PORT=9090 ./blood-html my-page.html
+PORT=9090 ./blood-web my-page.html
 ```
 
 Open [port 9090](http://127.0.0.1:9090/). Keep styles and scripts inline because the server only serves one file. Restart after editing.
@@ -97,7 +101,7 @@ The optional `--template` flag splits your HTML at each `{{name}}` marker when t
 
 ## Try the included template
 
-Use the cloned project directory. For a source build, replace `blood-web` with `./blood-html`.
+Use the cloned project directory. For a source build, replace `blood-web` with `./blood-web`.
 
 ```bash
 PORT=9090 blood-web hello.html --template
@@ -160,14 +164,14 @@ Run the native server on [Cloudflare Containers](https://github.com/slashml/bloo
 
 ## Private Linux preview
 
-Blood HTML is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
+Blood Web is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
 
 ### Start on the server
 
-Follow the [source build instructions](https://blood.docsalot.dev/getting-started.md) on the remote host. With the release installer, use `blood-web` instead of `./blood-html`. From the repository directory, start the included page.
+Follow the [source build instructions](https://github.com/slashml/blood-web#build-from-source) on the remote host. With the release installer, use `blood-web` instead of `./blood-web`. From the repository directory, start the included page.
 
 ```bash
-PORT=9090 ./blood-html index.html
+PORT=9090 ./blood-web index.html
 ```
 
 Once built, you need only the executable and your HTML file on a compatible host. Keep the process running.
@@ -238,7 +242,7 @@ The [performance tests](https://blood.docsalot.dev/benchmarks.md) send every req
 
 Compare prebuilt HTML and per-request rendering across five servers.
 
-Blood HTML served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
+Blood Web served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
 
 ## Median throughput
 
@@ -270,7 +274,7 @@ The prebuilt test fetched `/` from memory or a Next.js static route with a verif
 
 ## Reproduce the run
 
-After [building the server](https://blood.docsalot.dev/getting-started.md), install Node.js 22.23.5 with npm, then run these commands from the repository root.
+After [building from source](https://github.com/slashml/blood-web#build-from-source), install Node.js 22.23.5 with npm, then run these commands from the repository root.
 
 ```bash
 sudo apt-get install -y wrk python3

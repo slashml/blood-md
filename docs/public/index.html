@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood HTML</title><link rel="alternate" type="text/plain" href="/llms.txt"><meta name="description" content="Build and run a small HTTP server written in Blood. Serve prebuilt HTML, try templates and compare benchmarks.">
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood Web</title><link rel="alternate" type="text/plain" href="/llms.txt"><meta name="description" content="Build and run a small HTTP server written in Blood. Serve prebuilt HTML, try templates and compare benchmarks.">
 <!--Copyright 2022 The Rethink Sans Project Authors (https://github.com/hans-thiessen/Rethink-Sans)
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
@@ -211,22 +211,24 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 .credit:hover b{text-decoration:underline}
 @media(max-width:780px){.snippet,.http{font-size:12px}.art{height:160px}.window{max-width:185px}}
 </style><body>
-<header><div class="top"><a class="brand" href="#introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood HTML</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood HTML docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-web">GitHub ↗</a></div>
+<header><div class="top"><a class="brand" href="#introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood Web</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood Web docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-web">GitHub ↗</a></div>
 <nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button><a href="#introduction">Guides</a><a href="#http-reference">Reference</a><a href="#benchmarks">Benchmarks</a><a class="issues" href="https://github.com/slashml/blood-web/issues">Issues ↗</a></nav></header>
 <div class="grid"><nav id="side"><h4>Start here</h4><a href="#introduction"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Introduction</a><a href="#getting-started"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>Getting started</a><a href="#templates"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Template mode</a><a href="#self-hosting"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1"/></svg>Deploy your site</a><h4>Reference</h4><a href="#http-reference"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v15H2zM6 9l3 3-3 3m6 0h5"/></svg>HTTP and caching</a><h4>Performance</h4><a href="#benchmarks"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Benchmarks</a></nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve HTML<br><em>from memory</em></h1>
-<p>Start with a landing page or a personalized template. Deploy Blood Web on DocsAlot Cloud.</p>
+<p>Serve a landing page or turn one template into a personal welcome page for every visitor.</p>
 <div class="actions"><a class="pill" href="#getting-started">Quickstart</a><button id="clone"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg>Copy git clone</button></div></div>
 <div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
 <span class="cmd">sh</span> install.sh
-~/.local/bin/blood-web examples/landing.html
+~/.local/bin/blood-web examples/welcome.html --template
 
 <span class="comment"># In a second terminal</span>
-<span class="cmd">curl</span> http://127.0.0.1:8080/health</code></pre></figure></div>
+<span class="cmd">curl</span> http://127.0.0.1:8080/hello/Ada</code></pre></figure></div>
 <small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
+<p>Need more routes? This site uses a <a href="https://github.com/slashml/blood-web/tree/main/docs">separate Blood server</a> for six guides, Markdown and <a href="/llms.txt">llms.txt</a>.</p>
 <div class="explore"><h2>Get started</h2><div class="features"><a href="#getting-started"><span class="art" aria-hidden="true"><span class="window"><span class="toolbar">● ● ● <b>● Live</b></span><span class="lines"><i></i><i></i><i></i></span></span></span><strong>Getting started <span>→</span></strong>Install the binary and open a working example.</a><a href="#templates"><span class="art" aria-hidden="true"><span class="snippet"><span>Hello, <b>{{name}}</b></span><span>↓</span><span>Hello, <b>Ada</b></span></span></span><strong>Template mode <span>→</span></strong>Insert a name into your HTML on each request.</a><a href="#self-hosting"><span class="art" aria-hidden="true"><span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span></span><strong>Deploy your site <span>→</span></strong>Start with DocsAlot Cloud or bring your own host.</a></div></div><div class="explore"><h2>Reference and performance</h2><div class="features"><a href="#http-reference"><span class="art" aria-hidden="true"><span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span></span><strong>HTTP and caching <span>→</span></strong>Check response headers, cache lifetimes, and routes.</a><a href="#benchmarks"><span class="art" aria-hidden="true"><span class="plot"><i></i><i></i><i></i><i></i><i></i></span></span><strong>Benchmarks <span>→</span></strong>Compare throughput and tail latency across five servers.</a></div></div></section>
-<section data-page="getting-started" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Getting started</h1><p class="desc">Serve a single HTML page from memory with Blood HTML.</p><article><h2 id="start-with-an-example">Start with an example</h2>
+<section data-page="getting-started" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Getting started</h1><p class="desc">Run a landing page, then personalize a visitor pass.</p><article><p>The v0.1.0 CLI reads one HTML file at startup. It has fixed routes and one optional placeholder. For a site with multiple routes, see the <a href="https://github.com/slashml/blood-web/tree/main/docs#run-the-blood-server">separate docs server</a>.</p>
+<h2 id="start-with-an-example">Start with an example</h2>
 <p>Use the prebuilt executable on Linux x86-64 or ARM64 with glibc, or on Apple Silicon with macOS 15 or newer. The Mac build is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker</a>.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-web.git my-site
 <span class="token builtin class-name">cd</span> my-site
@@ -241,7 +243,7 @@ blood-web examples/landing.html
 </code></pre></figure>
 <p>Compare <a href="http://127.0.0.1:8080/hello/Ada">Ada</a> and <a href="http://127.0.0.1:8080/hello/Grace">Grace</a>. The server inserts the name from the URL into the page. When ready, <a href="#self-hosting">deploy with DocsAlot</a>.</p>
 <h2 id="build-from-source-instead">Build from source instead</h2>
-<p>The remaining commands are for contributors starting from a fresh directory. The source build creates <code>./blood-html</code>. The installed command is <code>blood-web</code>.</p>
+<p>Start from a fresh directory. Run the compiled executable as <code>./blood-web</code> from the project root.</p>
 <p>Use Ubuntu 24.04 on x86-64. Install the build tools first.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
 <span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> <span class="token function">git</span> <span class="token function">curl</span> clang-18 build-essential ca-certificates
@@ -256,7 +258,7 @@ blood-web examples/landing.html
 </code></pre></figure>
 <p>If Blood 0.0.23 is already on your PATH, skip the installer and export commands. Look for <strong>Both modes passed</strong> before starting the server.</p>
 <h2 id="open-the-sample-page">Open the sample page</h2>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash">./blood-html index.html
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash">./blood-web index.html
 </code></pre></figure>
 <p>Open <a href="http://127.0.0.1:8080/">127.0.0.1:8080</a> on the same machine. You should see <strong>Your page is online.</strong> From another terminal, check the health route.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/health
@@ -264,13 +266,13 @@ blood-web examples/landing.html
 <p>The response is <code>ok</code>. Press Ctrl+C in the server terminal to stop it.</p>
 <h2 id="serve-your-own-html">Serve your own HTML</h2>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token builtin class-name">printf</span> <span class="token string">&#x27;%s\n&#x27;</span> <span class="token string">&#x27;&lt;!doctype html&gt;&lt;title&gt;My page&lt;/title&gt;&lt;h1&gt;Hello, Blood&lt;/h1&gt;&#x27;</span> <span class="token operator">&gt;</span> my-page.html
-<span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">9090</span> ./blood-html my-page.html
+<span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">9090</span> ./blood-web my-page.html
 </code></pre></figure>
 <p>Open <a href="http://127.0.0.1:9090/">port 9090</a>. Keep styles and scripts inline because the server only serves one file. Restart after editing.</p>
 <p><strong><a href="#templates">Add a template</a></strong> — Use a name from the request URL.</p>
 <p><strong><a href="#self-hosting">Deploy your site</a></strong> — Choose DocsAlot Cloud or another host.</p></article></section><section data-page="templates" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Template mode</h1><p class="desc">Use one name slot to personalize a page for each request.</p><article><p>The optional <code>--template</code> flag splits your HTML at each <code>{{name}}</code> marker when the server starts. The root page uses <strong>World</strong>. A request to <code>/hello/Ada</code> inserts <strong>Ada</strong> instead.</p>
 <h2 id="try-the-included-template">Try the included template</h2>
-<p>Use the cloned project directory. For a source build, replace <code>blood-web</code> with <code>./blood-html</code>.</p>
+<p>Use the cloned project directory. For a source build, replace <code>blood-web</code> with <code>./blood-web</code>.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">9090</span> blood-web hello.html <span class="token parameter variable">--template</span>
 </code></pre></figure>
 <p>Open <a href="http://127.0.0.1:9090/hello/Ada">Hello, Ada</a> and change the last part of the URL to <code>Grace</code>. You can also inspect the response in another terminal.</p>
@@ -301,10 +303,10 @@ docsalot docs preview <span class="token parameter variable">--dir</span> exampl
 <h2 id="other-providers">Other providers</h2>
 <p>Run the native server on <a href="https://github.com/slashml/blood-web/tree/main/deploy#cloudflare-containers">Cloudflare Containers</a>, <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker or Cloud Run</a>. Use <a href="https://github.com/slashml/blood-web/tree/main/deploy#vercel">Vercel</a> for static HTML or forward requests to an existing Blood server.</p>
 <h2 id="private-linux-preview">Private Linux preview</h2>
-<p>Blood HTML is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.</p>
+<p>Blood Web is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.</p>
 <h3 id="start-on-the-server">Start on the server</h3>
-<p>Follow the <a href="#getting-started">source build instructions</a> on the remote host. With the release installer, use <code>blood-web</code> instead of <code>./blood-html</code>. From the repository directory, start the included page.</p>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">9090</span> ./blood-html index.html
+<p>Follow the <a href="https://github.com/slashml/blood-web#build-from-source">source build instructions</a> on the remote host. With the release installer, use <code>blood-web</code> instead of <code>./blood-web</code>. From the repository directory, start the included page.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">9090</span> ./blood-web index.html
 </code></pre></figure>
 <p>Once built, you need only the executable and your HTML file on a compatible host. Keep the process running.</p>
 <h3 id="connect-from-your-laptop">Connect from your laptop</h3>
@@ -327,7 +329,7 @@ docsalot docs preview <span class="token parameter variable">--dir</span> exampl
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-D</span> - <span class="token parameter variable">-o</span> /dev/null http://127.0.0.1:9090/
 <span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-D</span> - <span class="token parameter variable">-o</span> /dev/null http://127.0.0.1:9090/hello/Ada
 </code></pre></figure>
-<p>The <a href="#benchmarks">performance tests</a> send every request to the origin, including requests for prebuilt HTML.</p></article></section><section data-page="benchmarks" data-tab="benchmarks" hidden><div class="crumb">Performance</div><h1>Benchmarks</h1><p class="desc">Compare prebuilt HTML and per-request rendering across five servers.</p><article><p>Blood HTML served <strong>183,233 requests per second</strong> for a prebuilt page and <strong>181,010</strong> for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.</p>
+<p>The <a href="#benchmarks">performance tests</a> send every request to the origin, including requests for prebuilt HTML.</p></article></section><section data-page="benchmarks" data-tab="benchmarks" hidden><div class="crumb">Performance</div><h1>Benchmarks</h1><p class="desc">Compare prebuilt HTML and per-request rendering across five servers.</p><article><p>Blood Web served <strong>183,233 requests per second</strong> for a prebuilt page and <strong>181,010</strong> for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.</p>
 <h2 id="median-throughput">Median throughput</h2>
 <table><thead><tr><th>Server</th><th style="text-align:right">Prebuilt req/s</th><th style="text-align:right">Dynamic req/s</th></tr></thead><tbody><tr><td><strong>Blood 0.0.23</strong></td><td style="text-align:right"><strong>183,233</strong></td><td style="text-align:right"><strong>181,010</strong></td></tr><tr><td>Node.js 22.23.5</td><td style="text-align:right">45,524</td><td style="text-align:right">43,249</td></tr><tr><td>Fastify 5.12.10</td><td style="text-align:right">43,517</td><td style="text-align:right">41,272</td></tr><tr><td>Express 5.3.0</td><td style="text-align:right">14,956</td><td style="text-align:right">14,462</td></tr><tr><td>Next.js 16.5.3</td><td style="text-align:right">2,083</td><td style="text-align:right">1,815</td></tr></tbody></table>
 <h2 id="tail-latency">Tail latency</h2>
@@ -337,7 +339,7 @@ docsalot docs preview <span class="token parameter variable">--dir</span> exampl
 <p>A single Ubuntu runner used one wrk thread and eight persistent connections over loopback. Each target had three 3-second trials, with a one-second warm-up before each. Blood used a release build and Node ran in production mode.</p>
 <p>The prebuilt test fetched <code>/</code> from memory or a Next.js static route with a verified cache hit. The dynamic test fetched <code>/hello/World</code> and substituted the name on each request. Next.js used App Router route handlers. The test excludes React component rendering, TLS, CDN hits and browser loading.</p>
 <h2 id="reproduce-the-run">Reproduce the run</h2>
-<p>After <a href="#getting-started">building the server</a>, install Node.js 22.23.5 with npm, then run these commands from the repository root.</p>
+<p>After <a href="https://github.com/slashml/blood-web#build-from-source">building from source</a>, install Node.js 22.23.5 with npm, then run these commands from the repository root.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> wrk python3
 ./bench/run.sh
 </code></pre></figure>
@@ -362,7 +364,7 @@ function route(){
   if(a.hash==='#'+slug)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
- document.title=(page===pages[0]?'Introduction':page.querySelector('h1').textContent)+' · Blood HTML'
+ document.title=(page===pages[0]?'Introduction':page.querySelector('h1').textContent)+' · Blood Web'
  toggle(false)
  scrollTo(0,0)
 }

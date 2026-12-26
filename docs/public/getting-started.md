@@ -1,6 +1,8 @@
 # Getting started
 
-Serve a single HTML page from memory with Blood HTML.
+Run a landing page, then personalize a visitor pass.
+
+The v0.1.0 CLI reads one HTML file at startup. It has fixed routes and one optional placeholder. For a site with multiple routes, see the [separate docs server](https://github.com/slashml/blood-web/tree/main/docs#run-the-blood-server).
 
 ## Start with an example
 
@@ -28,7 +30,7 @@ Compare [Ada](http://127.0.0.1:8080/hello/Ada) and [Grace](http://127.0.0.1:8080
 
 ## Build from source instead
 
-The remaining commands are for contributors starting from a fresh directory. The source build creates `./blood-html`. The installed command is `blood-web`.
+Start from a fresh directory. Run the compiled executable as `./blood-web` from the project root.
 
 Use Ubuntu 24.04 on x86-64. Install the build tools first.
 
@@ -53,7 +55,7 @@ If Blood 0.0.23 is already on your PATH, skip the installer and export commands.
 ## Open the sample page
 
 ```bash
-./blood-html index.html
+./blood-web index.html
 ```
 
 Open [127.0.0.1:8080](http://127.0.0.1:8080/) on the same machine. You should see **Your page is online.** From another terminal, check the health route.
@@ -68,7 +70,7 @@ The response is `ok`. Press Ctrl+C in the server terminal to stop it.
 
 ```bash
 printf '%s\n' '<!doctype html><title>My page</title><h1>Hello, Blood</h1>' > my-page.html
-PORT=9090 ./blood-html my-page.html
+PORT=9090 ./blood-web my-page.html
 ```
 
 Open [port 9090](http://127.0.0.1:9090/). Keep styles and scripts inline because the server only serves one file. Restart after editing.

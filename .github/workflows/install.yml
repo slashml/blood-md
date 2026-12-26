@@ -22,5 +22,5 @@ jobs:
           cmp published.sh install.sh
           export BLOOD_WEB_INSTALL_DIR="$RUNNER_TEMP/bin"
           sh published.sh
-          ln -s "$BLOOD_WEB_INSTALL_DIR/blood-web" blood-html
+          ln -s "$BLOOD_WEB_INSTALL_DIR/blood-web" blood-web
           ./test.sh

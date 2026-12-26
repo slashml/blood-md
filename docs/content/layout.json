@@ -1,6 +1,6 @@
 {
-  "name": "Blood HTML",
-  "description": "Serve one HTML file from memory with a small HTTP server written in Blood.",
+  "name": "Blood Web",
+  "description": "Serve HTML from memory and personalize a page from its URL.",
   "logo": {
     "light": "/brand/blood-light.png",
     "dark": "/brand/blood-dark.png",

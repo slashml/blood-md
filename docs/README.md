@@ -1,13 +1,15 @@
 <a href="https://blood.docsalot.dev/">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/blood-dark.png">
-  <img alt="Blood HTML" src="../assets/blood-light.png" width="264">
+  <img alt="Blood Web" src="../assets/blood-light.png" width="264">
 </picture>
 </a>
 
-# Blood HTML documentation
+# Blood Web documentation
 
 [Open the hosted docs](https://blood.docsalot.dev/) · [Markdown index](https://blood.docsalot.dev/llms.txt) · [Benchmark results](#real-docs-benchmark)
+
+This directory contains a dedicated Blood program with explicit routes for six guides, Markdown, and discovery files. The standard CLI serves a single page or template. Use the [MDX starter](../examples/docs/) for your own guides.
 
 ## Preview with the DocsAlot CLI
 
@@ -51,6 +53,8 @@ The [site server](main.blood) loads a fixed set of public files at startup. It n
 
 ## Real docs benchmark
 
+These measurements use the original December 2026 snapshot. The current guides have changed since that run.
+
 | Response | Bytes | Blood req/s | Node req/s | Blood p99 | Node p99 |
 | --- | ---: | ---: | ---: | ---: | ---: |
 | HTML bundle | 85,308 | 19,557 | 20,715 | 0.860 ms | 0.970 ms |
@@ -65,7 +69,7 @@ These short loopback tests exclude the CDN, TLS, browser loading and compilation
 
 ## Run the Blood server
 
-On Ubuntu 24.04 x86-64, install the [build prerequisites](../README.md#quick-start). From the repository root, install Blood once if needed.
+On Ubuntu 24.04 x86-64, install the [build prerequisites](../README.md#build-from-source). From the repository root, install Blood once if needed.
 
 ```sh
 ./install-linux.sh .blood

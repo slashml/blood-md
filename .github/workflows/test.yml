@@ -20,6 +20,8 @@ jobs:
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
+          ./blood-web --help | grep -F 'Usage: blood-web'
+          test ./blood-html -ef ./blood-web
       - name: Verify static and dynamic responses
         working-directory: blood-web
         run: ./test.sh

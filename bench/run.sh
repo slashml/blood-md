@@ -11,5 +11,5 @@ pids=()
 trap 'for pid in "${pids[@]}"; do kill "$pid" 2>/dev/null || true; done' EXIT
 node_modules/.bin/next start -H 127.0.0.1 -p 8104 & pids+=($!)
 node servers.mjs & pids+=($!)
-PORT=8100 ../blood-html fixture.html --template & pids+=($!)
+PORT=8100 ../blood-web fixture.html --template & pids+=($!)
 python3 measure.py

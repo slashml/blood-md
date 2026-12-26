@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="690" viewBox="0 0 540 345" role="img" aria-labelledby="title desc">
+  <title id="title">Blood Web served 2.73 times the requests per second of Node HTTP for llms.txt</title>
+  <desc id="desc">Median requests per second for a 922-byte file served from memory on Linux loopback. Blood Web handled 77,405 and Node HTTP handled 28,396. Node led on the full HTML page.</desc>
+  <rect width="540" height="345" rx="12" fill="#111114"/>
+  <g font-family="Arial, Helvetica, sans-serif" fill="#fafafa">
+    <g transform="translate(20 14) scale(.61)">
+      <path fill="#ff6178" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/>
+      <path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="#111114" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    </g>
+    <text x="56" y="37" font-size="20" font-weight="700">Blood Web</text>
+    <text x="518" y="36" text-anchor="end" font-size="16" fill="#c7c7cf">Origin benchmark · llms.txt</text>
+    <text x="22" y="83" font-size="28" font-weight="700"><tspan fill="#ff717f">2.73×</tspan> the throughput of Node HTTP</text>
+    <text x="22" y="111" font-size="17" fill="#dedee4">Both servers held the same 922-byte file in memory.</text>
+    <g font-size="19" font-weight="700">
+      <text x="22" y="158" fill="#ff717f">Blood Web</text>
+      <text x="22" y="201">Node HTTP</text>
+      <rect x="139" y="141" width="268" height="19" rx="3" fill="#f24c60"/>
+      <rect x="139" y="184" width="98.32" height="19" rx="3" fill="#abacb7"/>
+    </g>
+    <g text-anchor="end">
+      <g font-size="24" font-weight="700">
+        <text x="518" y="159">77,405</text>
+        <text x="518" y="202">28,396</text>
+      </g>
+      <text x="518" y="232" font-size="16" fill="#c7c7cf">Median requests per second</text>
+    </g>
+    <path d="M22 249H518" stroke="#45454c"/>
+    <g font-size="15" fill="#c7c7cf">
+      <text x="22" y="275">Linux loopback · 8 connections · 3 trials of 3 seconds</text>
+      <text x="22" y="297">Blood 0.0.23 · Node 26.15.0 · No TLS or CDN</text>
+      <text x="22" y="324" fill="#fafafa">On the 85 KB HTML page, Node led 20,715 to 19,557 req/s.</text>
+    </g>
+  </g>
+</svg>

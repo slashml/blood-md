@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1080" height="730" viewBox="0 0 540 365" role="img" aria-labelledby="title desc">
 <title id="title">Mobile page loads</title>
-<desc id="desc">Largest Contentful Paint in seconds and Lighthouse performance score out of 100. Blood HTML 1.3 seconds, 87. Mintlify 1.3 seconds, 71. Astro Starlight 1.7 seconds, 99. Blume 2.3 seconds, 89. GitBook 5.2 seconds, 48.</desc>
+<desc id="desc">Largest Contentful Paint in seconds and Lighthouse performance score out of 100. Blood Web 1.3 seconds, 87. Mintlify 1.3 seconds, 71. Astro Starlight 1.7 seconds, 99. Blume 2.3 seconds, 89. GitBook 5.2 seconds, 48.</desc>
 <rect width="540" height="365" rx="12" fill="#111114"/>
 <g font-family="Arial, Helvetica, sans-serif" fill="#fafafa">
 <text x="20" y="35" font-size="24" font-weight="700">Mobile page loads</text>
@@ -12,7 +12,7 @@
 </g>
 <g transform="translate(0 88)">
 <path d="M20 0H520" stroke="#343438"/>
-<text x="20" y="30" font-size="19" font-weight="700" fill="#ff717f">Blood HTML</text>
+<text x="20" y="30" font-size="19" font-weight="700" fill="#ff717f">Blood Web</text>
 <rect x="172" y="16" width="39" height="15" rx="3" fill="#f24c60"/>
 <g text-anchor="end" font-size="21" font-weight="700">
 <text x="400" y="31">1.3 s</text><text x="520" y="31">87</text>

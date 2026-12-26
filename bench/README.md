@@ -1,6 +1,6 @@
 # Reproduce the HTML benchmark
 
-Build the release executable using the [quick start](../README.md#quick-start) and leave port 8100 through 8104 available. Run from the repository root on Linux with Node 22.13+ or 24, npm, Python 3 and wrk.
+Build the release executable using the [source build instructions](../README.md#build-from-source) and leave port 8100 through 8104 available. Run from the repository root on Linux with Node 22.13+ or 24, npm, Python 3 and wrk.
 
 ```sh
 sudo apt-get install -y wrk

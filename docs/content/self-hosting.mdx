@@ -22,14 +22,14 @@ Run the native server on [Cloudflare Containers](https://github.com/slashml/bloo
 
 ## Private Linux preview
 
-Blood HTML is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
+Blood Web is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
 
 ### Start on the server
 
-Follow the [source build instructions](/getting-started) on the remote host. With the release installer, use `blood-web` instead of `./blood-html`. From the repository directory, start the included page.
+Follow the [source build instructions](https://github.com/slashml/blood-web#build-from-source) on the remote host. With the release installer, use `blood-web` instead of `./blood-web`. From the repository directory, start the included page.
 
 ```bash
-PORT=9090 ./blood-html index.html
+PORT=9090 ./blood-web index.html
 ```
 
 Once built, you need only the executable and your HTML file on a compatible host. Keep the process running.

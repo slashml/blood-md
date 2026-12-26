@@ -16,7 +16,7 @@ function route(){
   if(a.hash==='#'+slug)a.setAttribute('aria-current','page')
   else a.removeAttribute('aria-current')
  }
- document.title=(page===pages[0]?'Introduction':page.querySelector('h1').textContent)+' · Blood HTML'
+ document.title=(page===pages[0]?'Introduction':page.querySelector('h1').textContent)+' · Blood Web'
  toggle(false)
  scrollTo(0,0)
 }
