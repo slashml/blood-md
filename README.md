@@ -128,11 +128,7 @@ On this small cached response, Blood handled **4.0×** the throughput of Node HT
 
 [Reproduce the benchmark](bench/README.md) · [View all 30 trials](bench/results.txt) · [Tested revision](https://github.com/slashml/blood-md/tree/44ee4a7adb6fecff0f3514dadab1ffbfcb404ece)
 
-## Self-hosting
-
-Build on a compatible Linux host and run `PORT=9090 ./blood-html /path/to/index.html`. The listener binds to loopback. For a private preview, forward the port from your laptop with `ssh -N -L 9090:127.0.0.1:9090 user@host` and open [the forwarded page](http://127.0.0.1:9090/).
-
-Blood is experimental. This server has no authentication or TLS. Keep it on loopback. Benchmarking production builds does not establish readiness for public traffic.
+These short trials measure origin throughput. Test with your own pages before making capacity decisions.
 
 ## Earlier Markdown version
 
