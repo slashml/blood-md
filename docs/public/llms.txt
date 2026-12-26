@@ -14,4 +14,4 @@
 ## Optional
 
 - [Full documentation](https://blood.docsalot.dev/llms-full.txt)
-- [Source](https://github.com/slashml/blood-md)
+- [Source](https://github.com/slashml/blood-web)

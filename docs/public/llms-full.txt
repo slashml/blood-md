@@ -4,7 +4,7 @@ Serve HTML from memory.
 
 Blood HTML loads a single file at startup and serves it from memory. This documentation site uses a dedicated Blood build with additional Markdown and discovery routes.
 
-[Quick start](https://blood.docsalot.dev/getting-started.md) · [GitHub](https://github.com/slashml/blood-md)
+[Quick start](https://blood.docsalot.dev/getting-started.md) · [GitHub](https://github.com/slashml/blood-web)
 
 ---
 
@@ -23,11 +23,11 @@ sudo apt-get update
 sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 ```
 
-The repository still uses its original name, `blood-md`. The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.
+The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.
 
 ```bash
-git clone https://github.com/slashml/blood-md.git
-cd blood-md
+git clone https://github.com/slashml/blood-web.git
+cd blood-web
 ./install-linux.sh .blood
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
@@ -234,4 +234,4 @@ sudo apt-get install -y wrk python3
 
 Keep ports 8100–8104 free. Expect different results on other hardware.
 
-[Raw trials](https://github.com/slashml/blood-md/blob/main/bench/results.txt) · [GitHub Actions run](https://github.com/slashml/blood-md/actions/runs/52009981881) · [Methodology](https://github.com/slashml/blood-md/tree/main/bench)
+[Raw trials](https://github.com/slashml/blood-web/blob/main/bench/results.txt) · [GitHub Actions run](https://github.com/slashml/blood-web/actions/runs/52009981881) · [Methodology](https://github.com/slashml/blood-web/tree/main/bench)

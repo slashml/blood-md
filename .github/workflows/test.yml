@@ -9,22 +9,22 @@ jobs:
     steps:
       - name: Clone the public repository at this revision
         run: |
-          git clone https://github.com/slashml/blood-md.git
-          cd blood-md
+          git clone https://github.com/slashml/blood-web.git
+          cd blood-web
           git fetch origin "$GITHUB_REF"
           git checkout --detach "$GITHUB_SHA"
       - name: Build from the quick start
-        working-directory: blood-md
+        working-directory: blood-web
         run: |
           clang-18 --version
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
       - name: Verify static and dynamic responses
-        working-directory: blood-md
+        working-directory: blood-web
         run: ./test.sh
       - name: Verify the documentation server
-        working-directory: blood-md
+        working-directory: blood-web
         run: |
           export PATH="$PWD/.blood:$PATH"
           ./docs/build.sh
@@ -35,5 +35,5 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y wrk
           lscpu | head -20
-          cd blood-md
+          cd blood-web
           ./bench/run.sh

@@ -5,35 +5,11 @@
 </picture>
 </a>
 
-# Serve HTML from memory
+# Blood Web
 
-Blood HTML is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
+Blood Web (`blood-web`) is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
 
 [Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
-
-## Documentation
-
-[DocsAlot](https://docsalot.dev/) hosts [blood.docsalot.dev](https://blood.docsalot.dev/) on its infrastructure using **Blood**. The [`docs/`](docs/) folder contains the MDX guides, Markdown exports, and Blood server that serves them. The browser downloads one HTML file and handles search and navigation locally.
-
-To publish your own docs, install the [DocsAlot CLI](https://docs.docsalot.dev/cli/index) and its coding agent integration.
-
-```sh
-npm install -g docsalot-cli
-docsalot skills install
-```
-
-Try this prompt with your coding agent.
-
-> Use the DocsAlot CLI to create documentation for this project. Run a local preview, show me the result, then publish it to a new DocsAlot site after I approve.
-
-DocsAlot supports experimental Blood hosting for this project. Ask DocsAlot about enabling it for your site. [Preview this repository locally](docs/README.md#preview-with-the-docsalot-cli).
-
-For agents and command-line readers, the site also serves [llms.txt](https://blood.docsalot.dev/llms.txt), [the full guide](https://blood.docsalot.dev/llms-full.txt), and [individual Markdown pages](https://blood.docsalot.dev/getting-started.md).
-
-```sh
-curl -fsS https://blood.docsalot.dev/llms.txt
-curl -fsS -H 'Accept: text/markdown' https://blood.docsalot.dev/getting-started
-```
 
 ## Quick start
 
@@ -47,8 +23,8 @@ sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 Clone the repository, build the release executable and run the smoke tests.
 
 ```sh
-git clone https://github.com/slashml/blood-md.git
-cd blood-md
+git clone https://github.com/slashml/blood-web.git
+cd blood-web
 ./install-linux.sh .blood
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
@@ -80,6 +56,30 @@ PORT=9090 ./blood-html my-page.html
 ```
 
 Visit [port 9090](http://127.0.0.1:9090/). Inline styles, scripts and images in your page. Blood HTML serves a single document and has no directory or asset routes. Restart after editing the file.
+
+## Documentation
+
+[DocsAlot](https://docsalot.dev/) hosts [blood.docsalot.dev](https://blood.docsalot.dev/) on its infrastructure using **Blood**. The [`docs/`](docs/) folder contains the MDX guides, Markdown exports, and Blood server that serves them. The browser downloads one HTML file and handles search and navigation locally.
+
+To publish your own docs, install the [DocsAlot CLI](https://docs.docsalot.dev/cli/index) and its coding agent integration.
+
+```sh
+npm install -g docsalot-cli
+docsalot skills install
+```
+
+Try this prompt with your coding agent.
+
+> Use the DocsAlot CLI to create documentation for this project. Run a local preview, show me the result, then publish it to a new DocsAlot site after I approve.
+
+DocsAlot supports experimental Blood hosting for this project. Ask DocsAlot about enabling it for your site. [Preview this repository locally](docs/README.md#preview-with-the-docsalot-cli).
+
+For agents and command-line readers, the site also serves [llms.txt](https://blood.docsalot.dev/llms.txt), [the full guide](https://blood.docsalot.dev/llms-full.txt), and [individual Markdown pages](https://blood.docsalot.dev/getting-started.md).
+
+```sh
+curl -fsS https://blood.docsalot.dev/llms.txt
+curl -fsS -H 'Accept: text/markdown' https://blood.docsalot.dev/getting-started
+```
 
 ## Template mode
 
@@ -160,7 +160,7 @@ Mintlify reached LCP 19 ms earlier than Blood HTML in their comparison. Both rou
 The following comparison ran on a different host with a much smaller response. Compare servers within each test.
 
 
-Blood served **183,233 requests/s** for prebuilt HTML and **181,010 requests/s** for a one-slot template in a [Linux benchmark](https://github.com/slashml/blood-md/actions/runs/52009981881). Every server returned the same 977-byte HTML document. These numbers measure origin throughput on loopback. They do not predict browser page-load time.
+Blood served **183,233 requests/s** for prebuilt HTML and **181,010 requests/s** for a one-slot template in a [Linux benchmark](https://github.com/slashml/blood-web/actions/runs/52009981881). Every server returned the same 977-byte HTML document. These numbers measure origin throughput on loopback. They do not predict browser page-load time.
 
 | Server | Cached req/s | Cached p99 (ms) | Dynamic req/s | Dynamic p99 (ms) |
 | --- | ---: | ---: | ---: | ---: |
@@ -176,13 +176,13 @@ On this small cached response, Blood handled **4.0×** the throughput of Node HT
 - **Dynamic** validates a name and inserts it into HTML on every request. Next.js uses a dynamic App Router route handler. No React component tree is rendered.
 - **Setup** uses a Blood release build and production Node processes, including `next build` and `next start`. One Ubuntu 24.04 GitHub runner, four logical CPUs, one wrk thread, eight connections. Each number is the median of three 3-second runs with a warm-up before each. No CDN or TLS.
 
-[Reproduce the benchmark](bench/README.md) · [View all 30 trials](bench/results.txt) · [Tested revision](https://github.com/slashml/blood-md/tree/44ee4a7adb6fecff0f3514dadab1ffbfcb404ece)
+[Reproduce the benchmark](bench/README.md) · [View all 30 trials](bench/results.txt) · [Tested revision](https://github.com/slashml/blood-web/tree/44ee4a7adb6fecff0f3514dadab1ffbfcb404ece)
 
 These short trials measure origin throughput. Test with your own pages before making capacity decisions.
 
 ## Earlier Markdown version
 
-The GitHub repository keeps its original name. The [original Markdown server](https://github.com/slashml/blood-md/tree/ce520918635b70f50f8e21316f9751260ca270cd) remains available with its own build instructions.
+The [original Markdown server](https://github.com/slashml/blood-web/tree/ce520918635b70f50f8e21316f9751260ca270cd) remains available with its own build instructions.
 
 ## License
 

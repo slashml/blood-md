@@ -13,11 +13,11 @@ sudo apt-get update
 sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 ```
 
-The repository still uses its original name, `blood-md`. The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.
+The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.
 
 ```bash
-git clone https://github.com/slashml/blood-md.git
-cd blood-md
+git clone https://github.com/slashml/blood-web.git
+cd blood-web
 ./install-linux.sh .blood
 export PATH="$PWD/.blood:$PATH"
 ./build.sh

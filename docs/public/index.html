@@ -211,8 +211,8 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 .credit:hover b{text-decoration:underline}
 @media(max-width:780px){.snippet,.http{font-size:12px}.art{height:160px}.window{max-width:185px}}
 </style><body>
-<header><div class="top"><a class="brand" href="#introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood HTML</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood HTML docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-md">GitHub ↗</a></div>
-<nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button><a href="#introduction">Guides</a><a href="#http-reference">Reference</a><a href="#benchmarks">Benchmarks</a><a class="issues" href="https://github.com/slashml/blood-md/issues">Issues ↗</a></nav></header>
+<header><div class="top"><a class="brand" href="#introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood HTML</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood HTML docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-web">GitHub ↗</a></div>
+<nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button><a href="#introduction">Guides</a><a href="#http-reference">Reference</a><a href="#benchmarks">Benchmarks</a><a class="issues" href="https://github.com/slashml/blood-web/issues">Issues ↗</a></nav></header>
 <div class="grid"><nav id="side"><h4>Start here</h4><a href="#introduction"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Introduction</a><a href="#getting-started"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>Getting started</a><a href="#templates"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Template mode</a><a href="#self-hosting"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1"/></svg>Self-hosting</a><h4>Reference</h4><a href="#http-reference"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v15H2zM6 9l3 3-3 3m6 0h5"/></svg>HTTP and caching</a><h4>Performance</h4><a href="#benchmarks"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Benchmarks</a></nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve HTML<br><em>from memory</em></h1>
@@ -231,9 +231,9 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
 <span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> <span class="token function">git</span> <span class="token function">curl</span> clang-18 build-essential ca-certificates
 </code></pre></figure>
-<p>The repository still uses its original name, <code>blood-md</code>. The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.</p>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-md.git
-<span class="token builtin class-name">cd</span> blood-md
+<p>The installer verifies the Blood 0.0.23 compiler download and extracts it to a new local directory.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-web.git
+<span class="token builtin class-name">cd</span> blood-web
 ./install-linux.sh .blood
 <span class="token builtin class-name">export</span> <span class="token assign-left variable"><span class="token environment constant">PATH</span></span><span class="token operator">=</span><span class="token string">&quot;<span class="token environment constant">$PWD</span>/.blood:<span class="token environment constant">$PATH</span>&quot;</span>
 ./build.sh
@@ -316,7 +316,7 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 ./bench/run.sh
 </code></pre></figure>
 <p>Keep ports 8100–8104 free. Expect different results on other hardware.</p>
-<p><a href="https://github.com/slashml/blood-md/blob/main/bench/results.txt">Raw trials</a> · <a href="https://github.com/slashml/blood-md/actions/runs/52009981881">GitHub Actions run</a> · <a href="https://github.com/slashml/blood-md/tree/main/bench">Methodology</a></p></article></section><footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="https://github.com/slashml/blood-md">GitHub ↗</a></footer></main></div>
+<p><a href="https://github.com/slashml/blood-web/blob/main/bench/results.txt">Raw trials</a> · <a href="https://github.com/slashml/blood-web/actions/runs/52009981881">GitHub Actions run</a> · <a href="https://github.com/slashml/blood-web/tree/main/bench">Methodology</a></p></article></section><footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="https://github.com/slashml/blood-web">GitHub ↗</a></footer></main></div>
 <dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>
 <script>const $=s=>document.querySelector(s)
 const pages=[...document.querySelectorAll('[data-page]')]
@@ -377,5 +377,5 @@ for(const cap of document.querySelectorAll('figcaption')){
  copy(button,cap.nextElementSibling.textContent.trimEnd())
  cap.append(button)
 }
-copy($('#clone'),'git clone https://github.com/slashml/blood-md.git')
+copy($('#clone'),'git clone https://github.com/slashml/blood-web.git')
 </script></body></html>

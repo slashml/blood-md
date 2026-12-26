@@ -57,4 +57,4 @@ for(const cap of document.querySelectorAll('figcaption')){
  copy(button,cap.nextElementSibling.textContent.trimEnd())
  cap.append(button)
 }
-copy($('#clone'),'git clone https://github.com/slashml/blood-md.git')
+copy($('#clone'),'git clone https://github.com/slashml/blood-web.git')

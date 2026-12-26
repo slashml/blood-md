@@ -20,7 +20,7 @@ for slug,(title,desc,body) in pages.items():
  (out/(slug+'.md')).write_text(text)
  full.append(text)
  index+=f'- [{title}]({url}/{slug}.md): {desc}\n'
-(out/'llms.txt').write_text(index+f'\n## Optional\n\n- [Full documentation]({url}/llms-full.txt)\n- [Source](https://github.com/slashml/blood-md)\n')
+(out/'llms.txt').write_text(index+f'\n## Optional\n\n- [Full documentation]({url}/llms-full.txt)\n- [Source](https://github.com/slashml/blood-web)\n')
 (out/'llms-full.txt').write_text('\n---\n\n'.join(full))
 (out/'robots.txt').write_text(f'User-agent: *\nAllow: /\nSitemap: {url}/sitemap.xml\n')
 (out/'sitemap.xml').write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'+''.join(f'<url><loc>{url}/{s}</loc></url>' for s in ['',*list(pages)[1:]])+'</urlset>\n')

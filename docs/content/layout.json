@@ -34,7 +34,7 @@
   },
   "topbarCtaButton": {
     "name": "View on GitHub",
-    "url": "https://github.com/slashml/blood-md",
+    "url": "https://github.com/slashml/blood-web",
     "backgroundColor": "#C41236",
     "textColor": "#FFFFFF"
   },
