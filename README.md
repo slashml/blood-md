@@ -9,7 +9,22 @@ Blood HTML is an experimental HTTP server written in [Blood](https://github.com/
 
 [Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
 
-**Blood serves its own [documentation](https://blood.docsalot.dev/).** We compiled the guides with [DocsAlot](https://docsalot.dev/) and bundled the HTML, font, diagrams, styles and JavaScript into one file. The [site edition](site/) serves that file from memory. Search and navigation run in the browser. The single-file CLI below stays independent.
+## Documentation
+
+[DocsAlot](https://docsalot.dev/) hosts [blood.docsalot.dev](https://blood.docsalot.dev/) on its infrastructure using **Blood**. The [`docs/`](docs/) folder contains the MDX guides, Markdown exports, and Blood server that serves them. The browser downloads one HTML file and handles search and navigation locally.
+
+To publish your own docs, install the [DocsAlot CLI](https://docs.docsalot.dev/cli/index) and its coding agent integration.
+
+```sh
+npm install -g docsalot-cli
+docsalot skills install
+```
+
+Try this prompt with your coding agent.
+
+> Use the DocsAlot CLI to create documentation for this project. Run a local preview, show me the result, then publish it to a new DocsAlot site after I approve.
+
+DocsAlot supports experimental Blood hosting for this project. Ask DocsAlot about enabling it for your site. [Preview this repository locally](docs/README.md#preview-with-the-docsalot-cli).
 
 For agents and command-line readers, the site also serves [llms.txt](https://blood.docsalot.dev/llms.txt), [the full guide](https://blood.docsalot.dev/llms-full.txt), and [individual Markdown pages](https://blood.docsalot.dev/getting-started.md).
 
@@ -121,7 +136,7 @@ curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
 
 On the full 85,308-byte site, Blood served **19,557 requests/s** versus **20,715** for Node HTTP. On the 1,744-byte Getting Started Markdown file, Blood served **80,038** versus **29,703**. For the 922-byte `llms.txt` index it served **77,405** versus **28,396**.
 
-These are medians from three short loopback trials on one Google Cloud Shell machine. We verified identical bodies before timing. [Read the story, setup and p99 latencies](site/README.md) · [Raw trials](site/trials.txt)
+These are medians from three short loopback trials on one Google Cloud Shell machine. We verified identical bodies before timing. [Read the story, setup and p99 latencies](docs/README.md) · [Raw trials](docs/trials.txt)
 
 ### Small HTML fixture
 

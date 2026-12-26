@@ -27,8 +27,8 @@ jobs:
         working-directory: blood-md
         run: |
           export PATH="$PWD/.blood:$PATH"
-          ./site/build.sh
-          ./site/test.sh
+          ./docs/build.sh
+          ./docs/test.sh
       - name: Production loopback benchmark
         if: github.event_name == 'workflow_dispatch'
         run: |

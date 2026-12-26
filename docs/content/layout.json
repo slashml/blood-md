@@ -1,0 +1,91 @@
+{
+  "name": "Blood HTML",
+  "description": "Serve one HTML file from memory with a small HTTP server written in Blood.",
+  "logo": {
+    "light": "/brand/blood-light.png",
+    "dark": "/brand/blood-dark.png",
+    "href": "/getting-started"
+  },
+  "favicon": "/brand/drop.png",
+  "colors": {
+    "primary": "#C41236",
+    "light": "#FF7187",
+    "dark": "#A50F2F",
+    "background": {
+      "light": "#FFFCFB",
+      "dark": "#140F12"
+    },
+    "anchors": {
+      "from": "#C41236",
+      "to": "#A50F2F"
+    }
+  },
+  "font": {
+    "body": {
+      "family": "Inter"
+    },
+    "headings": {
+      "family": "Inter",
+      "weight": "700"
+    }
+  },
+  "sidebar": {
+    "items": "container"
+  },
+  "topbarCtaButton": {
+    "name": "View on GitHub",
+    "url": "https://github.com/slashml/blood-md",
+    "backgroundColor": "#C41236",
+    "textColor": "#FFFFFF"
+  },
+  "navigation": {
+    "languages": [
+      {
+        "language": "en",
+        "default": true,
+        "groups": [
+          {
+            "group": "Start here",
+            "pages": [
+              "introduction",
+              "getting-started",
+              "templates",
+              "self-hosting"
+            ]
+          },
+          {
+            "group": "Reference",
+            "pages": [
+              "http-reference"
+            ]
+          },
+          {
+            "group": "Performance",
+            "pages": [
+              "benchmarks"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "topAnchor": {
+    "name": "Guides",
+    "icon": "book-open",
+    "iconType": "solid"
+  },
+  "tabs": [
+    {
+      "name": "Reference",
+      "url": "http-reference",
+      "icon": "terminal",
+      "iconType": "solid"
+    },
+    {
+      "name": "Benchmarks",
+      "url": "benchmarks",
+      "icon": "chart-simple",
+      "iconType": "solid"
+    }
+  ]
+}

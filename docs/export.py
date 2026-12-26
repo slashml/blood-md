@@ -1,10 +1,10 @@
 """Export the public Blood HTML pages from the DocsAlot draft."""
 from pathlib import Path
 import re,sys,json
-root=Path(sys.argv[1])
+root=Path(sys.argv[1] if len(sys.argv)>1 else 'content')
 out=Path('public')
 url='https://blood.docsalot.dev'
-pages={'introduction':('Blood HTML','Serve HTML from memory.','Blood HTML loads a single file at startup and serves it from memory. This documentation site uses a dedicated Blood build with additional Markdown and discovery routes.\n\n[Quick start]('+url+'/getting-started.md) · [GitHub](https://github.com/slashml/blood-md)')}
+pages={}
 for group in json.loads((root/'layout.json').read_text())['navigation']['languages'][0]['groups']:
  for slug in group['pages']:
   _,head,body=(root/(slug+'.mdx')).read_text().split('---',2)
