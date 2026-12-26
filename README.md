@@ -7,9 +7,16 @@
 
 Blood HTML is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). Give it one HTML file. It reads the file at startup and serves it from memory. The only runtime requirements are the executable and your page.
 
-[Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
+[Documentation](https://blood.docsalot.dev/) · [Quick start](#quick-start) · [Template mode](#template-mode) · [Self-hosting](#self-hosting) · [HTTP and caching](#http-and-caching) · [Benchmarks](#performance)
 
-**Does Blood HTML serve its own docs?** Yes. For the experimental preview, we used [DocsAlot](https://docsalot.dev/) to compile the guides, then bundled the HTML, CSS, font and JavaScript into one file. Blood serves that file at `/`. The browser handles search, tabs and links like `/#benchmarks`. Switching between the six sections requires no extra page requests.
+**Blood serves its own [documentation](https://blood.docsalot.dev/).** We compiled the guides with [DocsAlot](https://docsalot.dev/) and bundled the HTML, font, diagrams, styles and JavaScript into one file. The [site edition](site/) serves that file from memory. Search and navigation run in the browser. The single-file CLI below stays independent.
+
+For agents and command-line readers, the site also serves [llms.txt](https://blood.docsalot.dev/llms.txt), [the full guide](https://blood.docsalot.dev/llms-full.txt), and [individual Markdown pages](https://blood.docsalot.dev/getting-started.md).
+
+```sh
+curl -fsS https://blood.docsalot.dev/llms.txt
+curl -fsS -H 'Accept: text/markdown' https://blood.docsalot.dev/getting-started
+```
 
 ## Quick start
 
@@ -109,6 +116,17 @@ curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
 ```
 
 ## Performance
+
+### What happened when we served our own docs?
+
+On the full 85,308-byte site, Blood served **19,557 requests/s** versus **20,715** for Node HTTP. On the 1,744-byte Getting Started Markdown file, Blood served **80,038** versus **29,703**. For the 922-byte `llms.txt` index it served **77,405** versus **28,396**.
+
+These are medians from three short loopback trials on one Google Cloud Shell machine. We verified identical bodies before timing. [Read the story, setup and p99 latencies](site/README.md) · [Raw trials](site/trials.txt)
+
+### Small HTML fixture
+
+The following comparison ran on a different host with a much smaller response. Compare servers within each test.
+
 
 Blood served **183,233 requests/s** for prebuilt HTML and **181,010 requests/s** for a one-slot template in a [Linux benchmark](https://github.com/slashml/blood-md/actions/runs/52009981881). Every server returned the same 977-byte HTML document. These numbers measure origin throughput on loopback. They do not predict browser page-load time.
 

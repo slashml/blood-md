@@ -1,0 +1,20 @@
+# Cloud Shell Linux x86-64, 4 logical CPUs, Blood 0.0.23 release vs Node 26.15.0
+# path port(8096=Blood,8097=Node) trial requests/sec p99
+/ 8096 1 19745.23 0.89ms
+/ 8097 1 20714.84 0.97ms
+/ 8097 2 20945.50 0.87ms
+/ 8096 2 19556.91 841.00us
+/ 8096 3 19356.83 0.86ms
+/ 8097 3 19608.69 1.06ms
+/getting-started.md 8096 1 80119.47 229.00us
+/getting-started.md 8097 1 29703.45 697.00us
+/getting-started.md 8097 2 30294.63 684.00us
+/getting-started.md 8096 2 80037.95 239.00us
+/getting-started.md 8096 3 74144.60 367.00us
+/getting-started.md 8097 3 27986.66 804.00us
+/llms.txt 8096 1 77404.59 313.00us
+/llms.txt 8097 1 28396.26 720.00us
+/llms.txt 8097 2 29846.47 693.00us
+/llms.txt 8096 2 78416.60 282.00us
+/llms.txt 8096 3 58469.20 349.00us
+/llms.txt 8097 3 27288.61 842.00us

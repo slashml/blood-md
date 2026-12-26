@@ -23,6 +23,12 @@ jobs:
       - name: Verify static and dynamic responses
         working-directory: blood-md
         run: ./test.sh
+      - name: Verify the documentation server
+        working-directory: blood-md
+        run: |
+          export PATH="$PWD/.blood:$PATH"
+          ./site/build.sh
+          ./site/test.sh
       - name: Production loopback benchmark
         if: github.event_name == 'workflow_dispatch'
         run: |
