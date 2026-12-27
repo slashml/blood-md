@@ -1,0 +1,300 @@
+Revision f55378750797bf817894d27a3b6a6b5e71502467
+Linux 7.0.0-1020-azure x86_64 GNU/Linux
+CPU(s):                                  4
+Model name:                              AMD EPYC 9V45 96-Core Processor
+Thread(s) per core:                      2
+caddy	2.6.2-6ubuntu0.24.04.3
+nginx	1.24.0-2ubuntu7.23
+wrk	4.1.0-4build2
+730bd7e5632f233802a510e6227707cedf5f83035b3dd6eace918fc3f0030828  ./blood-web
+2c709d6d0a15f03eae9017b40bb342015f448642eaf1c3d229374c14444d765a  docs/public/index.html
+fc9dcde1d45250de8c56f4922039284ef00ecf5917b6f930442e1646f834025a  docs/public/llms.txt
+95442 docs/public/index.html
+  991 docs/public/llms.txt
+96433 total
+HTTP/1.1 loopback, plain HTTP, identity encoding, 1 client thread, 8 connections
+Each measured run lasts 3s after a 1s warmup. Server order rotates each round.
+Verified HTTP 200 and identical bytes for blood-web /
+Verified HTTP 200 and identical bytes for nginx /
+Verified HTTP 200 and identical bytes for caddy /
+Verified HTTP 200 and identical bytes for blood-web /llms.txt
+Verified HTTP 200 and identical bytes for nginx /llms.txt
+Verified HTTP 200 and identical bytes for caddy /llms.txt
+=== / blood-web trial 1 ===
+Running 3s test @ http://127.0.0.1:18080/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   184.74us   51.81us   1.06ms   78.80%
+    Req/Sec    25.83k     1.12k   27.26k    70.97%
+  Latency Distribution
+     50%  171.00us
+     75%  191.00us
+     90%  273.00us
+     99%  349.00us
+  79703 requests in 3.10s, 7.10GB read
+Requests/sec:  25714.13
+Transfer/sec:      2.29GB
+=== / nginx trial 1 ===
+Running 3s test @ http://127.0.0.1:18081/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   166.00us   49.56us 584.00us   76.31%
+    Req/Sec    29.35k   485.77    30.52k    61.29%
+  Latency Distribution
+     50%  144.00us
+     75%  167.00us
+     90%  265.00us
+     99%  295.00us
+  90509 requests in 3.10s, 8.07GB read
+Requests/sec:  29198.22
+Transfer/sec:      2.60GB
+=== / caddy trial 1 ===
+Running 3s test @ http://127.0.0.1:18082/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   255.09us  239.06us   6.09ms   94.82%
+    Req/Sec    25.21k     1.11k   27.04k    83.87%
+  Latency Distribution
+     50%  198.00us
+     75%  280.00us
+     90%  390.00us
+     99%    1.28ms
+  77740 requests in 3.10s, 6.93GB read
+Requests/sec:  25079.70
+Transfer/sec:      2.23GB
+=== / nginx trial 2 ===
+Running 3s test @ http://127.0.0.1:18081/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   179.47us   65.38us 594.00us   67.97%
+    Req/Sec    28.39k     2.23k   30.42k    74.19%
+  Latency Distribution
+     50%  152.00us
+     75%  240.00us
+     90%  276.00us
+     99%  334.00us
+  87560 requests in 3.10s, 7.80GB read
+Requests/sec:  28248.18
+Transfer/sec:      2.52GB
+=== / caddy trial 2 ===
+Running 3s test @ http://127.0.0.1:18082/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   251.46us  216.31us   5.08ms   94.54%
+    Req/Sec    25.04k   472.67    26.06k    67.74%
+  Latency Distribution
+     50%  200.00us
+     75%  279.00us
+     90%  384.00us
+     99%    1.20ms
+  77198 requests in 3.10s, 6.88GB read
+Requests/sec:  24905.96
+Transfer/sec:      2.22GB
+=== / blood-web trial 2 ===
+Running 3s test @ http://127.0.0.1:18080/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   179.50us   48.44us 438.00us   79.35%
+    Req/Sec    26.54k   833.10    27.58k    70.00%
+  Latency Distribution
+     50%  166.00us
+     75%  183.00us
+     90%  269.00us
+     99%  320.00us
+  79279 requests in 3.00s, 7.06GB read
+Requests/sec:  26424.82
+Transfer/sec:      2.35GB
+=== / caddy trial 3 ===
+Running 3s test @ http://127.0.0.1:18082/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   249.23us  218.96us   5.16ms   94.49%
+    Req/Sec    25.54k   655.99    26.95k    66.67%
+  Latency Distribution
+     50%  196.00us
+     75%  274.00us
+     90%  380.00us
+     99%    1.22ms
+  76197 requests in 3.00s, 6.79GB read
+Requests/sec:  25395.17
+Transfer/sec:      2.26GB
+=== / blood-web trial 3 ===
+Running 3s test @ http://127.0.0.1:18080/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   179.41us   47.87us 616.00us   79.98%
+    Req/Sec    26.50k   415.57    27.23k    53.33%
+  Latency Distribution
+     50%  163.00us
+     75%  183.00us
+     90%  270.00us
+     99%  316.00us
+  79138 requests in 3.00s, 7.05GB read
+Requests/sec:  26375.16
+Transfer/sec:      2.35GB
+=== / nginx trial 3 ===
+Running 3s test @ http://127.0.0.1:18081/
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   170.24us   51.78us 595.00us   74.06%
+    Req/Sec    28.78k   416.02    29.19k    90.00%
+  Latency Distribution
+     50%  147.00us
+     75%  171.00us
+     90%  269.00us
+     99%  306.00us
+  85911 requests in 3.00s, 7.66GB read
+Requests/sec:  28632.48
+Transfer/sec:      2.55GB
+=== /llms.txt blood-web trial 1 ===
+Running 3s test @ http://127.0.0.1:18080/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    63.70us    5.46us 177.00us   78.25%
+    Req/Sec   116.49k     0.92k  118.39k    70.97%
+  Latency Distribution
+     50%   64.00us
+     75%   67.00us
+     90%   68.00us
+     99%   80.00us
+  358769 requests in 3.10s, 420.16MB read
+Requests/sec: 115750.27
+Transfer/sec:    135.56MB
+=== /llms.txt nginx trial 1 ===
+Running 3s test @ http://127.0.0.1:18081/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   177.05us   10.93us 611.00us   90.20%
+    Req/Sec    45.11k     1.22k   46.18k    93.55%
+  Latency Distribution
+     50%  175.00us
+     75%  179.00us
+     90%  184.00us
+     99%  225.00us
+  139036 requests in 3.10s, 164.29MB read
+Requests/sec:  44856.21
+Transfer/sec:     53.00MB
+=== /llms.txt caddy trial 1 ===
+Running 3s test @ http://127.0.0.1:18082/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   238.18us  461.77us   9.19ms   93.65%
+    Req/Sec    52.62k     1.46k   54.53k    67.74%
+  Latency Distribution
+     50%  114.00us
+     75%  174.00us
+     90%  410.00us
+     99%    2.49ms
+  162231 requests in 3.10s, 187.21MB read
+Requests/sec:  52326.17
+Transfer/sec:     60.38MB
+=== /llms.txt nginx trial 2 ===
+Running 3s test @ http://127.0.0.1:18081/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   173.33us    8.09us 277.00us   75.75%
+    Req/Sec    46.10k   444.51    46.99k    64.52%
+  Latency Distribution
+     50%  172.00us
+     75%  178.00us
+     90%  183.00us
+     99%  199.00us
+  141972 requests in 3.10s, 167.75MB read
+Requests/sec:  45802.01
+Transfer/sec:     54.12MB
+=== /llms.txt caddy trial 2 ===
+Running 3s test @ http://127.0.0.1:18082/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   251.46us  487.31us   8.77ms   93.75%
+    Req/Sec    49.42k     1.42k   52.47k    70.97%
+  Latency Distribution
+     50%  128.00us
+     75%  191.00us
+     90%  426.00us
+     99%    2.62ms
+  152350 requests in 3.10s, 175.80MB read
+Requests/sec:  49152.96
+Transfer/sec:     56.72MB
+=== /llms.txt blood-web trial 2 ===
+Running 3s test @ http://127.0.0.1:18080/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    65.36us    6.21us 440.00us   80.60%
+    Req/Sec   114.01k     1.00k  115.92k    67.74%
+  Latency Distribution
+     50%   66.00us
+     75%   68.00us
+     90%   70.00us
+     99%   83.00us
+  351370 requests in 3.10s, 411.49MB read
+Requests/sec: 113363.70
+Transfer/sec:    132.76MB
+=== /llms.txt caddy trial 3 ===
+Running 3s test @ http://127.0.0.1:18082/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   261.62us  556.04us  10.30ms   93.77%
+    Req/Sec    51.46k     1.80k   54.87k    77.42%
+  Latency Distribution
+     50%  117.00us
+     75%  179.00us
+     90%  443.00us
+     99%    2.86ms
+  158580 requests in 3.10s, 182.99MB read
+Requests/sec:  51150.04
+Transfer/sec:     59.02MB
+=== /llms.txt blood-web trial 3 ===
+Running 3s test @ http://127.0.0.1:18080/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency    63.91us    6.65us 458.00us   84.29%
+    Req/Sec   115.79k     1.43k  117.46k    90.00%
+  Latency Distribution
+     50%   64.00us
+     75%   67.00us
+     90%   69.00us
+     99%   83.00us
+  344946 requests in 3.00s, 403.97MB read
+Requests/sec: 114973.99
+Transfer/sec:    134.65MB
+=== /llms.txt nginx trial 3 ===
+Running 3s test @ http://127.0.0.1:18081/llms.txt
+  1 threads and 8 connections
+  Thread Stats   Avg      Stdev     Max   +/- Stdev
+    Latency   169.83us   11.86us 608.00us   87.98%
+    Req/Sec    47.06k     1.64k   48.64k    90.32%
+  Latency Distribution
+     50%  168.00us
+     75%  173.00us
+     90%  179.00us
+     99%  219.00us
+  144895 requests in 3.10s, 171.21MB read
+Requests/sec:  46743.05
+Transfer/sec:     55.23MB
+# path server trial requests/sec p99
+/ blood-web 1 25714.13 349.00us
+/ nginx 1 29198.22 295.00us
+/ caddy 1 25079.70 1.28ms
+/ nginx 2 28248.18 334.00us
+/ caddy 2 24905.96 1.20ms
+/ blood-web 2 26424.82 320.00us
+/ caddy 3 25395.17 1.22ms
+/ blood-web 3 26375.16 316.00us
+/ nginx 3 28632.48 306.00us
+/llms.txt blood-web 1 115750.27 80.00us
+/llms.txt nginx 1 44856.21 225.00us
+/llms.txt caddy 1 52326.17 2.49ms
+/llms.txt nginx 2 45802.01 199.00us
+/llms.txt caddy 2 49152.96 2.62ms
+/llms.txt blood-web 2 113363.70 83.00us
+/llms.txt caddy 3 51150.04 2.86ms
+/llms.txt blood-web 3 114973.99 83.00us
+/llms.txt nginx 3 46743.05 219.00us
+# path server median_requests/sec
+/ blood-web 26375.16
+/ nginx 28632.48
+/ caddy 25079.7
+/llms.txt blood-web 114973.99
+/llms.txt nginx 45802.01
+/llms.txt caddy 51150.04

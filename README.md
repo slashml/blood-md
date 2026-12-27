@@ -7,38 +7,51 @@
 
 # Blood Web
 
-Blood Web is a small, experimental web server written in [Blood](https://github.com/anomalyco/blood). Serve a landing page from memory or turn one template into a personal welcome page for each visitor.
+Serve a whole documentation site from one directory. **Blood Web** is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). It loads your built site into memory and serves HTML to browsers and matching Markdown to tools.
 
-[Docs](https://blood.docsalot.dev/) · [Examples](examples/) · [Deploy](#deploy) · [Releases](https://github.com/slashml/blood-web/releases) · [Benchmarks](#performance)
+[Read the docs](https://blood.docsalot.dev/) · [Examples](examples/) · [Deploy](#deploy) · [Download binaries](https://github.com/slashml/blood-web/releases/tag/v0.2.0) · [Benchmarks](#performance)
 
 ## Quick start
-
-Run the [visitor pass example](examples/welcome.html) without a compiler.
 
 ```sh
 git clone https://github.com/slashml/blood-web.git my-site
 cd my-site
 sh install.sh
 export PATH="$HOME/.local/bin:$PATH"
-blood-web examples/welcome.html --template
+blood-web serve examples/site
 ```
 
-Open [Ada’s pass](http://127.0.0.1:8080/hello/Ada), then [Grace’s](http://127.0.0.1:8080/hello/Grace). Blood Web fills every `{{name}}` in the HTML from the URL. The [home page](http://127.0.0.1:8080/) uses `World`.
+Open [the sample site](http://127.0.0.1:8080/) and follow the link to [Shortcuts](http://127.0.0.1:8080/shortcuts). Ask for the same guide as Markdown in another terminal.
+
+```sh
+curl -H 'Accept: text/markdown' http://127.0.0.1:8080/shortcuts
+```
 
 The [installer](install.sh) checks the download and installs to `~/.local/bin`. It supports Linux x64 and ARM64 with glibc, and Apple Silicon on macOS 15+. The Mac build is ad hoc signed and unnotarized. If Gatekeeper blocks it, [run with Docker](deploy/README.md#docker-or-a-container-host).
 
-## What can I serve?
+To keep a previous install, run `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh` and use `./bin/blood-web`.
 
-| Use case | How to run it |
+## Serve your docs
+
+Build your docs with your usual generator. Stop the sample with Ctrl+C and point Blood Web at the public output directory.
+
+```sh
+blood-web serve ./dist
+```
+
+| File in dist | URL |
 | --- | --- |
-| [Static landing page](examples/landing.html) | `blood-web examples/landing.html` |
-| [Your own page](https://blood.docsalot.dev/getting-started) | Save it as `index.html` and run `blood-web`. |
-| [Personalized HTML](https://blood.docsalot.dev/templates) | Run `blood-web page.html --template` and visit `/hello/Ada`. |
-| [Documentation site](docs/README.md#run-the-blood-server) | Build the separate docs server for guide URLs, Markdown and `llms.txt`. |
+| `index.html` | `/` |
+| `guide/index.html` | `/guide` or `/guide/` |
+| `guide/install.html` | `/guide/install` or `/guide/install.html` |
+| `guide/install.md` | `/guide/install.md` or `/guide/install` with `Accept: text/markdown` |
+| `assets/site.css` | `/assets/site.css` |
+| `llms.txt` | `/llms.txt` |
+| `404.html` | Any missing path, with status 404 |
 
-**The v0.1.0 CLI loads one HTML file per process.** It has fixed routes and one template variable. Inline local CSS, scripts and images. It won’t serve a directory or discover routes from files. Stop with Ctrl+C and restart after edits.
+Bring your own HTML, Markdown and index files. Blood Web discovers routes on startup and precompresses eligible files with gzip. **Serve only public files that fit in memory.** Dotfiles and symlinks are skipped. Restart after edits.
 
-Need more routes? [Our docs server](docs/main.blood) shows how to define them in Blood. It serves [six guides](https://blood.docsalot.dev/), [Markdown](https://blood.docsalot.dev/getting-started.md) and [an index for agents](https://blood.docsalot.dev/llms.txt) from a fixed set of files.
+Try [the full docs site](docs/README.md) with `./docs/prepare.sh && blood-web serve docs/dist`. For a single page or a personalized template, see [the other examples](examples/).
 
 ## Deploy
 
@@ -47,6 +60,22 @@ Need more routes? [Our docs server](docs/main.blood) shows how to define them in
 Prefer your own cloud? Run the server on [Cloudflare Containers](deploy/README.md#cloudflare-containers), [Docker or Cloud Run](deploy/README.md#docker-or-a-container-host). [Vercel](deploy/README.md#vercel) can publish static HTML or forward requests to a running Blood Web server.
 
 ## Performance
+
+On the same Ubuntu runner, Blood Web served the 991-byte `llms.txt` at **2.51× Nginx’s throughput and 2.25× Caddy’s**. Nginx led on the larger HTML page.
+
+| Median requests per second | Blood Web | Nginx 1.24 | Caddy 2.6 |
+| --- | ---: | ---: | ---: |
+| [Docs homepage](docs/public/index.html) · 95,442 bytes | 26,375 | **28,632** | 25,080 |
+| [llms.txt](docs/public/llms.txt) · 991 bytes | **114,974** | 45,802 | 51,150 |
+
+We verified identical response bodies and rotated server order across three 3-second trials after 1-second warmups. One wrk thread used eight loopback connections over HTTP/1.1 without compression or TLS. Blood Web preloads files in memory. These numbers measure local throughput, not browser load time or CDN latency.
+
+[Raw trials and machine details](bench/folder/results.txt) · [Benchmark script](bench/folder/run.sh) · [CI run](https://github.com/slashml/blood-web/actions/runs/52029360290)
+
+<details>
+<summary>Earlier single-page and custom docs server experiments</summary>
+
+These measurements predate folder serving and describe the earlier prototypes.
 
 In a local test with identical responses, our docs server handled **2.73× as many requests per second** as Node HTTP for the 922-byte `llms.txt`. Node led on the 85 KB HTML page, serving 20,715 requests/s to Blood Web’s 19,557.
 
@@ -62,6 +91,8 @@ Two US mobile Lighthouse runs on December 26, 2026 scored our docs **87/100** wi
 
 [Starlight and Blume report](https://lighthouse-metrics.com/lighthouse/compare/9115f108-3b29-4896-ac8d-de4e1a050580) · [Screenshot](assets/benchmarks/starlight-blume.jpg) · [GitBook and Mintlify report](https://lighthouse-metrics.com/lighthouse/compare/a28e906d-8e56-4b06-8b72-5e8d7d0d40eb) · [Screenshot](assets/benchmarks/gitbook-mintlify.jpg)
 
+</details>
+
 ## Build from source
 
 On Ubuntu 24.04 x86-64, run these commands from a fresh clone.
@@ -73,7 +104,7 @@ sudo apt-get install -y git curl clang-18 build-essential ca-certificates
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
 ./test.sh
-./blood-web index.html
+./blood-web serve examples/site
 ```
 
 [HTTP and caching](https://blood.docsalot.dev/http-reference) · [MIT license](LICENSE) · [Powered by DocsAlot](https://docsalot.dev/)

@@ -1,9 +1,5 @@
 name: Folder benchmark
-on:
-  workflow_dispatch:
-  push:
-    branches: [folder-serving]
-    paths: ['docs/public/index.html']
+on: workflow_dispatch
 permissions:
   contents: read
 jobs:

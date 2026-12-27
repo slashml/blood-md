@@ -18,7 +18,7 @@ jobs:
           git clone https://github.com/slashml/blood-web.git src
           cd src
           git checkout --detach "$GITHUB_SHA"
-          curl -fsSL --retry 3 https://github.com/slashml/blood-web/releases/download/v0.1.0/install.sh -o published.sh
+          curl -fsSL --retry 3 https://github.com/slashml/blood-web/releases/download/v0.2.0/install.sh -o published.sh
           cmp published.sh install.sh
           export BLOOD_WEB_INSTALL_DIR="$RUNNER_TEMP/bin"
           sh published.sh

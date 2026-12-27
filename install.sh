@@ -1,15 +1,15 @@
 #!/bin/sh
 # Download the tested Blood Web executable. No root privileges or compiler needed.
 set -eu
-version=v0.1.0
+version=v0.2.0
 base="https://github.com/slashml/blood-web/releases/download/$version"
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)
     target=linux-x86_64
-    digest=335dec6c5af1d993303bdd25f79ba2c9ee2bca048feb0300b978ed6006fbecdc ;;
+    digest=ccb7fc0893f12f6213d2e25ab097dcbb14910af89acd16403c7f1085ea79433b ;;
   Linux-aarch64|Linux-arm64)
     target=linux-arm64
-    digest=edccf5a83f5fe503fcc1c7b25edcebb789b49a49aff3fed55a84857b3f91f174 ;;
+    digest=50d343df23751245850b81c17eca07321c0c964c1fc69b27dd29a9d6b1036162 ;;
   Darwin-arm64)
     major=$(sw_vers -productVersion | cut -d. -f1)
     if [ "$major" -lt 15 ]; then
@@ -17,7 +17,7 @@ case "$(uname -s)-$(uname -m)" in
       exit 1
     fi
     target=macos-arm64
-    digest=9db03f0811759ea6cc0e11ecfbafcff52bffc5a12928747491d0a22436f62170 ;;
+    digest=81597e762b38abaaf9e979cc6271b18afc0dca5d3e221c89a6f159ceee90bfca ;;
   *) echo 'Supported platforms: Linux x86_64 or ARM64 (glibc), macOS 15+ ARM64.' >&2; exit 1 ;;
 esac
 dest=${BLOOD_WEB_INSTALL_DIR:-"$HOME/.local/bin"}
@@ -40,4 +40,4 @@ if [ -e "$dest/blood-web" ] || [ -L "$dest/blood-web" ]; then
   exit 1
 fi
 install -m 755 "$tmp/blood-web" "$dest/blood-web"
-printf 'Installed Blood Web %s. Run "%s/blood-web" index.html\n' "$version" "$dest"
+printf 'Installed Blood Web %s. Run "%s/blood-web" serve DIR\n' "$version" "$dest"

@@ -2,6 +2,14 @@
 
 [Install Blood Web](../README.md#quick-start) and run these commands from the repository root. If you built from source, use `./blood-web` instead of `blood-web`. Stop the server with Ctrl+C before switching examples.
 
+## Documentation site
+
+```sh
+blood-web serve examples/site
+```
+
+Open [the guide](http://127.0.0.1:8080/guide/) or [its Markdown](http://127.0.0.1:8080/guide/index.md). Add `faq.html` to [site/](site/), restart and visit `/faq`. Add `faq.md` alongside it to support `curl -H 'Accept: text/markdown' http://127.0.0.1:8080/faq`.
+
 ## Static landing page
 
 ```sh
