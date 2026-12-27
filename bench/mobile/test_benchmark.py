@@ -16,7 +16,8 @@ class Response(BytesIO):
 class TestMobile(unittest.TestCase):
     def test_snapshot(self):
         for data, config in [('results.csv', 'urls.json'), ('pages-results.csv', 'pages.json'),
-                             ('optimized-results.csv', 'optimized.json')]:
+                             ('optimized-results.csv', 'optimized.json'),
+                             ('native-results.csv', 'native.json')]:
             with self.subTest(data=data):
                 table = b.summarize(b.ROOT / data)
                 self.assertIn(table, (b.ROOT / 'README.md').read_text())

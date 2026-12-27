@@ -1,0 +1,7 @@
+site,round,performance,fcp_s,lcp_s,tbt_ms,cls,speed_index_s,url,report,lighthouse,date_est
+Blood Web on Cloud Run,1,100,0.8,0.8,0,0,0.8,https://blood.docsalot.dev/introduction,https://pagespeed.web.dev/analysis/https-blood-docsalot-dev-introduction/1rcri05tdfb4e2oqlpdggi?form_factor=mobile,13.9.0,2026-12-26
+GitHub Pages,1,100,0.8,0.8,0,0,0.8,https://slashml.github.io/blood-web/optimized/introduction/,https://pagespeed.web.dev/analysis/https-slashml-github-io-blood-web-optimized-introduction/oiix4kc5zoly76ony0xltm?form_factor=mobile,13.9.0,2026-12-26
+Blood Web on Cloud Run,2,100,0.8,0.8,0,0,0.8,https://blood.docsalot.dev/introduction,https://pagespeed.web.dev/analysis/https-blood-docsalot-dev-introduction/hct3gil0i1bzoh7nk00aj3?form_factor=mobile,13.9.0,2026-12-26
+GitHub Pages,2,100,0.8,0.8,0,0,0.8,https://slashml.github.io/blood-web/optimized/introduction/,https://pagespeed.web.dev/analysis/https-slashml-github-io-blood-web-optimized-introduction/muxifbltothz8vqxdlzbdb?form_factor=mobile,13.9.0,2026-12-26
+Blood Web on Cloud Run,3,100,0.8,0.8,0,0,0.8,https://blood.docsalot.dev/introduction,https://pagespeed.web.dev/analysis/https-blood-docsalot-dev-introduction/t0ichf8rtz73eg0nvf7d3v?form_factor=mobile,13.9.0,2026-12-26
+GitHub Pages,3,100,0.8,0.8,0,0,0.8,https://slashml.github.io/blood-web/optimized/introduction/,https://pagespeed.web.dev/analysis/https-slashml-github-io-blood-web-optimized-introduction/wwibhp2py5vyn7o6g5v2gz?form_factor=mobile,13.9.0,2026-12-26

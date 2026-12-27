@@ -1,5 +1,18 @@
 # Blood Web mobile benchmarks
 
+## Blood Web on Cloud Run vs GitHub Pages
+
+[Native server](https://blood.docsalot.dev/introduction) · [Static copy](https://slashml.github.io/blood-web/optimized/introduction/) · [Six PageSpeed reports](native-results.csv)
+
+| Site | Performance | FCP (s) | LCP (s) | TBT (ms) | CLS | Speed Index (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Blood Web on Cloud Run | 100 | 0.8 | 0.8 | 0 | 0 | 0.8 |
+| GitHub Pages | 100 | 0.8 | 0.8 | 0 | 0 | 0.8 |
+
+On December 26, 2026 we tested the optimized introduction in three paired rounds with PageSpeed Insights (Lighthouse 13.9.0, mobile, Moto G Power, slow 4G). All six runs matched at the precision displayed by Google. The reader uses the same template with host-specific URLs, hosting copy and indexing directives. We verified the native routes before testing, so this does not establish cold-start latency or throughput.
+
+Run `python3 bench/mobile/benchmark.py --csv bench/mobile/native-results.csv` for the medians. For a fresh API comparison, use `python3 bench/mobile/benchmark.py --urls bench/mobile/native.json --run bench/mobile/runs/native` with your own API key.
+
 ## Optimized reader
 
 [Open the optimized introduction](https://slashml.github.io/blood-web/optimized/introduction/) · [15 individual reports](optimized-results.csv) · [Test URLs](optimized.json) · [Deployed snapshot](https://github.com/slashml/blood-web/tree/6813b844a75d3531feb0d5bdcee634acdee1ee01)

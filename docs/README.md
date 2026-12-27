@@ -27,7 +27,7 @@ curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/getting-started
 (cd docs && ./check.sh http://127.0.0.1:8080)
 ```
 
-The [packaging script](prepare.sh) copies the compiled HTML to each guide’s path and pairs the pages with their Markdown files. Treat `docs/dist` as generated output. After changing a snapshot, run the script again and restart the server. For a source build, use `./blood-web serve docs/dist` instead.
+The [packaging script](prepare.sh) uses Python 3.10+ to split the compiled reader into separate HTML guides, pair them with Markdown, and extract the shared font, script, search index and styles. [Compare the live deployments](../bench/mobile/#blood-web-on-cloud-run-vs-github-pages). Treat `docs/dist` as generated output. After changing a snapshot, run the script again and restart the server. For a source build, use `./blood-web serve docs/dist` instead.
 
 ## Preview with the DocsAlot CLI
 

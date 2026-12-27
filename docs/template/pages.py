@@ -69,3 +69,8 @@ def split(dest, base='/', directories=False):
         path.write_text(page)
         if intro:
             (dest / 'index.html').write_text(page)
+
+
+if __name__ == '__main__':
+    import sys
+    split(Path(sys.argv[1]))

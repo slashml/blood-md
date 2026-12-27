@@ -1,13 +1,11 @@
 #!/usr/bin/env bash
-# Materialize the precompiled reader at each guide URL, and pair it with its Markdown.
+# Split the precompiled reader into per-guide routes and shared assets.
 set -euo pipefail
 cd "$(dirname "$0")"
 stage=$(mktemp -d ./dist.XXXXXXXX)
 trap 'rm -rf "$stage"' EXIT
 cp public/* "$stage/"
-for page in public/*.md; do
-  cp public/index.html "$stage/$(basename "$page" .md).html"
-done
+python3 -B template/pages.py "$stage"
 cp public/introduction.md "$stage/index.md"
 if [[ -e dist && ! -f dist/.blood-web-generated ]]; then
   echo "Move the existing docs/dist directory before running prepare.sh" >&2
