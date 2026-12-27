@@ -7,3 +7,8 @@
 !main.blood
 !index.html
 !hello.html
+!examples/
+examples/*
+!examples/site/
+!examples/site/**
+examples/site/**/.*

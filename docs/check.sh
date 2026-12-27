@@ -1,5 +1,6 @@
 #!/bin/bash
 set -euo pipefail
+cd "$(dirname "$0")"
 base=${1:-http://127.0.0.1:8096}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT

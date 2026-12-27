@@ -7,3 +7,6 @@
 .wrangler/
 /dist/
 .vercel/
+
+/docs/dist/
+/docs/blood-web

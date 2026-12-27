@@ -29,7 +29,6 @@ jobs:
         working-directory: blood-web
         run: |
           export PATH="$PWD/.blood:$PATH"
-          ./docs/build.sh
           ./docs/test.sh
       - name: Production loopback benchmark
         if: github.event_name == 'workflow_dispatch'
@@ -53,8 +52,7 @@ jobs:
         working-directory: blood-web
         run: |
           node -p 'require("./vercel.json").buildCommand' | bash -e
-          cmp dist/index.html index.html
-          test "$(find dist -type f | wc -l)" = 1
+          diff -r dist examples/site
           ./deploy/test-container.sh
       - name: Validate Worker and container configuration without deploying
         working-directory: blood-web

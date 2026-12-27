@@ -1,7 +1,7 @@
 FROM ubuntu:24.04
 WORKDIR /app
-COPY public/ public/
-COPY blood-site /app/blood-site
-ENV CONTAINER=1
+COPY dist/ dist/
+COPY blood-web /app/blood-web
+ENV BLOOD_WEB_PUBLIC=1
 USER 65532:65532
-ENTRYPOINT ["/app/blood-site"]
+ENTRYPOINT ["/app/blood-web","serve","dist"]

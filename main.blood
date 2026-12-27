@@ -135,7 +135,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool) needs { std.sys.Fs, st
         if url.ends_with(".html") {
             let stem = (try std.text.strip_suffix(url, ".html")).ok() ?? url
             pair = routes.lookup("$stem.md") ?? i
-            if !routes.contains(stem) { routes.insert(stem, i) }
+            if !routes.contains(stem) { routes.insert(stem.clone(), i) }
         }
         markdown.push(pair)
     }
@@ -143,7 +143,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool) needs { std.sys.Fs, st
         if paths[i].ends_with("/index.html") {
             let folder = (try std.text.strip_suffix(paths[i], "/index.html")).ok() ?? ""
             routes.insert("$folder/", i)
-            if folder != "" && !routes.contains(folder) { routes.insert(folder, i) }
+            if folder != "" && !routes.contains(folder) { routes.insert(folder.clone(), i) }
         }
     }
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }

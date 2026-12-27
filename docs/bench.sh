@@ -1,7 +1,8 @@
 #!/bin/bash
 set -euo pipefail
 cd "$(dirname "$0")"
-PORT=8096 ./blood-site &
+./prepare.sh
+PORT=8096 ../blood-web serve dist &
 a=$!
 node baseline.cjs &
 b=$!

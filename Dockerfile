@@ -14,8 +14,9 @@ FROM ubuntu:24.04
 WORKDIR /app
 COPY --from=build /build/blood-web /app/blood-web
 COPY index.html hello.html ./
+COPY examples/site/ ./examples/site/
 ENV BLOOD_WEB_PUBLIC=1 PORT=8080
 USER 65532:65532
 EXPOSE 8080
 ENTRYPOINT ["/app/blood-web"]
-CMD ["index.html"]
+CMD ["serve", "examples/site"]
