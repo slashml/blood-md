@@ -1,0 +1,12 @@
+{
+  "contentType": "doc",
+  "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/templates.json",
+  "lastModified": null,
+  "locale": "",
+  "markdownUrl": "https://slashml.github.io/blood-web/blume/templates.md",
+  "route": "/templates",
+  "title": "Template mode",
+  "url": "https://slashml.github.io/blood-web/blume/templates",
+  "description": "Use one name slot to personalize a page for each request.",
+  "markdown": "---\ntitle: \"Template mode\"\ndescription: \"Use one name slot to personalize a page for each request.\"\n---\n\nFor one personalized page, pass a single file to Blood Web. The optional `--template` flag splits your HTML at each `{{name}}` marker when the server starts. The root page uses **World**. A request to `/hello/Ada` inserts **Ada** instead.\n\n## Try the included template\n\nUse the cloned project directory. For a source build, replace `blood-web` with `./blood-web`.\n\n```bash\nPORT=9090 blood-web examples/welcome.html --template\n```\n\nOpen [Ada’s visitor pass](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.\n\n```bash\ncurl -i http://127.0.0.1:9090/hello/Grace\n```\n\n## Write a template\n\nSave this example as `greeting.html`.\n\n```html\n<!doctype html>\n<html lang=\"en\">\n  <meta charset=\"utf-8\">\n  <title>Welcome</title>\n  <h1>Hello, {{name}}.</h1>\n  <p>Good to see you, {{name}}.</p>\n</html>\n```\n\n```bash\nPORT=8081 blood-web greeting.html --template\n```\n\nBoth markers receive the same value. Without the flag, the server leaves the markers untouched and the greeting route returns 404.\n\n## Input rules\n\nUse 1–64 ASCII letters, digits, hyphens or underscores. A matched name such as `bad.name` returns 400. Use the marker only in ordinary HTML text. There are no loops, conditionals or expression evaluation.\n\nSee the [HTTP reference](/blood-web/blume/http-reference) for cache behavior.\n"
+}

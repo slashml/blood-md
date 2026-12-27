@@ -1,0 +1,26 @@
+{
+  "code": "PAGE_NOT_FOUND",
+  "detail": "We couldn't find the page you're looking for.",
+  "resolution": "Where to look next: https://slashml.github.io/blood-web/blume, https://slashml.github.io/blood-web/blume/sitemap.xml, https://slashml.github.io/blood-web/blume/llms.txt, https://slashml.github.io/blood-web/blume/openapi.json",
+  "status": 404,
+  "title": "Page not found",
+  "type": "about:blank",
+  "links": [
+    {
+      "href": "https://slashml.github.io/blood-web/blume",
+      "label": "Back to home"
+    },
+    {
+      "href": "https://slashml.github.io/blood-web/blume/sitemap.xml",
+      "label": "Sitemap"
+    },
+    {
+      "href": "https://slashml.github.io/blood-web/blume/llms.txt",
+      "label": "Docs index for AI agents (llms.txt)"
+    },
+    {
+      "href": "https://slashml.github.io/blood-web/blume/openapi.json",
+      "label": "JSON API description (openapi.json)"
+    }
+  ]
+}

@@ -1,0 +1,73 @@
+{
+  "count": 6,
+  "generator": "blume@2.3.2",
+  "pages": [
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/benchmarks.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/benchmarks.md",
+      "route": "/benchmarks",
+      "title": "Benchmarks",
+      "url": "https://slashml.github.io/blood-web/blume/benchmarks",
+      "description": "Measure documentation files separately from single-page templates."
+    },
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/getting-started.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/getting-started.md",
+      "route": "/getting-started",
+      "title": "Getting started",
+      "url": "https://slashml.github.io/blood-web/blume/getting-started",
+      "description": "Run the sample docs, then serve your own public directory."
+    },
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/http-reference.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/http-reference.md",
+      "route": "/http-reference",
+      "title": "HTTP and caching",
+      "url": "https://slashml.github.io/blood-web/blume/http-reference",
+      "description": "Map URLs to files, request Markdown, and check response headers."
+    },
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/introduction.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/introduction.md",
+      "route": "/introduction",
+      "title": "Blood Web",
+      "url": "https://slashml.github.io/blood-web/blume/introduction",
+      "description": "Serve a documentation site from one directory."
+    },
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/self-hosting.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/self-hosting.md",
+      "route": "/self-hosting",
+      "title": "Deploy your site",
+      "url": "https://slashml.github.io/blood-web/blume/self-hosting",
+      "description": "Publish with DocsAlot Cloud or run Blood Web on your own infrastructure."
+    },
+    {
+      "contentType": "doc",
+      "json": "https://slashml.github.io/blood-web/blume/api/docs/pages/templates.json",
+      "lastModified": null,
+      "locale": "",
+      "markdownUrl": "https://slashml.github.io/blood-web/blume/templates.md",
+      "route": "/templates",
+      "title": "Template mode",
+      "url": "https://slashml.github.io/blood-web/blume/templates",
+      "description": "Use one name slot to personalize a page for each request."
+    }
+  ],
+  "site": "https://slashml.github.io"
+}

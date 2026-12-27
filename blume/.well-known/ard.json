@@ -1,0 +1,44 @@
+{
+  "entries": [
+    {
+      "displayName": "blood-web",
+      "identifier": "urn:air:slashml.github.io:skill:blood-web",
+      "representativeQueries": [
+        "load the blood-web agent skill",
+        "how do I use blood-web"
+      ],
+      "type": "application/agent-skills+md",
+      "url": "https://slashml.github.io/blood-web/blume/.well-known/agent-skills/blood-web/SKILL.md",
+      "description": "Read the Blood Web docs instead of answering from memory. Serve a documentation site from one directory. Use when a task involves Blood Web: how it works, how to set it up or configure it, or its API."
+    },
+    {
+      "displayName": "Blood Web docs API",
+      "identifier": "urn:air:slashml.github.io:api:docs",
+      "representativeQueries": [
+        "fetch a page of the Blood Web docs as JSON",
+        "list the pages in the Blood Web docs",
+        "get the navigation tree of the Blood Web docs"
+      ],
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://slashml.github.io/blood-web/blume/openapi.json",
+      "description": "REST API over the Blood Web documentation: the page index, each page as JSON or Markdown, and the navigation tree, described by this OpenAPI document."
+    },
+    {
+      "displayName": "Blood Web llms.txt",
+      "identifier": "urn:air:slashml.github.io:docs:llms-txt",
+      "representativeQueries": [
+        "what is Blood Web",
+        "overview of the Blood Web documentation"
+      ],
+      "type": "text/plain",
+      "url": "https://slashml.github.io/blood-web/blume/llms.txt",
+      "description": "llms.txt index of the Blood Web documentation: every page with a one-line summary, plus the agent-facing resources on this site."
+    }
+  ],
+  "host": {
+    "displayName": "Blood Web",
+    "documentationUrl": "https://slashml.github.io/blood-web/blume",
+    "identifier": "did:web:slashml.github.io"
+  },
+  "specVersion": "1.0"
+}

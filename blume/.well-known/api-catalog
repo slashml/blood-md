@@ -1,0 +1,19 @@
+{
+  "linkset": [
+    {
+      "anchor": "https://slashml.github.io/blood-web/blume/api/docs",
+      "service-desc": [
+        {
+          "href": "https://slashml.github.io/blood-web/blume/openapi.json",
+          "type": "application/json"
+        }
+      ],
+      "service-doc": [
+        {
+          "href": "https://slashml.github.io/blood-web/blume",
+          "type": "text/html"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,26 @@
+{
+  "artifacts": {
+    "markdown": {
+      "pattern": "https://slashml.github.io/blood-web/blume/{route}.md"
+    },
+    "api": {
+      "openapi": "https://slashml.github.io/blood-web/blume/openapi.json",
+      "pages": "https://slashml.github.io/blood-web/blume/api/docs/pages.json"
+    },
+    "llmsFullTxt": "https://slashml.github.io/blood-web/blume/llms-full.txt",
+    "llmsTxt": "https://slashml.github.io/blood-web/blume/llms.txt",
+    "aiCatalog": "https://slashml.github.io/blood-web/blume/.well-known/ai-catalog.json",
+    "apiCatalog": "https://slashml.github.io/blood-web/blume/.well-known/api-catalog",
+    "agentSkills": "https://slashml.github.io/blood-web/blume/.well-known/agent-skills/index.json",
+    "sitemap": "https://slashml.github.io/blood-web/blume/sitemap.xml"
+  },
+  "description": "Serve a documentation site from one directory.",
+  "generator": "blume@2.3.2",
+  "name": "Blood Web",
+  "site": "https://slashml.github.io",
+  "contentUsage": {
+    "search": true,
+    "ai-input": true,
+    "ai-train": true
+  }
+}

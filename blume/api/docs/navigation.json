@@ -1,0 +1,52 @@
+{
+  "actions": [],
+  "cta": null,
+  "featured": [],
+  "root": "/",
+  "selectors": [],
+  "sidebar": [
+    {
+      "description": "Serve a documentation site from one directory.",
+      "kind": "page",
+      "label": "Blood Web",
+      "pageId": "filesystem:introduction.mdx",
+      "route": "/introduction"
+    },
+    {
+      "description": "Run the sample docs, then serve your own public directory.",
+      "kind": "page",
+      "label": "Getting started",
+      "pageId": "filesystem:getting-started.mdx",
+      "route": "/getting-started"
+    },
+    {
+      "description": "Use one name slot to personalize a page for each request.",
+      "kind": "page",
+      "label": "Template mode",
+      "pageId": "filesystem:templates.mdx",
+      "route": "/templates"
+    },
+    {
+      "description": "Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.",
+      "kind": "page",
+      "label": "Deploy your site",
+      "pageId": "filesystem:self-hosting.mdx",
+      "route": "/self-hosting"
+    },
+    {
+      "description": "Map URLs to files, request Markdown, and check response headers.",
+      "kind": "page",
+      "label": "HTTP and caching",
+      "pageId": "filesystem:http-reference.mdx",
+      "route": "/http-reference"
+    },
+    {
+      "description": "Measure documentation files separately from single-page templates.",
+      "kind": "page",
+      "label": "Benchmarks",
+      "pageId": "filesystem:benchmarks.mdx",
+      "route": "/benchmarks"
+    }
+  ],
+  "tabs": []
+}
