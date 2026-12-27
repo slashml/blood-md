@@ -33,9 +33,9 @@ jobs:
           mkdir -p "$HOME"
           sh install.sh
           export PATH="$HOME/.local/bin:$PATH"
-          base=http://127.0.0.1:8080
           start() {
-            blood-web serve "$1" &
+            base=http://127.0.0.1:$2
+            PORT="$2" blood-web serve "$1" &
             pid=$!
             trap 'kill "$pid" 2>/dev/null || true' EXIT
             curl -fsS --retry 5 --retry-delay 1 --retry-connrefused "$base/health" | grep -Fx ok
@@ -46,16 +46,16 @@ jobs:
             wait "$pid" || true
             trap - EXIT
           }
-          start examples/site
+          start examples/site 8080
           curl -fsS "$base/" | cmp - examples/site/index.html
           curl -fsS "$base/shortcuts" | cmp - examples/site/shortcuts.html
           curl -fsS -H 'Accept: text/markdown' "$base/shortcuts" | cmp - examples/site/shortcuts.md
           stop
           cp -R examples/site ./dist
-          start ./dist
+          start ./dist 8081
           curl -fsS "$base/guide/" | cmp - dist/guide/index.html
           stop
           ./docs/prepare.sh
-          start docs/dist
+          start docs/dist 8082
           ./docs/check.sh "$base"
           stop

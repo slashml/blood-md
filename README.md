@@ -11,7 +11,13 @@ Serve a whole documentation site from one directory. **Blood Web** is an experim
 
 [Read the docs](https://blood.docsalot.dev/) · [Examples](examples/) · [Deploy](#deploy) · [Download binaries](https://github.com/slashml/blood-web/releases/tag/v0.2.0) · [Benchmarks](#performance)
 
+[![Blood Web video preview showing mobile Largest Contentful Paint for Mintlify, Blume, Astro and Blood Web](assets/launch-preview.jpg)](https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4)
+
+[Watch the 55-second demo (MP4, 17 MB)](https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4) · [Mobile benchmark results and methodology](bench/mobile/#optimized-reader)
+
 ## Quick start
+
+You’ll need Git, curl, tar and a supported system (Linux x64 or ARM64 with glibc, or Apple Silicon on macOS 15+). For other setups, see the [Docker instructions](deploy/README.md#docker-or-a-container-host).
 
 ```sh
 git clone https://github.com/slashml/blood-web.git my-site
@@ -27,17 +33,25 @@ Open [the sample site](http://127.0.0.1:8080/) and follow the link to [Shortcuts
 curl -H 'Accept: text/markdown' http://127.0.0.1:8080/shortcuts
 ```
 
-The [installer](install.sh) checks the download and installs to `~/.local/bin`. It supports Linux x64 and ARM64 with glibc, and Apple Silicon on macOS 15+. The Mac build is ad hoc signed and unnotarized. If Gatekeeper blocks it, [run with Docker](deploy/README.md#docker-or-a-container-host).
+The [installer](install.sh) checks the download and installs to `~/.local/bin`. The Mac build is ad hoc signed and unnotarized. If Gatekeeper blocks it, [run with Docker](deploy/README.md#docker-or-a-container-host).
 
 To keep a previous install, run `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh` and use `./bin/blood-web`.
 
 ## Serve your docs
 
-Build your docs with your usual generator. Stop the sample with Ctrl+C and point Blood Web at the public output directory.
+Stop the sample with Ctrl+C. If your generator already built a public directory called `dist`, skip the copy. To try this in a fresh clone, create `dist` from the sample.
 
 ```sh
-blood-web serve ./dist
+cp -R examples/site ./dist
 ```
+
+Run the server from the repository root. These examples use separate ports so you can switch sites immediately.
+
+```sh
+PORT=8081 blood-web serve ./dist
+```
+
+Open [the built site](http://127.0.0.1:8081/).
 
 | File in dist | URL |
 | --- | --- |
@@ -51,7 +65,14 @@ blood-web serve ./dist
 
 Bring your own HTML, Markdown and index files. Blood Web discovers routes on startup and precompresses eligible files with gzip. **Serve only public files that fit in memory.** Dotfiles and symlinks are skipped. Restart after edits.
 
-Try [the full docs site](docs/README.md) with `./docs/prepare.sh && blood-web serve docs/dist`. For a single page or a personalized template, see [the other examples](examples/).
+To try [the full docs site](docs/README.md), stop the previous server and run these commands with Python 3.10+ installed.
+
+```sh
+./docs/prepare.sh
+PORT=8082 blood-web serve docs/dist
+```
+
+Open [Getting started](http://127.0.0.1:8082/getting-started). For a single page or a personalized template, see [the other examples](examples/).
 
 ## Deploy
 
@@ -65,8 +86,8 @@ On the same Ubuntu runner, Blood Web served the 991-byte `llms.txt` at **2.51× 
 
 | Median requests per second | Blood Web | Nginx 1.24 | Caddy 2.6 |
 | --- | ---: | ---: | ---: |
-| [Docs homepage](docs/public/index.html) · 95,442 bytes | 26,375 | **28,632** | 25,080 |
-| [llms.txt](docs/public/llms.txt) · 991 bytes | **114,974** | 45,802 | 51,150 |
+| [Docs homepage](https://github.com/slashml/blood-web/blob/f55378750797bf817894d27a3b6a6b5e71502467/docs/public/index.html) · 95,442 bytes | 26,375 | **28,632** | 25,080 |
+| [llms.txt](https://github.com/slashml/blood-web/blob/f55378750797bf817894d27a3b6a6b5e71502467/docs/public/llms.txt) · 991 bytes | **114,974** | 45,802 | 51,150 |
 
 We verified identical response bodies and rotated server order across three 3-second trials after 1-second warmups. One wrk thread used eight loopback connections over HTTP/1.1 without compression or TLS. Blood Web preloads files in memory. These numbers measure local throughput, not browser load time or CDN latency.
 
@@ -83,7 +104,11 @@ In a local test with identical responses, our docs server handled **2.73× as ma
 
 [Docs benchmark and raw data](docs/README.md#real-docs-benchmark) · [Compare Node, Fastify, Express and Next.js](https://blood.docsalot.dev/benchmarks) · [Reproduce the tests](bench/)
 
+</details>
+
 ### Mobile page loads
+
+[Compare Blood Web on Cloud Run with GitHub Pages](bench/mobile/#blood-web-on-cloud-run-vs-github-pages). Both recorded 0.8 s median mobile LCP.
 
 [Try the optimized reader](https://slashml.github.io/blood-web/optimized/introduction/) · [Reproduce the comparison](bench/mobile/#optimized-reader). Splitting the six guides into separate pages and extracting shared assets reduced median mobile first paint from 1.1 s to 0.8 s in three GitHub Pages runs per build.
 
@@ -91,7 +116,8 @@ In a local test with identical responses, our docs server handled **2.73× as ma
 
 [Compare the Blood Web guides on four deployments](bench/mobile/) with three mobile runs each, raw PageSpeed reports and rebuild instructions. Recalculate the medians offline with `python3 bench/mobile/benchmark.py`.
 
-#### Earlier comparison of different documentation sites
+<details>
+<summary>Earlier comparison of different documentation sites</summary>
 
 Two US mobile Lighthouse runs on December 26, 2026 scored our docs **87/100** with a **1.3 s** Largest Contentful Paint. Each site served different content on its own infrastructure. These results compare individual pages.
 
@@ -107,7 +133,7 @@ On Ubuntu 24.04 x86-64, run these commands from a fresh clone.
 
 ```sh
 sudo apt-get update
-sudo apt-get install -y git curl clang-18 build-essential ca-certificates
+sudo apt-get install -y git curl clang-18 build-essential ca-certificates python3
 ./install-linux.sh .blood
 export PATH="$PWD/.blood:$PATH"
 ./build.sh
