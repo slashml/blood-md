@@ -114,3 +114,5 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 .credit b{color:var(--accent);font-weight:650}
 .credit:hover b{text-decoration:underline}
 @media(max-width:780px){.snippet,.http{font-size:12px}.art{height:160px}.window{max-width:185px}}
+.demo{margin:0 0 14px}.demo a{color:var(--accent);text-decoration:underline;text-underline-offset:4px}
+@media(max-width:780px){article table{display:block;overflow-x:auto}}

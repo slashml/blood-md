@@ -9,7 +9,7 @@
 - [Template mode](https://blood.docsalot.dev/templates.md): Use one name slot to personalize a page for each request.
 - [Deploy your site](https://blood.docsalot.dev/self-hosting.md): Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
 - [HTTP and caching](https://blood.docsalot.dev/http-reference.md): Map URLs to files, request Markdown, and check response headers.
-- [Benchmarks](https://blood.docsalot.dev/benchmarks.md): Measure documentation files separately from single-page templates.
+- [Benchmarks](https://blood.docsalot.dev/benchmarks.md): Compare mobile page loads, file throughput and template response times.
 
 ## Optional
 

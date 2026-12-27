@@ -59,6 +59,7 @@ ${read('theme.css')}</style><body>
 <span class="comment"># In a second terminal</span>
 <span class="cmd">curl</span> http://127.0.0.1:8080/shortcuts.md</code></pre></figure></div>
 <small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
+<p class="demo"><a href="https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4">Watch the 55-second demo (MP4, 17 MB)</a> · <a href="#benchmarks">See benchmark results</a></p>
 <p>This site runs the same <code>blood-web serve</code> command. <a href="${github}/tree/main/docs#run-the-blood-server">Run these guides locally</a> or read the <a href="/llms.txt">Markdown index</a>.</p>
 ${require('./cards.cjs')(groups,titles)}</section>
 ${body}<footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="${github}">GitHub ↗</a></footer></main></div>

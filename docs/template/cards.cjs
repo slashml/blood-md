@@ -7,7 +7,7 @@ const panels={
  '<span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span>'],
  'http-reference':['Explore clean URLs, Markdown, gzip and cache headers.',
  '<span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span>'],
- benchmarks:['Compare static files, HTML and template throughput.',
+ benchmarks:['Compare mobile page loads and server throughput.',
  '<span class="plot"><i></i><i></i><i></i><i></i><i></i></span>']
 }
 module.exports=function cards(groups,titles){

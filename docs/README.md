@@ -7,27 +7,27 @@
 
 # Blood Web documentation
 
-[Open the hosted docs](https://blood.docsalot.dev/) · [Markdown index](https://blood.docsalot.dev/llms.txt) · [Benchmark results](#real-docs-benchmark)
+[Open the hosted docs](https://blood.docsalot.dev/) · [Markdown index](https://blood.docsalot.dev/llms.txt) · [Watch the 55-second demo (MP4, 17 MB)](https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4) · [Benchmark results](https://blood.docsalot.dev/benchmarks)
 
 These six guides run on the same `blood-web serve` command you can use for your own site. [DocsAlot](https://docsalot.dev/) compiles the MDX and hosts [blood.docsalot.dev](https://blood.docsalot.dev/) with Blood Web. Use the [MDX starter](../examples/docs/) to write new guides.
 
 ## Run the Blood server
 
-Install [Blood Web v0.2.0 or newer](../README.md#quick-start). From the repository root, package the [checked-in files](public/) and point Blood Web at the output.
+Install Python 3.10+ and [Blood Web v0.2.0 or newer](../README.md#quick-start). From the repository root, package the [checked-in files](public/) and point Blood Web at the output.
 
 ```sh
 ./docs/prepare.sh
-blood-web serve docs/dist
+PORT=8082 blood-web serve docs/dist
 ```
 
-Open [Getting started](http://127.0.0.1:8080/getting-started). In another terminal, try the Markdown page and run the route checks from the repository root.
+Open [Getting started](http://127.0.0.1:8082/getting-started). In another terminal, try the Markdown page and run the route checks from the repository root.
 
 ```sh
-curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/getting-started
-(cd docs && ./check.sh http://127.0.0.1:8080)
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8082/getting-started
+(cd docs && ./check.sh http://127.0.0.1:8082)
 ```
 
-The [packaging script](prepare.sh) uses Python 3.10+ to split the compiled reader into separate HTML guides, pair them with Markdown, and extract the shared font, script, search index and styles. [Compare the live deployments](../bench/mobile/#blood-web-on-cloud-run-vs-github-pages). Treat `docs/dist` as generated output. After changing a snapshot, run the script again and restart the server. For a source build, use `./blood-web serve docs/dist` instead.
+The [packaging script](prepare.sh) uses Python 3.10+ to split the compiled reader into separate HTML guides, pair them with Markdown, and extract the shared font, script, search index and styles. [Compare the live deployments](../bench/mobile/#blood-web-on-cloud-run-vs-github-pages). Treat `docs/dist` as generated output. After changing a snapshot, run the script again and restart the server. For a source build, use `PORT=8082 ./blood-web serve docs/dist` instead.
 
 ## Preview with the DocsAlot CLI
 
@@ -61,7 +61,7 @@ That changed the result. Node served slightly more copies of the full site per s
 
 ## Read the docs
 
-- [Browser](https://blood.docsalot.dev/) — one HTML file, six sections. Search and navigation run in the browser.
+- [Browser](https://blood.docsalot.dev/) — six HTML pages with shared assets. Search loads its index on demand.
 - [Markdown](https://blood.docsalot.dev/getting-started.md) — add `.md` to a page URL or send exactly `Accept: text/markdown`. The root returns the introduction for that header.
 - [llms.txt](https://blood.docsalot.dev/llms.txt) — the list of Markdown pages with short descriptions.
 - [llms-full.txt](https://blood.docsalot.dev/llms-full.txt) — all six pages in one request.
@@ -69,7 +69,7 @@ That changed the result. Node served slightly more copies of the full site per s
 
 ## Regenerate the snapshot
 
-The [public directory](public/) holds the compiled site. From `docs/`, run `python3 export.py` to regenerate Markdown, both agent indexes, robots.txt and the sitemap. For the HTML build, maintainers with the experimental renderer can set `DOCSALOT_MDX_BUILD` to the absolute directory containing `getMdxSource.cjs` and `render.cjs`, then run `node template/build.cjs`. The [template](template/build.cjs) defines the hosted introduction. Review the generated files before packaging.
+The [public directory](public/) holds the compiled site. From `docs/`, run `python3 export.py` to regenerate Markdown, both agent indexes, robots.txt and the sitemap. For the HTML build, maintainers with the experimental renderer can set `DOCSALOT_MDX_BUILD` to the absolute directory containing `getMdxSource.cjs` and `render.cjs`, then run `node template/build.cjs`. The [template](template/build.cjs) defines the hosted introduction. Review the generated files before packaging. Run `./prepare.sh` from `docs/` to generate the individual routes in `dist/`.
 
 ## Real docs benchmark
 

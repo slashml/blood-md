@@ -32,12 +32,12 @@ Use root-relative paths such as `/assets/site.css` so assets load from both `/gu
 
 ## Markdown negotiation
 
-Store `install.html` and `install.md` side by side. By default, `/install` returns HTML. An exact `Accept: text/markdown` header selects the Markdown sibling. Clients that send a list of media types can fetch the explicit `.md` URL instead.
+For the following commands, start the [standalone guide](https://blood.docsalot.dev/getting-started.md) on port 8083. Store `install.html` and `install.md` side by side. By default, `/install` returns HTML. An exact `Accept: text/markdown` header selects the Markdown sibling. Clients that send a list of media types can fetch the explicit `.md` URL instead.
 
 ```bash
-curl -i http://127.0.0.1:8080/install
-curl -i -H 'Accept: text/markdown' http://127.0.0.1:8080/install
-curl -i http://127.0.0.1:8080/install.md
+curl -i http://127.0.0.1:8083/install
+curl -i -H 'Accept: text/markdown' http://127.0.0.1:8083/install
+curl -i http://127.0.0.1:8083/install.md
 ```
 
 When placing a cache in front of Blood Web, keep HTML and Markdown responses separate. Test the same path with each header after warming the cache.
@@ -46,7 +46,7 @@ When placing a cache in front of Blood Web, keep HTML and Markdown responses sep
 
 Blood Web prepares gzip at startup for text, JSON, SVG and XML files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
 
-Clients that accept gzip can receive the compressed representation. To check a large page, run this command and look for `Content-Encoding: gzip`.
+Clients that accept gzip can receive the compressed representation. With the sample site running on port 8080, run this command and look for `Content-Encoding: gzip`.
 
 ```bash
 curl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/
