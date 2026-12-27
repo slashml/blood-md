@@ -7,7 +7,7 @@
 
 # Blood Web
 
-Serve a whole documentation site from one directory. **Blood Web** is an experimental HTTP server written in [Blood](https://github.com/anomalyco/blood). It loads your built site into memory and serves HTML to browsers and matching Markdown to tools.
+**Blood Web** is an open-source web server for documentation sites, written in [Blood](https://github.com/anomalyco/blood). It can serve HTML to readers and Markdown to AI agents at the same URL.
 
 [Read the docs](https://blood.docsalot.dev/) · [Examples](examples/) · [Deploy](#deploy) · [Download binaries](https://github.com/slashml/blood-web/releases/tag/v0.2.0) · [Benchmarks](#performance)
 
