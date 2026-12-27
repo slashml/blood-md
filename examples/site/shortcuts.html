@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>URL shortcuts · Blood Web</title>
+  <link rel="icon" href="/assets/drop.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/"><img src="/assets/drop.png" width="32" height="32" alt="">Blood Web</a>
+    <nav aria-label="Documentation"><a href="/">Overview</a><a href="/guide/">First page</a><a href="/shortcuts" aria-current="page">Shortcuts</a></nav>
+  </header>
+  <main>
+    <small>Documentation / Shortcuts</small>
+    <h1>URL shortcuts</h1>
+    <p>Blood Web maps short paths to files in your public folder. Try each link to see the result.</p>
+    <ul>
+      <li><a href="/">/</a> serves <code>index.html</code>.</li>
+      <li><a href="/guide">/guide</a> and <a href="/guide/">/guide/</a> serve <code>guide/index.html</code>.</li>
+      <li><a href="/shortcuts">/shortcuts</a> serves <code>shortcuts.html</code>.</li>
+      <li><a href="/shortcuts.md">/shortcuts.md</a> serves Markdown directly.</li>
+    </ul>
+    <h2>Ask for Markdown</h2>
+    <p>Use the same short URL with an explicit <code>Accept</code> header.</p>
+    <pre><code>curl -H 'Accept: text/markdown' http://127.0.0.1:8080/shortcuts</code></pre>
+  </main>
+  <footer><a href="/shortcuts.md">Read as Markdown</a><a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

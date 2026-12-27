@@ -1,0 +1,9 @@
+# Blood Web starter
+
+> A working example of the same guides in HTML and Markdown.
+
+## Guides
+
+- [Overview](/index.md): Start the server.
+- [First page](/guide/index.md): Add a matching HTML and Markdown pair.
+- [URL shortcuts](/shortcuts.md): Request HTML or Markdown.

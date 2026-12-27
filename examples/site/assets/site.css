@@ -1,0 +1,22 @@
+:root { color-scheme: light dark; --bg: #fffcfb; --ink: #271b20; --accent: #ba1031; --edge: #e8dce0; --panel: #fff; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #141114; --ink: #faf3f6; --accent: #ff8598; --edge: #43333b; --panel: #201a1d; }
+}
+* { box-sizing: border-box; }
+body { margin: auto; max-width: 65rem; padding: 0 5%; font: 1.0625rem/1.62 system-ui, sans-serif; background: var(--bg); color: var(--ink); }
+header, nav, header a, footer { display: flex; align-items: center; flex-wrap: wrap; gap: 1.2rem; }
+header, footer { justify-content: space-between; padding: 1.25rem 0; font-size: .95rem; }
+header { border-bottom: 1px solid var(--edge); }
+header a { text-decoration: none; color: var(--ink); font-weight: 550; }
+header > a { gap: .45rem; font-size: 1.2rem; font-weight: 750; letter-spacing: -.04em; }
+a { color: var(--accent); text-underline-offset: .2em; }
+a:hover, a[aria-current] { text-decoration: underline; color: var(--accent); }
+main { margin: clamp(3rem, 9vw, 7rem) auto; max-width: 40rem; }
+h1, h2 { line-height: 1.12; letter-spacing: -.045em; text-wrap: balance; }
+h1 { font-size: clamp(2.4rem, 6vw, 4rem); margin: .6rem 0 1.5rem; }
+h2 { margin-top: 2rem; font-size: 1.5rem; }
+small { color: var(--accent); font-weight: 700; }
+code, pre { font: .95rem/1.7 ui-monospace, monospace; }
+pre { padding: 1rem; border-radius: .8rem; background: var(--panel); border: 1px solid var(--edge); overflow-x: auto; }
+button { font: inherit; font-size: .86rem; background: var(--ink); color: var(--bg); border: 0; border-radius: .5rem; cursor: pointer; padding: .5rem .9rem; }
+footer { border-top: 1px solid var(--edge); }

@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Add your first page · Blood Web</title>
+  <link rel="icon" href="/assets/drop.png">
+  <link rel="stylesheet" href="/assets/site.css">
+  <script src="/assets/site.js" defer></script>
+</head>
+<body>
+  <header>
+    <a href="/"><img src="/assets/drop.png" width="32" height="32" alt="">Blood Web</a>
+    <nav aria-label="Documentation"><a href="/">Overview</a><a href="/guide/" aria-current="page">First page</a><a href="/shortcuts">Shortcuts</a></nav>
+  </header>
+  <main>
+    <small>Documentation / First page</small>
+    <h1>Add your first page</h1>
+    <p>From the repository root, create two files with the same name and different extensions.</p>
+    <pre><code>printf '%s\n' '&lt;h1&gt;Releases&lt;/h1&gt;' &gt; examples/site/releases.html
+printf '%s\n' '# Releases' &gt; examples/site/releases.md</code></pre>
+    <h2>Read both versions</h2>
+    <p>Restart Blood Web. Visit <code>/releases</code> in your browser, then ask for Markdown from a terminal.</p>
+    <pre><code>curl -H 'Accept: text/markdown' http://127.0.0.1:8080/releases</code></pre>
+    <p>You should see <code># Releases</code>. Explore <a href="/shortcuts">URL shortcuts →</a></p>
+  </main>
+  <footer><a href="/guide/index.md">Read as Markdown</a><a href="/llms.txt">llms.txt</a></footer>
+</body>
+</html>

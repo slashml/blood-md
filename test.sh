@@ -62,3 +62,6 @@ PORT=$((port+1)) ./blood-web hello.html &
 pid=$!
 get --retry 3 --retry-connrefused "http://127.0.0.1:$((port+1))/" | cmp - hello.html
 echo 'Both modes passed.'
+if [[ -f ./test-folder.sh ]]; then
+    ./test-folder.sh
+fi
