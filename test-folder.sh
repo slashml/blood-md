@@ -63,4 +63,8 @@ check /assets/drop.png assets/drop.png image/png
 for path in /missing /.draft.md /.private/page.html /link.md /linked/index.html; do
     check "$path" 404.html text/html '*/*' 404
 done
+check '/shortcuts?x=1' shortcuts.html text/html
+fetch -f -H 'Accept-Encoding: gzip' -D "$work/gzip-h" "$base/" -o "$work/body.gz"
+grep -qi '^content-encoding: gzip' "$work/gzip-h"
+gzip -dc "$work/body.gz" | cmp "$site/index.html" -
 echo "Folder routes passed."

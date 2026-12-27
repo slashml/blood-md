@@ -2,7 +2,7 @@
 
 ## DocsAlot Cloud
 
-[DocsAlot](https://docsalot.dev/) hosts [Blood Web’s own docs](https://blood.docsalot.dev/) using the native Blood server. To use the same experimental hosting for your project, [request Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting). Include your **public repository URL**, desired domain, and which page or template to serve. Leave out passwords, tokens, and other secrets. The team will confirm availability and setup.
+[DocsAlot](https://docsalot.dev/) hosts [Blood Web’s own docs](https://blood.docsalot.dev/) using the native Blood server. To use the same experimental hosting for your project, [request Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting). Include your **public repository URL**, desired domain, and the path to your built site, page, or template. Leave out passwords, tokens, and other secrets. The team will confirm availability and setup.
 
 ### Publish a docs site yourself
 
@@ -37,32 +37,29 @@ VERSION=1  # Replace 1 with the pushed version number.
 docsalot docs publish --documentation-id "$DOCS_ID" --version "$VERSION"
 ```
 
-## Choose a page for your own cloud
+## Choose a site for your own cloud
 
 Run the following examples from the root of your fork. Use public content only. The demo has no authentication.
 
-- **Static landing page.** To use [the landing page](../examples/landing.html) on Docker, Cloud Run, Cloudflare or Vercel, run `cp examples/landing.html index.html` in a clean fork. This replaces the sample homepage. The existing Dockerfile and Vercel build already copy `index.html`. Commit the change for Git-based deployments.
-- **Personalized welcome page.** To serve [the visitor pass](../examples/welcome.html) at `/hello/Ada`, use a native container. For Vercel, [connect that container as an origin](#use-vercel-with-a-live-blood-origin).
+### Documentation folder
 
-For the welcome page, append these lines to the root [`.dockerignore`](../.dockerignore) so Docker can read the template while excluding the rest of the examples.
+Docker, Cloud Run and Cloudflare Containers start `blood-web serve examples/site` by default. Replace the contents of [examples/site](../examples/site/) in your fork with your built public files. Include an `index.html`, local assets, and optional Markdown siblings, `llms.txt` and `404.html`. Remove any unused demo files. Keep credentials and private files outside the directory.
 
-```text
-!examples/
-examples/**
-!examples/welcome.html
+Before publishing, run `blood-web serve examples/site` from the repository root. With the original example, verify both the HTML and Markdown from another terminal.
+
+```sh
+curl -fsS http://127.0.0.1:8080/guide/
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/guide
+curl -fsS http://127.0.0.1:8080/llms.txt
 ```
 
-In the final stage of the root [Dockerfile](../Dockerfile), add the following line after `COPY index.html hello.html ./`.
+Stop the preview with Ctrl+C. Rebuild the container after changing the directory. For Git-based deployments, commit the public files to your fork.
 
-```dockerfile
-COPY examples/welcome.html /app/welcome.html
-```
+### Single page or template
 
-Replace the final `CMD` with the following line. Keep the existing `ENTRYPOINT`. Rebuild the image and visit `/hello/Ada` to verify that the pass shows Ada.
+For a standalone [landing page](../examples/landing.html), copy it over the sample root `index.html`. Change the last line of the [Dockerfile](../Dockerfile) to `CMD ["index.html"]`.
 
-```dockerfile
-CMD ["welcome.html", "--template"]
-```
+For the personalized [visitor pass](../examples/welcome.html), copy it over the sample root `hello.html` and set the last line to `CMD ["hello.html", "--template"]`. Rebuild and open `/hello/Ada`. The existing image already includes both root files. Keep the `ENTRYPOINT` unchanged.
 
 ## Docker or a container host
 
@@ -105,11 +102,11 @@ WRANGLER=./deploy/cloudflare/node_modules/.bin/wrangler
 
 Check the account shown by `whoami` before deploying. Open the printed HTTPS URL and check `/health`. The [Worker](cloudflare/worker.js) sends all paths to one named Durable Object. It starts a lite container with outbound internet disabled, waits for health, and forwards the original path and query. An idle container can sleep after two minutes. The next request may see a cold start. A 503 means the container was unavailable. Check Worker logs and the container status before retrying.
 
-For the personalized template, follow [the welcome page instructions](#choose-a-page-for-your-own-cloud) before deploying. To remove a test deployment, run `"$WRANGLER" delete` for that Worker and check the Containers dashboard and registry for remaining resources.
+For the personalized template, follow [the welcome page instructions](#single-page-or-template) before deploying. To remove a test deployment, run `"$WRANGLER" delete` for that Worker and check the Containers dashboard and registry for remaining resources.
 
 ## Vercel
 
-[Deploy the static page to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fslashml%2Fblood-web) or import your fork at its root. Select **Other** if prompted. The [configuration](../vercel.json) copies only `index.html` into the output directory on a clean build. This mode has no running Blood process, template routes or health endpoint. Publish changes by pushing your branch.
+[Deploy the static folder to Vercel](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fslashml%2Fblood-web) or import your fork at its root. Select **Other** if prompted. The [configuration](../vercel.json) publishes the files in `examples/site`. Request explicit Markdown paths such as `/shortcuts.md`. For content negotiation, templates or the Blood health endpoint, use a live origin. Publish changes by pushing your branch.
 
 ### Use Vercel with a live Blood origin
 
@@ -132,7 +129,7 @@ Vercel [forwards requests](https://vercel.com/docs/rewrites) to the external ori
 
 ## Checks before a release
 
-Run `./deploy/test-container.sh` on a Docker host. It builds the image and checks both modes on an overridden port with a read-only filesystem. CI also checks the static output and bundles the Worker without publishing.
+Run `./deploy/test-container.sh` on a Docker host. It builds the image and checks directory, single-file and template modes on an overridden port with a read-only filesystem. CI also checks the static output and bundles the Worker without publishing.
 
 | Upstream incident | What to check here |
 | --- | --- |

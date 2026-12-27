@@ -56,10 +56,10 @@ jobs:
           cp src/blood-web package/blood-web
           mkdir package/examples
           cp -R src/examples/site package/examples/
-          tar -czf "blood-web-$TARGET.tar.gz" -C package blood-web index.html hello.html LICENSE BLOOD-LICENSE examples/site
+          cp src/examples/{landing,welcome}.html package/examples/
+          tar -czf "blood-web-$TARGET.tar.gz" -C package blood-web index.html hello.html LICENSE BLOOD-LICENSE examples
           tar -xzf "blood-web-$TARGET.tar.gz" -C smoke
           cp src/test.sh src/test-folder.sh smoke/
-          cp src/examples/{landing,welcome}.html smoke/examples/
           cd smoke
           ./test.sh
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

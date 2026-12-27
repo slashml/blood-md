@@ -9,7 +9,25 @@
 
 [Open the hosted docs](https://blood.docsalot.dev/) · [Markdown index](https://blood.docsalot.dev/llms.txt) · [Benchmark results](#real-docs-benchmark)
 
-This directory contains a dedicated Blood program with explicit routes for six guides, Markdown, and discovery files. The standard CLI serves a single page or template. Use the [MDX starter](../examples/docs/) for your own guides.
+These six guides run on the same `blood-web serve` command you can use for your own site. [DocsAlot](https://docsalot.dev/) compiles the MDX and hosts [blood.docsalot.dev](https://blood.docsalot.dev/) with Blood Web. Use the [MDX starter](../examples/docs/) to write new guides.
+
+## Run the Blood server
+
+Install [Blood Web v0.2.0 or newer](../README.md#quick-start). From the repository root, package the [checked-in files](public/) and point Blood Web at the output.
+
+```sh
+./docs/prepare.sh
+blood-web serve docs/dist
+```
+
+Open [Getting started](http://127.0.0.1:8080/getting-started). In another terminal, try the Markdown page and run the route checks from the repository root.
+
+```sh
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/getting-started
+(cd docs && ./check.sh http://127.0.0.1:8080)
+```
+
+The [packaging script](prepare.sh) copies the compiled HTML to each guide’s path and pairs the pages with their Markdown files. Treat `docs/dist` as generated output. After changing a snapshot, run the script again and restart the server. For a source build, use `./blood-web serve docs/dist` instead.
 
 ## Preview with the DocsAlot CLI
 
@@ -49,11 +67,15 @@ That changed the result. Node served slightly more copies of the full site per s
 - [llms-full.txt](https://blood.docsalot.dev/llms-full.txt) — all six pages in one request.
 - [Sitemap](https://blood.docsalot.dev/sitemap.xml) and [robots.txt](https://blood.docsalot.dev/robots.txt) — crawler discovery.
 
-The [site server](main.blood) loads a fixed set of public files at startup. It never maps arbitrary paths to disk. The original [single-file server](../main.blood) remains independent. The [public/](public/) directory holds the compiled snapshot. From `docs/`, run `python3 export.py` to regenerate Markdown, the two agent indexes, robots.txt and the sitemap. For the HTML build, maintainers with the experimental renderer can set `DOCSALOT_MDX_BUILD` to the absolute directory containing `getMdxSource.cjs` and `render.cjs`, then run `node template/build.cjs`. Review the generated files before deploying. The hosted introduction is defined in that template.
+## Regenerate the snapshot
+
+The [public directory](public/) holds the compiled site. From `docs/`, run `python3 export.py` to regenerate Markdown, both agent indexes, robots.txt and the sitemap. For the HTML build, maintainers with the experimental renderer can set `DOCSALOT_MDX_BUILD` to the absolute directory containing `getMdxSource.cjs` and `render.cjs`, then run `node template/build.cjs`. The [template](template/build.cjs) defines the hosted introduction. Review the generated files before packaging.
 
 ## Real docs benchmark
 
-These measurements use the original December 2026 snapshot. The current guides have changed since that run.
+For a current comparison against nginx and Caddy, run the [folder benchmark](../bench/folder/) with a local source build.
+
+The table below records the original December 2026 experiment on the dedicated prototype server. The guides and server have since changed. These numbers describe that prototype only.
 
 | Response | Bytes | Blood req/s | Node req/s | Blood p99 | Node p99 |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -61,26 +83,8 @@ These measurements use the original December 2026 snapshot. The current guides h
 | Getting started Markdown | 1,744 | 80,038 | 29,703 | 0.239 ms | 0.697 ms |
 | llms.txt | 922 | 77,405 | 28,396 | 0.313 ms | 0.720 ms |
 
-One four-CPU Google Cloud Shell machine ran Blood 0.0.23 in release mode, [Node HTTP](baseline.cjs) 26.15.0 and wrk. Both servers kept prebuilt responses in memory. Before timing, the script compared every response body with the same file on disk. Each column reports the median of three trials, with a one-second warm-up before each three-second run, one thread and eight persistent connections. The order reversed for the second round.
+One four-CPU Google Cloud Shell machine ran Blood 0.0.23 in release mode, [Node HTTP](https://github.com/slashml/blood-web/blob/54c51f9/docs/baseline.cjs) 26.15.0 and wrk. Both servers kept prebuilt responses in memory. Before timing, the script compared every response body with the same file on disk. Each column reports the median of three trials, with a one-second warm-up before each three-second run, one thread and eight persistent connections. The order reversed for the second round.
 
 These short loopback tests exclude the CDN, TLS, browser loading and compilation. The Node baseline only implements the three measured paths. The results vary across runs, especially for llms.txt. They do not establish a general language speedup or predict production capacity.
 
-[Raw trials](trials.txt) · [Benchmark script](bench.sh)
-
-## Run the Blood server
-
-On Ubuntu 24.04 x86-64, install the [build prerequisites](../README.md#build-from-source). From the repository root, install Blood once if needed.
-
-```sh
-./install-linux.sh .blood
-export PATH="$PWD/.blood:$PATH"
-cd docs
-./build.sh
-./blood-site
-```
-
-Open [localhost](http://127.0.0.1:8080/). Run `./check.sh http://127.0.0.1:8080` in another terminal from `docs/`. Restart after editing any files in `public/`.
-
-To repeat the benchmark, install Node.js and `sudo apt-get install -y wrk`, then run `./bench.sh` from `docs/` with ports 8096 and 8097 free.
-
-The container sets `CONTAINER=1` to listen on all interfaces. Cloud Run runs the executable as a non-root user. Cloud Run handles HTTPS for the dedicated hostname. Successful public files send a 60-second cache lifetime and Vary: Accept. The health endpoint is separate.
+[Original raw trials](https://github.com/slashml/blood-web/blob/54c51f9/docs/trials.txt) · [Original benchmark script](https://github.com/slashml/blood-web/blob/54c51f9/docs/bench.sh)

@@ -1,5 +1,9 @@
 name: Folder benchmark
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
+    branches: [folder-serving]
+    paths: ['docs/public/index.html']
 permissions:
   contents: read
 jobs:
@@ -13,6 +17,7 @@ jobs:
           cd src
           git checkout --detach "$GITHUB_SHA"
           sudo apt-get update -qq
+          sudo systemctl mask nginx.service caddy.service
           sudo apt-get install -y clang-18 nginx caddy wrk
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"

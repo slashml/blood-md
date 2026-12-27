@@ -2,17 +2,17 @@
 
 Use one name slot to personalize a page for each request.
 
-The optional `--template` flag splits your HTML at each `{{name}}` marker when the server starts. The root page uses **World**. A request to `/hello/Ada` inserts **Ada** instead.
+For one personalized page, pass a single file to Blood Web. The optional `--template` flag splits your HTML at each `{{name}}` marker when the server starts. The root page uses **World**. A request to `/hello/Ada` inserts **Ada** instead.
 
 ## Try the included template
 
 Use the cloned project directory. For a source build, replace `blood-web` with `./blood-web`.
 
 ```bash
-PORT=9090 blood-web hello.html --template
+PORT=9090 blood-web examples/welcome.html --template
 ```
 
-Open [Hello, Ada](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.
+Open [Ada’s visitor pass](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.
 
 ```bash
 curl -i http://127.0.0.1:9090/hello/Grace

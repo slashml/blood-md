@@ -1,15 +1,15 @@
 # Blood Web
 
-> A small HTTP server for static HTML and personalized templates.
+> Serve documentation from one directory with HTML, Markdown, assets and llms.txt.
 
 ## Documentation
 
-- [Blood Web](https://blood.docsalot.dev/introduction.md): Serve HTML from memory and personalize a page from its URL.
-- [Getting started](https://blood.docsalot.dev/getting-started.md): Run a landing page, then personalize a visitor pass.
+- [Blood Web](https://blood.docsalot.dev/introduction.md): Serve a documentation site from one directory.
+- [Getting started](https://blood.docsalot.dev/getting-started.md): Run the sample docs, then serve your own public directory.
 - [Template mode](https://blood.docsalot.dev/templates.md): Use one name slot to personalize a page for each request.
 - [Deploy your site](https://blood.docsalot.dev/self-hosting.md): Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
-- [HTTP and caching](https://blood.docsalot.dev/http-reference.md): Look up routes, startup options, and the lifetime of a cached page.
-- [Benchmarks](https://blood.docsalot.dev/benchmarks.md): Compare prebuilt HTML and per-request rendering across five servers.
+- [HTTP and caching](https://blood.docsalot.dev/http-reference.md): Map URLs to files, request Markdown, and check response headers.
+- [Benchmarks](https://blood.docsalot.dev/benchmarks.md): Measure documentation files separately from single-page templates.
 
 ## Optional
 

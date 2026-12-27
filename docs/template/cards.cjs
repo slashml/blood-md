@@ -1,13 +1,13 @@
 const panels={
- 'getting-started':['Install the binary and open a working example.',
+ 'getting-started':['Install Blood Web and serve your first docs folder.',
  '<span class="window"><span class="toolbar">● ● ● <b>● Live</b></span><span class="lines"><i></i><i></i><i></i></span></span>'],
  templates:['Insert a name into your HTML on each request.',
  '<span class="snippet"><span>Hello, <b>{{name}}</b></span><span>↓</span><span>Hello, <b>Ada</b></span></span>'],
  'self-hosting':['Start with DocsAlot Cloud or bring your own host.',
  '<span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span>'],
- 'http-reference':['Check response headers, cache lifetimes, and routes.',
+ 'http-reference':['Explore clean URLs, Markdown, gzip and cache headers.',
  '<span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span>'],
- benchmarks:['Compare throughput and tail latency across five servers.',
+ benchmarks:['Compare static files, HTML and template throughput.',
  '<span class="plot"><i></i><i></i><i></i><i></i><i></i></span>']
 }
 module.exports=function cards(groups,titles){

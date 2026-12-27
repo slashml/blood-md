@@ -13,7 +13,7 @@ for group in json.loads((root/'layout.json').read_text())['navigation']['languag
   body=re.sub(r' *<Card title="([^"]+)" icon="[^"]+" href="([^"]+)">([^<]+)</Card>',r'- [\1](\2) — \3',body)
   body=re.sub(r'\]\(/([a-z-]+)\)',r']('+url+r'/\1.md)',body)
   pages[slug]=(title,desc,body.strip())
-index='# Blood Web\n\n> A small HTTP server for static HTML and personalized templates.\n\n## Documentation\n\n'
+index='# Blood Web\n\n> Serve documentation from one directory with HTML, Markdown, assets and llms.txt.\n\n## Documentation\n\n'
 full=[]
 for slug,(title,desc,body) in pages.items():
  text=f'# {title}\n\n{desc}\n\n{body}\n'

@@ -13,6 +13,7 @@ if [[ -e dist && ! -f dist/.blood-web-generated ]]; then
   echo "Move the existing docs/dist directory before running prepare.sh" >&2
   exit 1
 fi
+chmod 755 "$stage"
 touch "$stage/.blood-web-generated"
 rm -rf ./dist
 mv "$stage" dist

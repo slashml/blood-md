@@ -8,7 +8,7 @@ function toggle(open){
 }
 menu.onclick=()=>toggle(!side.classList.contains('open'))
 function route(){
- const page=pages.find(p=>'#'+p.dataset.page===(location.hash||'#'+location.pathname.slice(1)))||pages[0]
+ const page=pages.find(p=>'#'+p.dataset.page===(location.hash||'#'+location.pathname.slice(1).replace(/\.html$/, '')))||pages[0]
  for(const p of pages)p.hidden=p!==page
  $('#md').href='/'+page.dataset.page+'.md'
  for(const a of document.querySelectorAll('nav a')){
