@@ -1,0 +1,339 @@
+# Blood Web
+
+Serve a documentation site from one directory.
+
+Blood Web serves your built HTML, Markdown, stylesheets, scripts, and images from a single directory. Point it at your public build output and open the site in a browser.
+
+```bash
+blood-web serve examples/site
+```
+
+A reader can open `/getting-started` in a browser. An agent can request `/getting-started.md` or send `Accept: text/markdown` to the same page when a matching Markdown file exists. Include `llms.txt` in the directory to give agents a list of guides.
+
+This site runs on the same Blood Web executable. [DocsAlot](https://docsalot.dev/) compiles the guides, and [the packaging script](https://github.com/slashml/blood-web/blob/main/docs/prepare.sh) prepares the files for Blood Web.
+
+[Quick start](/blood-web/blood/getting-started.md) · [Deployment options](/blood-web/blood/self-hosting.md) · [GitHub](https://github.com/slashml/blood-web)
+
+---
+
+# Getting started
+
+Run the sample docs, then serve your own public directory.
+
+## Install Blood Web
+
+Blood Web v0.2.0 adds the `serve` command. The installer downloads a prebuilt executable for Linux x86-64 or ARM64 with glibc, or Apple Silicon with macOS 15 or newer. The Mac executable is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host).
+
+```bash
+git clone https://github.com/slashml/blood-web.git my-site
+cd my-site
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
+blood-web serve examples/site
+```
+
+Open [the sample site](http://127.0.0.1:8080/). In another terminal, check the server and read the documentation index.
+
+```bash
+curl -fsS http://127.0.0.1:8080/health
+curl -fsS http://127.0.0.1:8080/llms.txt
+```
+
+Stop the server with Ctrl+C before switching examples.
+
+## Serve your own docs
+
+Use your documentation generator to build a public directory. For a tiny example, create a homepage and two versions of a guide.
+
+```bash
+mkdir -p public
+printf '%s\n' '<!doctype html><title>Docs</title><a href="/install">Install</a>' > public/index.html
+printf '%s\n' '<!doctype html><title>Install</title><h1>Install</h1><p>Run setup.</p>' > public/install.html
+printf '%s\n' '# Install' '' 'Run setup.' > public/install.md
+printf '%s\n' '# Docs' '' '- [Install](/install.md)' > public/llms.txt
+blood-web serve public
+```
+
+Open [the install guide](http://127.0.0.1:8080/install) in a browser. In another terminal, request the Markdown version two ways. Both commands should print the same guide.
+
+```bash
+curl -fsS http://127.0.0.1:8080/install.md
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/install
+```
+
+Keep private files outside the directory you serve. Blood Web skips dotfiles and symbolic links. Supply the finished HTML and Markdown files yourself. Restart the server after changing them.
+
+## Run this documentation site
+
+From the repository root, package the checked-in guides and start the same executable.
+
+```bash
+./docs/prepare.sh
+blood-web serve docs/dist
+```
+
+Compare [this page](http://127.0.0.1:8080/getting-started) with [its Markdown](http://127.0.0.1:8080/getting-started.md). See the [authoring guide](https://github.com/slashml/blood-web/tree/main/docs) to edit and preview the MDX with DocsAlot.
+
+## Serve one file
+
+For a self-contained page, run `blood-web examples/landing.html`. To personalize the [visitor pass](/blood-web/blood/templates.md), run `blood-web examples/welcome.html --template` and visit [Ada’s pass](http://127.0.0.1:8080/hello/Ada).
+
+## Build from source
+
+On Ubuntu 24.04 x86-64, run these commands from the cloned repository. The installer checks the compiler download against a pinned SHA-256 digest.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y git curl clang-18 build-essential ca-certificates
+./install-linux.sh .blood
+export PATH="$PWD/.blood:$PATH"
+./build.sh
+./test.sh
+./blood-web serve examples/site
+```
+
+If Blood 0.0.23 is already on your PATH, skip the installer and export commands. Use `./blood-web` for the local build.
+
+
+- [Look up routes](/blood-web/blood/http-reference.md) — Check URL aliases and Markdown negotiation.
+- [Deploy your site](/blood-web/blood/self-hosting.md) — Choose DocsAlot Cloud or another host.
+
+---
+
+# Template mode
+
+Use one name slot to personalize a page for each request.
+
+For one personalized page, pass a single file to Blood Web. The optional `--template` flag splits your HTML at each `{{name}}` marker when the server starts. The root page uses **World**. A request to `/hello/Ada` inserts **Ada** instead.
+
+## Try the included template
+
+Use the cloned project directory. For a source build, replace `blood-web` with `./blood-web`.
+
+```bash
+PORT=9090 blood-web examples/welcome.html --template
+```
+
+Open [Ada’s visitor pass](http://127.0.0.1:9090/hello/Ada) and change the last part of the URL to `Grace`. You can also inspect the response in another terminal.
+
+```bash
+curl -i http://127.0.0.1:9090/hello/Grace
+```
+
+## Write a template
+
+Save this example as `greeting.html`.
+
+```html
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8">
+  <title>Welcome</title>
+  <h1>Hello, {{name}}.</h1>
+  <p>Good to see you, {{name}}.</p>
+</html>
+```
+
+```bash
+PORT=8081 blood-web greeting.html --template
+```
+
+Both markers receive the same value. Without the flag, the server leaves the markers untouched and the greeting route returns 404.
+
+## Input rules
+
+Use 1–64 ASCII letters, digits, hyphens or underscores. A matched name such as `bad.name` returns 400. Use the marker only in ordinary HTML text. There are no loops, conditionals or expression evaluation.
+
+See the [HTTP reference](/blood-web/blood/http-reference.md) for cache behavior.
+
+---
+
+# Deploy your site
+
+Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
+
+## DocsAlot Cloud
+
+DocsAlot hosts this site using Blood. For managed hosting of your own built docs folder, [request access](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repository URL and preferred domain. Keep credentials out of the request.
+
+For a documentation site, the DocsAlot CLI can publish MDX directly. Start in the Blood Web repository and preview the starter.
+
+```bash
+npm install -g docsalot-cli
+docsalot docs preview --dir examples/docs --port 41329
+```
+
+Open [your preview](http://127.0.0.1:41329/). Edit the guides, then follow the [create, push and publish steps](https://github.com/slashml/blood-web/tree/main/deploy#docsalot-cloud). The CLI publishes MDX documentation. Native hosting for a built directory requires separate activation.
+
+## Other providers
+
+Run the native server on [Cloudflare Containers](https://github.com/slashml/blood-web/tree/main/deploy#cloudflare-containers), [Docker or Cloud Run](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host). Use [Vercel](https://github.com/slashml/blood-web/tree/main/deploy#vercel) for a static export or forward requests to an existing Blood server.
+
+## Private Linux preview
+
+Blood Web is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.
+
+### Start on the server
+
+Follow the [source build instructions](https://github.com/slashml/blood-web#build-from-source) on the remote host. With the release installer, use `blood-web` instead of `./blood-web`. From the repository directory, start the included documentation site.
+
+```bash
+PORT=9090 ./blood-web serve examples/site
+```
+
+Copy the executable and the complete public directory to a compatible host. Keep the process running.
+
+### Connect from your laptop
+
+Replace `user@host` with your SSH destination. Run this in a separate terminal on your laptop.
+
+```bash
+ssh -N -L 9090:127.0.0.1:9090 user@host
+```
+
+Visit [the forwarded page](http://127.0.0.1:9090/). Press Ctrl+C to close the tunnel. Stop the server separately on the host.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The installer cannot create `.blood` | Reuse the existing compiler by exporting its directory on PATH. |
+| The server exits with an I/O error | Check the input path, read permissions and port availability. |
+| The browser shows old content | Restart the server and reload after the one-minute cache lifetime. |
+| Images or styles return 404 | Use `serve DIR` and verify asset paths relative to the document root. |
+| The tunnel cannot bind locally | Change the first 9090 in the tunnel command to an unused local port. |
+
+---
+
+# HTTP and caching
+
+Map URLs to files, request Markdown, and check response headers.
+
+## Command line
+
+```text
+blood-web serve DIR
+blood-web [FILE] [--template]
+```
+
+Run `blood-web serve public` to expose files under `public/`. For a single page, pass the file path directly. With no arguments, Blood Web reads `index.html` in the working directory. Use `blood-web --help` for the available commands.
+
+The default address is `127.0.0.1:8080`. Set `PORT` to a number from 1 through 65535. Set `BLOOD_WEB_PUBLIC=1` only when the server should listen on all interfaces.
+
+## Directory routes
+
+These examples use `public/` as the document root. Exact filenames take priority over clean HTML paths, then directory aliases. Put only files intended for public access in that directory. Dotfiles and symbolic links are excluded.
+
+| File | GET paths |
+| --- | --- |
+| `index.html` | `/` and `/index.html` |
+| `install.html` | `/install` and `/install.html` |
+| `guide/index.html` | `/guide`, `/guide/` and `/guide/index.html` |
+| `install.md` | `/install.md` |
+| `llms.txt` | `/llms.txt` |
+| `assets/site.css` | `/assets/site.css` |
+| `assets/site.js` | `/assets/site.js` |
+| `images/logo.png` | `/images/logo.png` |
+
+Use root-relative paths such as `/assets/site.css` so assets load from both `/guide` and `/guide/`. The server reserves `/health` for a plain text `ok` response. Missing routes return HTTP 404. Add `404.html` at the document root to supply a custom error page.
+
+## Markdown negotiation
+
+Store `install.html` and `install.md` side by side. By default, `/install` returns HTML. An exact `Accept: text/markdown` header selects the Markdown sibling. Clients that send a list of media types can fetch the explicit `.md` URL instead.
+
+```bash
+curl -i http://127.0.0.1:8080/install
+curl -i -H 'Accept: text/markdown' http://127.0.0.1:8080/install
+curl -i http://127.0.0.1:8080/install.md
+```
+
+When placing a cache in front of Blood Web, keep HTML and Markdown responses separate. Test the same path with each header after warming the cache.
+
+## Gzip compression
+
+Blood Web prepares gzip at startup for text, JSON, SVG and XML files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
+
+Clients that accept gzip can receive the compressed representation. To check a large page, run this command and look for `Content-Encoding: gzip`.
+
+```bash
+curl -sS -D - -o /dev/null -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/
+```
+
+## Single-file routes
+
+In single-file mode, `/` and `/index.html` serve the chosen page. With [template mode](/blood-web/blood/templates.md), the default name is **World** and `/hello/Ada` inserts **Ada**. The `/health` check works in both modes.
+
+## Caching
+
+Restart the process after replacing content. Successful directory responses and single-file root and index responses send `Cache-Control: public, max-age=60`. Personalized greetings send `Cache-Control: no-store`. Inspect the headers with the welcome template running on port 9090.
+
+```bash
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/
+curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
+```
+
+The [performance tests](/blood-web/blood/benchmarks.md) send every request to the origin, including requests for prebuilt HTML.
+
+---
+
+# Benchmarks
+
+Measure documentation files separately from single-page templates.
+
+## Documentation folders
+
+The [folder benchmark](https://github.com/slashml/blood-web/tree/main/bench/folder) compares Blood Web, nginx and Caddy on the same HTML bundle and `llms.txt`. It checks the bytes returned by each server before timing uncompressed responses over loopback.
+
+From a source checkout on Ubuntu 24.04, [build the executable](/blood-web/blood/getting-started.md) and run the following commands.
+
+```bash
+sudo apt-get install -y nginx caddy curl wrk
+./bench/folder/run.sh
+```
+
+The script uses ports 18080–18082 and rotates the server order across three rounds. Compare each file separately.
+
+## Original single-page benchmark
+
+The earlier single-page version of Blood Web served **183,233 requests per second** for a prebuilt page and **181,010** for a one-slot template. All five servers returned identical 977-byte HTML in the preflight checks.
+
+### Median throughput
+
+| Server | Prebuilt req/s | Dynamic req/s |
+| --- | ---: | ---: |
+| **Blood 0.0.23** | **183,233** | **181,010** |
+| Node.js 22.23.5 | 45,524 | 43,249 |
+| Fastify 5.12.10 | 43,517 | 41,272 |
+| Express 5.3.0 | 14,956 | 14,462 |
+| Next.js 16.5.3 | 2,083 | 1,815 |
+
+### Tail latency
+
+Each value is the median of three trials’ 99th-percentile response times in milliseconds. Lower is better.
+
+| Server | Prebuilt p99 | Dynamic p99 |
+| --- | ---: | ---: |
+| Blood | 0.058 | 0.061 |
+| Node.js | 0.340 | 0.422 |
+| Fastify | 0.420 | 0.370 |
+| Express | 2.900 | 2.830 |
+| Next.js | 7.080 | 7.710 |
+
+### What the test measures
+
+A single Ubuntu runner used one wrk thread and eight persistent connections over loopback. Each target had three 3-second trials, with a one-second warm-up before each. Blood used a release build and Node ran in production mode.
+
+The prebuilt test fetched `/` from memory or a Next.js static route with a verified cache hit. The dynamic test fetched `/hello/World` and substituted the name on each request. Next.js used App Router route handlers. The test excludes React component rendering, TLS, CDN hits and browser loading.
+
+### Reproduce the single-page run
+
+After [building from source](https://github.com/slashml/blood-web#build-from-source), install Node.js 22.23.5 with npm, then run these commands from the repository root.
+
+```bash
+sudo apt-get install -y wrk python3
+./bench/run.sh
+```
+
+Keep ports 8100–8104 free. Expect different results on other hardware.
+
+[Raw trials](https://github.com/slashml/blood-web/blob/main/bench/results.txt) · [GitHub Actions run](https://github.com/slashml/blood-web/actions/runs/52009981881) · [Methodology](https://github.com/slashml/blood-web/tree/main/bench)
