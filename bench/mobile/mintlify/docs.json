@@ -1,0 +1,54 @@
+{
+  "$schema": "https://mintlify.com/docs.json",
+  "theme": "mint",
+  "name": "Blood Web",
+  "logo": {
+    "light": "/brand/blood-light.png",
+    "dark": "/brand/blood-dark.png"
+  },
+  "favicon": "/brand/drop.png",
+  "colors": {
+    "primary": "#C41236",
+    "light": "#FF7187",
+    "dark": "#A50F2F"
+  },
+  "navigation": {
+    "groups": [
+      {
+        "group": "Start here",
+        "pages": [
+          "introduction",
+          "getting-started",
+          "templates",
+          "self-hosting"
+        ]
+      },
+      {
+        "group": "Reference",
+        "pages": [
+          "http-reference"
+        ]
+      },
+      {
+        "group": "Performance",
+        "pages": [
+          "benchmarks"
+        ]
+      }
+    ]
+  },
+  "navbar": {
+    "links": [
+      {
+        "label": "GitHub",
+        "href": "https://github.com/slashml/blood-web"
+      }
+    ]
+  },
+  "seo": {
+    "indexing": "navigable",
+    "metatags": {
+      "robots": "noindex"
+    }
+  }
+}

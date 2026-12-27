@@ -1,0 +1,11 @@
+{
+  "name": "blood-blume",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "blume build"
+  },
+  "dependencies": {
+    "blume": "^2.3.2"
+  }
+}

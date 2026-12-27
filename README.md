@@ -85,6 +85,10 @@ In a local test with identical responses, our docs server handled **2.73× as ma
 
 ### Mobile page loads
 
+[Compare the Blood Web guides on four deployments](bench/mobile/) with three mobile runs each, raw PageSpeed reports and rebuild instructions. Recalculate the medians offline with `python3 bench/mobile/benchmark.py`.
+
+#### Earlier comparison of different documentation sites
+
 Two US mobile Lighthouse runs on December 26, 2026 scored our docs **87/100** with a **1.3 s** Largest Contentful Paint. Each site served different content on its own infrastructure. These results compare individual pages.
 
 ![Mobile page loads for Blood Web, Mintlify, Astro Starlight, Blume and GitBook](assets/benchmarks/mobile-performance.svg)
