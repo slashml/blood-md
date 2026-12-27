@@ -85,6 +85,8 @@ In a local test with identical responses, our docs server handled **2.73× as ma
 
 ### Mobile page loads
 
+[Compare static builds on the same CDN](bench/mobile/#same-cdn). Blood Web, Astro Starlight and Blume each scored 100 on mobile. See the individual paint times and layout shift measurements across three runs.
+
 [Compare the Blood Web guides on four deployments](bench/mobile/) with three mobile runs each, raw PageSpeed reports and rebuild instructions. Recalculate the medians offline with `python3 bench/mobile/benchmark.py`.
 
 #### Earlier comparison of different documentation sites

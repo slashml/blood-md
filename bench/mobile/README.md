@@ -1,4 +1,23 @@
-# Blood Web documentation on four hosts
+# Blood Web mobile benchmarks
+
+## Same CDN
+
+| Site | Performance | FCP (s) | LCP (s) | TBT (ms) | CLS | Speed Index (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Blood Web | 100 | 1.1 | 1.1 | 0 | 0 | 1.1 |
+| Blood Web control | 100 | 1.1 | 1.1 | 0 | 0.003 | 1.1 |
+| Blume | 100 | 0.9 | 1.5 | 0 | 0 | 0.9 |
+| Astro Starlight | 100 | 0.9 | 0.9 | 0 | 0 | 0.9 |
+
+[All 12 PageSpeed reports](pages-results.csv) · [Live URLs](pages.json) · [Published files](https://github.com/slashml/blood-web/tree/e4444879c81ecc5b2568388078f12c5eb735f91d)
+
+On December 26, 2026 we ran three rounds on GitHub Pages with all four introductions on the same origin. Values are medians of the displayed mobile results from Lighthouse 13.9.0, emulated Moto G Power on slow 4G. These measure static page loads. GitHub Pages serves the files directly. The Blood executable plays no role in these requests. All builds use the same guides, with different layouts and bundles.
+
+The control restores the previous headline sizing and font swap. Blood Web now scales the headline on narrow screens and keeps the fallback font if the custom font arrives late. CLS was 0 in all three fixed runs and 0.003, 0.003 and 0 in the control. The earlier 0.087 came from another host under different conditions. The typography change alone cannot explain that whole difference.
+
+Recalculate offline with `python3 bench/mobile/benchmark.py --csv bench/mobile/pages-results.csv`. To rerun with an API key as described below, use `python3 bench/mobile/benchmark.py --urls bench/mobile/pages.json --run bench/mobile/runs/pages`. To rebuild only the two reader variants, run `python3 bench/mobile/reader.py`. The full build below includes both.
+
+## Earlier mixed hosting comparison
 
 Run this from the repository root with Python 3.10+ to recompute the medians offline.
 
@@ -6,7 +25,7 @@ Run this from the repository root with Python 3.10+ to recompute the medians off
 python3 bench/mobile/benchmark.py
 ```
 
-## December 26, 2026
+### December 26, 2026
 
 | Site | Performance | FCP (s) | LCP (s) | TBT (ms) | CLS | Speed Index (s) |
 |---|---:|---:|---:|---:|---:|---:|
@@ -49,6 +68,6 @@ python3 bench/mobile/build.py
 
 - **Blood Web** — [install the server](../../README.md#quick-start), then run `blood-web serve docs/dist`. The packaging script copies the precompiled reader and Markdown files. See [how the reader is built](../../docs/README.md).
 - **Mintlify** — run `cd bench/mobile/work/mintlify` and `npx mint@4.3.206 validate`. Publish that directory as the root of your own Mintlify site. For a temporary preview run `npx mint@4.3.206 deploy --subdomain YOUR-UNIQUE-NAME`, then follow the CLI's Git push instructions in a separate clone. Keep the write token private.
-- **Blume and Astro Starlight** — publish the contents of `bench/mobile/work/pages/` including `.nojekyll` to a static host under `/blood-web/`. To preview, run `cd bench/mobile/work && mkdir -p preview && ln -s ../pages preview/blood-web && python3 -m http.server 8181 --directory preview`. Visit `http://localhost:8181/blood-web/`. To change the domain or base path, edit the two framework configs and the Starlight link prefix in `build.py`. Update your test URLs after deployment.
+- **GitHub Pages builds** — publish the contents of `bench/mobile/work/pages/` including `.nojekyll` to a static host under `/blood-web/`. To preview, run `cd bench/mobile/work && mkdir -p preview && ln -s ../pages preview/blood-web && python3 -m http.server 8181 --directory preview`. Visit `http://localhost:8181/blood-web/`. To change the domain or base path, edit the two framework configs and the Starlight link prefix in `build.py`, plus the base in `reader.py`. Update your test URLs after deployment.
 
 The builder regenerates selected subdirectories in ignored `work/`. Pass `astro`, `blume` or `mintlify` to build one. It adjusts two references to the original host, maps the getting-started cards to Starlight components and prefixes internal links for GitHub Pages. The npm lockfiles pin the static builds. Mintlify controls its hosted renderer. [Published static snapshot](https://github.com/slashml/blood-web/tree/23f99a7117014fac52cc8b2cb9d451869100dfea).

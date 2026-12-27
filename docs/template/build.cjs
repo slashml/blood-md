@@ -43,7 +43,7 @@ async function build(){
  const mark=read('blood-light.svg').split('<text')[0].replace('width="792" height="144" viewBox="0 0 264 48"','width="30" height="30" viewBox="0 0 48 48"').replace('#C41236','#e4233f')+'</svg>'
  fs.writeFileSync('../public/index.html',`<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Blood Web</title><link rel="alternate" type="text/plain" href="/llms.txt"><meta name="description" content="Serve a documentation folder with HTML, Markdown, static assets and llms.txt from one Blood Web executable.">
 <!--${read('font/LICENSE')}-->
-<style>footer{flex-wrap:wrap;gap:12px}@font-face{font-family:Rethink;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:400 800;font-display:swap}
+<style>footer{flex-wrap:wrap;gap:12px}@font-face{font-family:Rethink;src:url(data:font/woff2;base64,${font}) format('woff2');font-weight:400 800;font-display:optional}
 ${read('theme.css')}</style><body>
 <header><div class="top"><a class="brand" href="#introduction">${mark}Blood Web</a><button id="search" aria-label="Search documentation">${icon('search')}<span>Search Blood Web docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="${github}">GitHub ↗</a></div>
 <nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button>${nav}<a class="issues" href="${github}/issues">Issues ↗</a></nav></header>

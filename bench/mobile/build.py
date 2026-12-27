@@ -1,4 +1,5 @@
 """Prepare the six MDX guides for Mintlify, Blume and Astro Starlight."""
+from reader import package
 import argparse
 import re
 import shutil
@@ -64,7 +65,7 @@ def build(app):
         html.write_text(html.read_text().replace("<head>", '<head><meta name="robots" content="noindex">', 1))
     (output / "index.html").write_text('<!doctype html><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=./introduction/"><title>Blood Web</title><a href="./introduction/">Blood Web</a>')
     (output.parent / ".nojekyll").touch()
-    (output.parent / "index.html").write_text('<!doctype html><title>Blood Web</title><a href="astro/introduction/">Starlight</a> <a href="blume/introduction/">Blume</a>')
+    (output.parent / "index.html").write_text('<!doctype html><title>Blood Web</title><a href="blood/introduction/">Blood Web</a> <a href="astro/introduction/">Starlight</a> <a href="blume/introduction/">Blume</a>')
 
 
 if __name__ == "__main__":
@@ -73,3 +74,6 @@ if __name__ == "__main__":
     args = parser.parse_args()
     for name in (["mintlify", "blume", "astro"] if args.site == "all" else [args.site]):
         build(name)
+    if args.site == "all":
+        package(WORK / "pages")
+        package(WORK / "pages", "control", True)
