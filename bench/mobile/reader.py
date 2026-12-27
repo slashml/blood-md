@@ -1,9 +1,21 @@
 """Package the Blood Web reader for a GitHub Pages project subpath."""
 import re
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
 PUBLIC = ROOT.parents[1] / 'docs/public'
+
+
+sys.path.insert(0, str(PUBLIC.parent / 'template'))
+from pages import split
+
+
+def optimized(output):
+    dest = output / 'optimized'
+    split(dest, '/blood-web/optimized/', True)
+    for source in [*PUBLIC.glob('*.md'), *PUBLIC.glob('llms*.txt')]:
+        (dest / source.name).write_text(source.read_text().replace('https://blood.docsalot.dev/', '/blood-web/optimized/'))
 
 
 def package(output, name='blood', control=False):
@@ -34,3 +46,4 @@ def package(output, name='blood', control=False):
 if __name__ == '__main__':
     package(ROOT / 'work/pages')
     package(ROOT / 'work/pages', 'control', True)
+    optimized(ROOT / 'work/pages')

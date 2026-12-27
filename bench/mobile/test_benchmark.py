@@ -15,14 +15,15 @@ class Response(BytesIO):
 
 class TestMobile(unittest.TestCase):
     def test_snapshot(self):
-        for data, config in [('results.csv', 'urls.json'), ('pages-results.csv', 'pages.json')]:
+        for data, config in [('results.csv', 'urls.json'), ('pages-results.csv', 'pages.json'),
+                             ('optimized-results.csv', 'optimized.json')]:
             with self.subTest(data=data):
                 table = b.summarize(b.ROOT / data)
                 self.assertIn(table, (b.ROOT / 'README.md').read_text())
                 with (b.ROOT / data).open() as f:
                     rows = list(csv.DictReader(f))
-                self.assertEqual(len(set(r['report'] for r in rows)), 12)
                 urls = json.loads((b.ROOT / config).read_text())
+                self.assertEqual(len(set(r['report'] for r in rows)), 3 * len(urls))
                 self.assertEqual({r['site'] for r in rows}, set(urls))
                 for row in rows:
                     self.assertEqual(row['url'], urls[row['site']])

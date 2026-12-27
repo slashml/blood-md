@@ -1,5 +1,33 @@
 # Blood Web mobile benchmarks
 
+## Optimized reader
+
+[Open the optimized introduction](https://slashml.github.io/blood-web/optimized/introduction/) · [15 individual reports](optimized-results.csv) · [Test URLs](optimized.json) · [Deployed snapshot](https://github.com/slashml/blood-web/tree/6813b844a75d3531feb0d5bdcee634acdee1ee01)
+
+| Site | Performance | FCP (s) | LCP (s) | TBT (ms) | CLS | Speed Index (s) |
+|---|---:|---:|---:|---:|---:|---:|
+| Blood Web optimized | 100 | 0.8 | 0.8 | 0 | 0 | 0.8 |
+| Blood Web | 100 | 1.1 | 1.1 | 0 | 0 | 1.1 |
+| Blume | 100 | 0.9 | 1.5 | 0 | 0 | 0.9 |
+| Astro Starlight | 100 | 0.9 | 0.9 | 0 | 0 | 0.9 |
+| Mintlify | 97 | 0.9 | 2.4 | 30 | 0.078 | 1.5 |
+
+Three rounds on December 26, 2026 around 11:04 pm Eastern. Each column shows the median of Google PageSpeed Insights mobile readings (Lighthouse 13.9.0, Moto G Power, slow 4G). Both Blood Web builds, Blume and Astro share GitHub Pages. Mintlify ran on its own preview host. This compares different frontends and layouts. It does not measure native server throughput.
+
+The optimized reader painted at 0.8 s in all three runs, down from 1.1 s with the previous bundle. Compressed HTML fell from 50,476 to 4,990 bytes. That excludes the separate 34,772-byte font, JavaScript and CSS. Each guide has a direct route, inline layout styles and shared, fingerprinted assets. Search downloads its index on demand. Desktop hover suggests the next guide for prefetch. GitHub Pages supplied a 600-second cache lifetime. The changes were tested together, so individual contributions are unknown.
+
+Blume's LCP ranged from 0.9 to 1.5 s and Mintlify's from 0.9 to 2.7 s. Small differences between rounded lab measurements may vary on repeat runs.
+
+From the repository root, recalculate the table or build the reader variants from the checked-in snapshot with Python 3.10+.
+
+```sh
+python3 bench/mobile/benchmark.py --csv bench/mobile/optimized-results.csv
+python3 bench/mobile/reader.py
+(cd bench/mobile && python3 -m unittest)
+```
+
+Publish the generated directories under `/blood-web/` with the other static builds described below. Use a clean output directory for each release. For fresh API runs with your own key, run `python3 bench/mobile/benchmark.py --urls bench/mobile/optimized.json --run bench/mobile/runs/optimized`. This submits 15 requests if all five URLs remain live. Remove Mintlify from a copy of the configuration if the temporary preview expires.
+
 ## Same CDN
 
 | Site | Performance | FCP (s) | LCP (s) | TBT (ms) | CLS | Speed Index (s) |

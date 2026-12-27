@@ -85,6 +85,8 @@ In a local test with identical responses, our docs server handled **2.73× as ma
 
 ### Mobile page loads
 
+[Try the optimized reader](https://slashml.github.io/blood-web/optimized/introduction/) · [Reproduce the comparison](bench/mobile/#optimized-reader). Splitting the six guides into separate pages and extracting shared assets reduced median mobile first paint from 1.1 s to 0.8 s in three GitHub Pages runs per build.
+
 [Compare static builds on the same CDN](bench/mobile/#same-cdn). Blood Web, Astro Starlight and Blume each scored 100 on mobile. See the individual paint times and layout shift measurements across three runs.
 
 [Compare the Blood Web guides on four deployments](bench/mobile/) with three mobile runs each, raw PageSpeed reports and rebuild instructions. Recalculate the medians offline with `python3 bench/mobile/benchmark.py`.
