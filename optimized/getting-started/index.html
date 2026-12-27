@@ -1,0 +1,127 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Getting started · Blood Web</title><link rel="alternate" type="text/plain" href="/blood-web/optimized/llms.txt"><meta name="description" content="Serve a documentation folder with HTML, Markdown, static assets and llms.txt from one Blood Web executable.">
+<link rel="stylesheet" href="/blood-web/optimized/interactions-4c330259fcda.css" media="print" onload="this.media='all'"><style>footer{flex-wrap:wrap;gap:12px}@font-face{font-family:Rethink;src:url(/blood-web/optimized/rethink-37ffaa608aae.woff2) format('woff2');font-weight:400 800;font-display:optional}
+*{box-sizing:border-box}
+:root{--bg:#101010;--line:#2c2c2c;--secondary:#c2c2c2;--accent:#ff5061;--red:#da1934;--top:98px;color-scheme:dark;background:var(--bg);color:#fafafa;font:15px/1.55 Rethink,system-ui,sans-serif}
+body,h1,h2,h4,p,figure,pre{margin:0}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header{position:sticky;top:0;background:var(--bg);z-index:3;font-size:14px}
+.top,.tabs,.brand,.pill,.actions,.actions button,#search,#side a,strong,figcaption,dialog>div:first-child{display:flex;align-items:center;gap:9px}
+.top,.tabs{height:49px;border-bottom:1px solid var(--line)}
+.top{padding:0 17px;justify-content:space-between}
+.brand{font-size:20px;font-weight:600;letter-spacing:-.5px}
+.pill,.actions button{border-radius:30px;padding:0 19px;height:40px;font-weight:600}
+.pill{background:var(--red);color:white}
+.top .pill{height:32px}
+#search{position:absolute;left:50%;transform:translateX(-50%);width:266px;padding:0 10px;height:32px;background:#1c1c1c;color:#aaa}
+kbd{margin-left:auto;background:#262626;padding:0 5px;font:12px/19px Rethink}
+.tabs{gap:0;color:var(--secondary)}
+.tabs a,#menu{height:100%;padding:0 24px;border-right:1px solid var(--line);display:grid;place-items:center;position:relative}
+.tabs .issues{margin-left:auto;border-left:1px solid var(--line);border-right:none}
+.tabs a[aria-current]{color:white;background:#151515}
+.tabs a[aria-current]:before,.tabs a[aria-current]:after{content:'';position:absolute;width:7px;height:7px;background:var(--accent);bottom:-4px;left:-4px}
+.tabs a[aria-current]:after{left:auto;right:-4px}
+#menu{display:none}
+.grid{display:grid;grid-template-columns:clamp(222px,22.5vw,288px) minmax(0,1fr)}
+#side{font-size:14px;border-right:1px solid var(--line);height:calc(100dvh - var(--top));position:sticky;top:var(--top);overflow:auto;padding:0 10px 25px;background:var(--bg)}
+#side h4{border-top:1px solid var(--line);margin:20px 0 5px;padding:23px 9px 0;font-size:13px;font-weight:600}
+#side h4:first-child{margin-top:0;border:0}
+#side a{color:var(--secondary);padding:6px 9px}
+main{padding:0 clamp(22px,3.125vw,60px) 72px;min-width:0}
+section{max-width:1120px;margin:auto}
+.hero,.explore,.features{display:grid;gap:40px}
+.hero{grid-template-columns:1.08fr 1fr;align-items:center;padding:80px 0 56px}
+.hero>*,.features>*,.explore>*{min-width:0}
+h1{font-size:40px;font-weight:500;letter-spacing:-.035em;line-height:1.1}
+.hero h1{font-size:clamp(42px,3.8vw,60px)}
+em{color:var(--accent);font-style:normal}
+.hero p,.desc{font-size:18px;color:var(--secondary);margin:22px 0 31px;max-width:420px}
+.actions button{border:1px solid #484848;padding:0 15px}
+.frame{padding:22px;background:radial-gradient(circle,transparent 3px,#ffffff50 3.5px 4.5px,transparent 5px) 0 0/21px 21px,#d31d36;position:relative}
+.frame:after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:white;box-shadow:-21px 0 white,-42px 0 white}
+figure,pre{background:#060606}
+figcaption{padding:8px 13px;color:#bcbcbc;border-bottom:1px solid #232323;font-size:13px}
+figcaption button{margin-left:auto;padding:0;display:flex;align-items:center}
+pre{overflow:auto;padding:16px;font:13px/1.9 ui-monospace,Menlo,monospace}
+pre code{font:inherit}
+.token.comment,.comment{color:#999}
+.token.function,.token.keyword,.cmd,.token.tag{color:#ff8492}
+.token.string,.token.attr-value{color:#acdbb5}
+.token.parameter,.token.variable,.token.operator{color:#b8cbff}
+small{display:block;margin-top:11px;color:var(--secondary);font-size:14px}
+small a,article a{color:white;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+strong{font-size:16px;color:white;font-weight:600;margin-bottom:8px}
+section[data-page]:not([data-page="introduction"]){max-width:800px;padding-top:50px}
+.crumb{color:var(--accent);font-size:14px;margin-bottom:12px}
+.desc{max-width:none;margin:13px 0 28px}
+article{color:#d0d0d0;font-size:16px;line-height:1.7;overflow-wrap:anywhere}
+article strong{display:inline;font-size:inherit}
+article p,article figure,article table{margin:16px 0}
+article figure{border:1px solid var(--line)}
+h2{font-size:25px;color:white;margin-top:34px;letter-spacing:-.025em;font-weight:550}
+:not(pre)>code{font: .87em monospace;color:#ffb3bb;background:#29191d;padding:2px 5px;border-radius:4px}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums}
+th,td{text-align:left;padding:10px;border-bottom:1px solid var(--line)}
+th{background:#1b1b1b;color:white}
+@media(max-width:1090px){.hero{grid-template-columns:1fr;padding:42px 0;gap:32px}.hero p{max-width:560px}.explore{grid-template-columns:1fr;gap:20px}.hero h1 br{display:none}.hero h1 em:before{content:' '}}
+@media(max-width:780px){.grid{display:block}#side{display:none;position:fixed;inset:var(--top) 0 0;z-index:2}#side.open,#menu{display:grid}#side.open{display:block}.tabs a,#menu{padding:0 13px}.tabs .issues,#search span,kbd{display:none}#search{position:static;transform:none;width:auto;margin-left:auto;background:none}.top{padding:0 10px}.top .pill{padding:0 13px}.hero h1{font-size:min(42px,10.5vw)}.hero h1 br{display:block}.hero h1 em:before{content:none}.frame{padding:20px 12px 12px}.hero p{font-size:17px;margin:16px 0 22px}.features{grid-auto-flow:row;grid-template-columns:1fr;gap:26px}.actions{flex-wrap:wrap;font-size:14px}pre{font-size:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}th,td{padding:6px;font-size:13px}h1{font-size:34px}article{font-size:15px}}
+@media(max-width:390px){.tabs a,#menu{padding:0 9px}main{padding-inline:15px}.brand{font-size:18px}.actions button{padding:0 10px}}
+main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--top));padding-bottom:0}
+section{width:100%;margin:0 auto}
+section[data-page]:not([data-page="introduction"]){padding-bottom:44px}
+footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:14px;color:#aaa;padding:24px 0 30px;margin:auto auto 0;width:100%;max-width:1120px}
+@media(max-width:780px){.snippet,.http{font-size:12px}.art{height:160px}.window{max-width:185px}}</style><body>
+<header><div class="top"><a class="brand" href="/blood-web/optimized/introduction/" data-guide="introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood Web</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood Web docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-web">GitHub ↗</a></div>
+<nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button><a aria-current="page" href="/blood-web/optimized/introduction/" data-guide="introduction">Guides</a><a href="/blood-web/optimized/http-reference/" data-guide="http-reference">Reference</a><a href="/blood-web/optimized/benchmarks/" data-guide="benchmarks">Benchmarks</a><a class="issues" href="https://github.com/slashml/blood-web/issues">Issues ↗</a></nav></header>
+<div class="grid"><nav id="side"><h4>Start here</h4><a href="/blood-web/optimized/introduction/" data-guide="introduction"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Introduction</a><a aria-current="page" href="/blood-web/optimized/getting-started/" data-guide="getting-started"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>Getting started</a><a href="/blood-web/optimized/templates/" data-guide="templates"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Template mode</a><a href="/blood-web/optimized/self-hosting/" data-guide="self-hosting"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1"/></svg>Deploy your site</a><h4>Reference</h4><a href="/blood-web/optimized/http-reference/" data-guide="http-reference"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v15H2zM6 9l3 3-3 3m6 0h5"/></svg>HTTP and caching</a><h4>Performance</h4><a href="/blood-web/optimized/benchmarks/" data-guide="benchmarks"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Benchmarks</a></nav><main><section data-page="getting-started"><div class="crumb">Start here</div><h1>Getting started</h1><p class="desc">Run the sample docs, then serve your own public directory.</p><article><h2 id="install-blood-web">Install Blood Web</h2>
+<p>Blood Web v0.2.0 adds the <code>serve</code> command. The installer downloads a prebuilt executable for Linux x86-64 or ARM64 with glibc, or Apple Silicon with macOS 15 or newer. The Mac executable is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker</a>.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-web.git my-site
+<span class="token builtin class-name">cd</span> my-site
+<span class="token function">sh</span> install.sh
+<span class="token builtin class-name">export</span> <span class="token assign-left variable"><span class="token environment constant">PATH</span></span><span class="token operator">=</span><span class="token string">&quot;<span class="token environment constant">$HOME</span>/.local/bin:<span class="token environment constant">$PATH</span>&quot;</span>
+blood-web serve examples/site
+</code></pre></figure>
+<p>Open <a href="http://127.0.0.1:8080/">the sample site</a>. In another terminal, check the server and read the documentation index.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/health
+<span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/llms.txt
+</code></pre></figure>
+<p>Stop the server with Ctrl+C before switching examples.</p>
+<h2 id="serve-your-own-docs">Serve your own docs</h2>
+<p>Use your documentation generator to build a public directory. For a tiny example, create a homepage and two versions of a guide.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">mkdir</span> <span class="token parameter variable">-p</span> public
+<span class="token builtin class-name">printf</span> <span class="token string">&#x27;%s\n&#x27;</span> <span class="token string">&#x27;&lt;!doctype html&gt;&lt;title&gt;Docs&lt;/title&gt;&lt;a href=&quot;/install&quot;&gt;Install&lt;/a&gt;&#x27;</span> <span class="token operator">&gt;</span> public/index.html
+<span class="token builtin class-name">printf</span> <span class="token string">&#x27;%s\n&#x27;</span> <span class="token string">&#x27;&lt;!doctype html&gt;&lt;title&gt;Install&lt;/title&gt;&lt;h1&gt;Install&lt;/h1&gt;&lt;p&gt;Run setup.&lt;/p&gt;&#x27;</span> <span class="token operator">&gt;</span> public/install.html
+<span class="token builtin class-name">printf</span> <span class="token string">&#x27;%s\n&#x27;</span> <span class="token string">&#x27;# Install&#x27;</span> <span class="token string">&#x27;&#x27;</span> <span class="token string">&#x27;Run setup.&#x27;</span> <span class="token operator">&gt;</span> public/install.md
+<span class="token builtin class-name">printf</span> <span class="token string">&#x27;%s\n&#x27;</span> <span class="token string">&#x27;# Docs&#x27;</span> <span class="token string">&#x27;&#x27;</span> <span class="token string">&#x27;- [Install](/install.md)&#x27;</span> <span class="token operator">&gt;</span> public/llms.txt
+blood-web serve public
+</code></pre></figure>
+<p>Open <a href="http://127.0.0.1:8080/install">the install guide</a> in a browser. In another terminal, request the Markdown version two ways. Both commands should print the same guide.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/install.md
+<span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept: text/markdown&#x27;</span> http://127.0.0.1:8080/install
+</code></pre></figure>
+<p>Keep private files outside the directory you serve. Blood Web skips dotfiles and symbolic links. Supply the finished HTML and Markdown files yourself. Restart the server after changing them.</p>
+<h2 id="run-this-documentation-site">Run this documentation site</h2>
+<p>From the repository root, package the checked-in guides and start the same executable.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash">./docs/prepare.sh
+blood-web serve docs/dist
+</code></pre></figure>
+<p>Compare <a href="http://127.0.0.1:8080/getting-started">this page</a> with <a href="http://127.0.0.1:8080/getting-started.md">its Markdown</a>. See the <a href="https://github.com/slashml/blood-web/tree/main/docs">authoring guide</a> to edit and preview the MDX with DocsAlot.</p>
+<h2 id="serve-one-file">Serve one file</h2>
+<p>For a self-contained page, run <code>blood-web examples/landing.html</code>. To personalize the <a href="/blood-web/optimized/templates/" data-guide="templates">visitor pass</a>, run <code>blood-web examples/welcome.html --template</code> and visit <a href="http://127.0.0.1:8080/hello/Ada">Ada’s pass</a>.</p>
+<h2 id="build-from-source">Build from source</h2>
+<p>On Ubuntu 24.04 x86-64, run these commands from the cloned repository. The installer checks the compiler download against a pinned SHA-256 digest.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">sudo</span> <span class="token function">apt-get</span> update
+<span class="token function">sudo</span> <span class="token function">apt-get</span> <span class="token function">install</span> <span class="token parameter variable">-y</span> <span class="token function">git</span> <span class="token function">curl</span> clang-18 build-essential ca-certificates
+./install-linux.sh .blood
+<span class="token builtin class-name">export</span> <span class="token assign-left variable"><span class="token environment constant">PATH</span></span><span class="token operator">=</span><span class="token string">&quot;<span class="token environment constant">$PWD</span>/.blood:<span class="token environment constant">$PATH</span>&quot;</span>
+./build.sh
+./test.sh
+./blood-web serve examples/site
+</code></pre></figure>
+<p>If Blood 0.0.23 is already on your PATH, skip the installer and export commands. Use <code>./blood-web</code> for the local build.</p>
+<p><strong><a href="/blood-web/optimized/http-reference/" data-guide="http-reference">Look up routes</a></strong> — Check URL aliases and Markdown negotiation.</p>
+<p><strong><a href="/blood-web/optimized/self-hosting/" data-guide="self-hosting">Deploy your site</a></strong> — Choose DocsAlot Cloud or another host.</p></article></section><footer><a id="md" href="/blood-web/optimized/getting-started.md">Markdown</a><a href="/blood-web/optimized/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="https://github.com/slashml/blood-web">GitHub ↗</a></footer></main></div>
+<dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>
+<template><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg></template><script defer src="/blood-web/optimized/reader-2f2204eae7cc.js" data-index="/blood-web/optimized/search-08df3b15664b.json"></script></body></html>

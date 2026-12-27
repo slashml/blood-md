@@ -1,0 +1,15 @@
+button:hover,a:hover{color:var(--accent)}
+.pill:hover{background:#ee2943;color:white}
+#search:hover{background:#282828}
+#side a:hover,#side a[aria-current]{color:var(--accent)}
+.features a:hover strong{color:var(--accent)}
+.features a:hover{color:white}
+dialog{width:min(510px,92vw);background:#151515;border:1px solid #424242;padding:14px;border-radius:10px}
+dialog::backdrop{background:#0009}
+dialog input{width:100%;padding:10px}
+#results a{display:block;padding:10px}
+#results a:hover{background:#242424}
+.art b,.features a:hover strong span{color:var(--accent)}
+.features a:hover .art,.features a:focus-visible .art{border-color:var(--red)}
+.credit b{color:var(--accent);font-weight:650}
+.credit:hover b{text-decoration:underline}

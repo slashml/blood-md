@@ -1,0 +1,109 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Introduction · Blood Web</title><link rel="alternate" type="text/plain" href="/blood-web/optimized/llms.txt"><meta name="description" content="Serve a documentation folder with HTML, Markdown, static assets and llms.txt from one Blood Web executable.">
+<link rel="stylesheet" href="/blood-web/optimized/interactions-4c330259fcda.css" media="print" onload="this.media='all'"><style>footer{flex-wrap:wrap;gap:12px}@font-face{font-family:Rethink;src:url(/blood-web/optimized/rethink-37ffaa608aae.woff2) format('woff2');font-weight:400 800;font-display:optional}
+*{box-sizing:border-box}
+:root{--bg:#101010;--line:#2c2c2c;--secondary:#c2c2c2;--accent:#ff5061;--red:#da1934;--top:98px;color-scheme:dark;background:var(--bg);color:#fafafa;font:15px/1.55 Rethink,system-ui,sans-serif}
+body,h1,h2,h4,p,figure,pre{margin:0}
+button,input{font:inherit;color:inherit;background:none;border:0}
+button,a{cursor:pointer}
+a{text-decoration:none;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+header{position:sticky;top:0;background:var(--bg);z-index:3;font-size:14px}
+.top,.tabs,.brand,.pill,.actions,.actions button,#search,#side a,strong,figcaption,dialog>div:first-child{display:flex;align-items:center;gap:9px}
+.top,.tabs{height:49px;border-bottom:1px solid var(--line)}
+.top{padding:0 17px;justify-content:space-between}
+.brand{font-size:20px;font-weight:600;letter-spacing:-.5px}
+.pill,.actions button{border-radius:30px;padding:0 19px;height:40px;font-weight:600}
+.pill{background:var(--red);color:white}
+.top .pill{height:32px}
+#search{position:absolute;left:50%;transform:translateX(-50%);width:266px;padding:0 10px;height:32px;background:#1c1c1c;color:#aaa}
+kbd{margin-left:auto;background:#262626;padding:0 5px;font:12px/19px Rethink}
+.tabs{gap:0;color:var(--secondary)}
+.tabs a,#menu{height:100%;padding:0 24px;border-right:1px solid var(--line);display:grid;place-items:center;position:relative}
+.tabs .issues{margin-left:auto;border-left:1px solid var(--line);border-right:none}
+.tabs a[aria-current]{color:white;background:#151515}
+.tabs a[aria-current]:before,.tabs a[aria-current]:after{content:'';position:absolute;width:7px;height:7px;background:var(--accent);bottom:-4px;left:-4px}
+.tabs a[aria-current]:after{left:auto;right:-4px}
+#menu{display:none}
+.grid{display:grid;grid-template-columns:clamp(222px,22.5vw,288px) minmax(0,1fr)}
+#side{font-size:14px;border-right:1px solid var(--line);height:calc(100dvh - var(--top));position:sticky;top:var(--top);overflow:auto;padding:0 10px 25px;background:var(--bg)}
+#side h4{border-top:1px solid var(--line);margin:20px 0 5px;padding:23px 9px 0;font-size:13px;font-weight:600}
+#side h4:first-child{margin-top:0;border:0}
+#side a{color:var(--secondary);padding:6px 9px}
+main{padding:0 clamp(22px,3.125vw,60px) 72px;min-width:0}
+section{max-width:1120px;margin:auto}
+.hero,.explore,.features{display:grid;gap:40px}
+.hero{grid-template-columns:1.08fr 1fr;align-items:center;padding:80px 0 56px}
+.hero>*,.features>*,.explore>*{min-width:0}
+h1{font-size:40px;font-weight:500;letter-spacing:-.035em;line-height:1.1}
+.hero h1{font-size:clamp(42px,3.8vw,60px)}
+em{color:var(--accent);font-style:normal}
+.hero p,.desc{font-size:18px;color:var(--secondary);margin:22px 0 31px;max-width:420px}
+.actions button{border:1px solid #484848;padding:0 15px}
+.frame{padding:22px;background:radial-gradient(circle,transparent 3px,#ffffff50 3.5px 4.5px,transparent 5px) 0 0/21px 21px,#d31d36;position:relative}
+.frame:after{content:'';position:absolute;top:6px;right:6px;width:9px;height:9px;border-radius:50%;background:white;box-shadow:-21px 0 white,-42px 0 white}
+figure,pre{background:#060606}
+figcaption{padding:8px 13px;color:#bcbcbc;border-bottom:1px solid #232323;font-size:13px}
+figcaption button{margin-left:auto;padding:0;display:flex;align-items:center}
+pre{overflow:auto;padding:16px;font:13px/1.9 ui-monospace,Menlo,monospace}
+pre code{font:inherit}
+.token.comment,.comment{color:#999}
+.token.function,.token.keyword,.cmd,.token.tag{color:#ff8492}
+.token.string,.token.attr-value{color:#acdbb5}
+.token.parameter,.token.variable,.token.operator{color:#b8cbff}
+small{display:block;margin-top:11px;color:var(--secondary);font-size:14px}
+small a,article a{color:white;text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:4px}
+.explore{border-top:1px solid var(--line);padding:32px 0 40px;grid-template-columns:19% minmax(0,1fr);font-size:14px;color:var(--secondary)}
+.features{grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:20px}
+strong{font-size:16px;color:white;font-weight:600;margin-bottom:8px}
+.features strong{font-size:16px;margin:13px 0 4px;gap:6px}
+h2{font-size:25px;color:white;margin-top:34px;letter-spacing:-.025em;font-weight:550}
+:not(pre)>code{font: .87em monospace;color:#ffb3bb;background:#29191d;padding:2px 5px;border-radius:4px}
+@media(max-width:1090px){.hero{grid-template-columns:1fr;padding:42px 0;gap:32px}.hero p{max-width:560px}.explore{grid-template-columns:1fr;gap:20px}.hero h1 br{display:none}.hero h1 em:before{content:' '}}
+@media(max-width:780px){.grid{display:block}#side{display:none;position:fixed;inset:var(--top) 0 0;z-index:2}#side.open,#menu{display:grid}#side.open{display:block}.tabs a,#menu{padding:0 13px}.tabs .issues,#search span,kbd{display:none}#search{position:static;transform:none;width:auto;margin-left:auto;background:none}.top{padding:0 10px}.top .pill{padding:0 13px}.hero h1{font-size:min(42px,10.5vw)}.hero h1 br{display:block}.hero h1 em:before{content:none}.frame{padding:20px 12px 12px}.hero p{font-size:17px;margin:16px 0 22px}.features{grid-auto-flow:row;grid-template-columns:1fr;gap:26px}.actions{flex-wrap:wrap;font-size:14px}pre{font-size:12px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere}th,td{padding:6px;font-size:13px}h1{font-size:34px}article{font-size:15px}}
+@media(max-width:390px){.tabs a,#menu{padding:0 9px}main{padding-inline:15px}.brand{font-size:18px}.actions button{padding:0 10px}}
+main{display:flex;flex-direction:column;min-height:calc(100dvh - var(--top));padding-bottom:0}
+section{width:100%;margin:0 auto}
+.explore h2{font-size:16px;font-weight:600;margin:0;color:white;letter-spacing:0}
+.features a{line-height:1.42}
+.art{height:clamp(142px,13vw,200px);background:#090909;display:grid;place-items:center;color:#ddd;font:12px/1.5 ui-monospace,Menlo,monospace;border:1px solid #1e1e1e;transition:border-color .15s}
+.window,.http,.snippet{background:#191919;border:1px solid #323232}
+.window{width:78%;max-width:210px}
+.toolbar{display:flex;justify-content:space-between;font-size:9px;color:#686868;border-bottom:1px solid #333;padding:6px 9px}
+.lines{display:grid;gap:7px;padding:15px 12px 19px;border-left:26px solid #202020}
+.lines i,.plot i{height:5px;background:#464646}
+.lines i:first-child{background:var(--red);width:46%}
+.lines i:last-child{width:73%}
+.snippet,.http{display:grid;padding:12px 15px;font-size:clamp(10px,.93vw,13px)}
+.snippet span:nth-child(2){color:#888;margin:4px 0}
+.network{display:flex;align-items:center;width:76%;max-width:194px}
+.network>span:first-child{border:1px solid #424242;background:#1d1d1d;padding:3px 12px 10px 5px;font-size:16px;color:var(--accent)}
+.network>i{flex:1;border-top:1px dashed var(--accent)}
+.rack{display:grid;gap:4px}
+.rack i{width:51px;height:17px;background:#35151b;border:1px solid #ad2437;padding:5px}
+.rack i:before{content:'';display:block;background:var(--accent);width:4px;height:4px;border-radius:50%}
+.http{width:77%;max-width:228px;gap:4px}
+.http span:first-child{border-bottom:1px solid #333;padding-bottom:5px}
+.http span:first-child b:last-child{float:right}
+.plot{display:grid;gap:9px;width:66%;max-width:260px;border-left:1px solid #444;padding:6px 0;background:repeating-linear-gradient(to right,transparent 0 calc(25% - 1px),#202020 calc(25% - 1px) 25%)}
+.plot i{height:8px}
+.plot i:first-child{width:95%;background:var(--red)}
+.plot i:nth-child(2){width:24%}.plot i:nth-child(3){width:22%}.plot i:nth-child(4){width:8%}.plot i:last-child{width:1.2%}
+footer{display:flex;justify-content:space-between;align-items:center;border-top:1px solid var(--line);font-size:14px;color:#aaa;padding:24px 0 30px;margin:auto auto 0;width:100%;max-width:1120px}
+@media(max-width:780px){.snippet,.http{font-size:12px}.art{height:160px}.window{max-width:185px}}</style><body>
+<header><div class="top"><a class="brand" href="/blood-web/optimized/introduction/" data-guide="introduction"><svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 48 48"><path fill="#e4233f" d="M24 1C19 10 6 20 6 29a18 18 0 0 0 36 0C42 20 29 10 24 1Z"/><path d="m19 22-6 6 6 6m10-12 6 6-6 6m-3-15-4 18" fill="none" stroke="white" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Blood Web</a><button id="search" aria-label="Search documentation"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10a7 7 0 1 1-14 0 7 7 0 0 1 14 0zm-2 5 6 6"/></svg><span>Search Blood Web docs...</span><kbd>⌘ K</kbd></button><a class="pill" href="https://github.com/slashml/blood-web">GitHub ↗</a></div>
+<nav class="tabs"><button id="menu" aria-label="Menu" aria-expanded="false" aria-controls="side">☰</button><a aria-current="page" href="/blood-web/optimized/introduction/" data-guide="introduction">Guides</a><a href="/blood-web/optimized/http-reference/" data-guide="http-reference">Reference</a><a href="/blood-web/optimized/benchmarks/" data-guide="benchmarks">Benchmarks</a><a class="issues" href="https://github.com/slashml/blood-web/issues">Issues ↗</a></nav></header>
+<div class="grid"><nav id="side"><h4>Start here</h4><a aria-current="page" href="/blood-web/optimized/introduction/" data-guide="introduction"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Introduction</a><a href="/blood-web/optimized/getting-started/" data-guide="getting-started"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>Getting started</a><a href="/blood-web/optimized/templates/" data-guide="templates"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Template mode</a><a href="/blood-web/optimized/self-hosting/" data-guide="self-hosting"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1"/></svg>Deploy your site</a><h4>Reference</h4><a href="/blood-web/optimized/http-reference/" data-guide="http-reference"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v15H2zM6 9l3 3-3 3m6 0h5"/></svg>HTTP and caching</a><h4>Performance</h4><a href="/blood-web/optimized/benchmarks/" data-guide="benchmarks"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Benchmarks</a></nav><main><section data-page="introduction">
+<div class="hero"><div><h1>Serve your docs<br><em>from one folder</em></h1>
+<p>Give readers HTML and agents Markdown at the same URL. Bring your built site, including styles, scripts, images and llms.txt.</p>
+<div class="actions"><a class="pill" href="/blood-web/optimized/getting-started/" data-guide="getting-started">Quickstart</a><button id="clone"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg>Copy git clone</button></div></div>
+<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
+<span class="cmd">sh</span> install.sh
+~/.local/bin/blood-web serve examples/site
+
+<span class="comment"># In a second terminal</span>
+<span class="cmd">curl</span> http://127.0.0.1:8080/shortcuts.md</code></pre></figure></div>
+<small><a href="/blood-web/optimized/getting-started/" data-guide="getting-started">Linux and Apple Silicon builds</a> · <a href="/blood-web/optimized/self-hosting/" data-guide="self-hosting">Deploy with DocsAlot</a></small></div></div>
+<p>The original site runs the same <code>blood-web serve</code> command. <a href="https://github.com/slashml/blood-web/tree/main/docs#run-the-blood-server">Run these guides locally</a> or read the <a href="/blood-web/optimized/llms.txt">Markdown index</a>.</p>
+<div class="explore"><h2>Get started</h2><div class="features"><a href="/blood-web/optimized/getting-started/" data-guide="getting-started"><span class="art" aria-hidden="true"><span class="window"><span class="toolbar">● ● ● <b>● Live</b></span><span class="lines"><i></i><i></i><i></i></span></span></span><strong>Getting started <span>→</span></strong>Install Blood Web and serve your first docs folder.</a><a href="/blood-web/optimized/templates/" data-guide="templates"><span class="art" aria-hidden="true"><span class="snippet"><span>Hello, <b>{{name}}</b></span><span>↓</span><span>Hello, <b>Ada</b></span></span></span><strong>Template mode <span>→</span></strong>Insert a name into your HTML on each request.</a><a href="/blood-web/optimized/self-hosting/" data-guide="self-hosting"><span class="art" aria-hidden="true"><span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span></span><strong>Deploy your site <span>→</span></strong>Start with DocsAlot Cloud or bring your own host.</a></div></div><div class="explore"><h2>Reference and performance</h2><div class="features"><a href="/blood-web/optimized/http-reference/" data-guide="http-reference"><span class="art" aria-hidden="true"><span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span></span><strong>HTTP and caching <span>→</span></strong>Explore clean URLs, Markdown, gzip and cache headers.</a><a href="/blood-web/optimized/benchmarks/" data-guide="benchmarks"><span class="art" aria-hidden="true"><span class="plot"><i></i><i></i><i></i><i></i><i></i></span></span><strong>Benchmarks <span>→</span></strong>Compare static files, HTML and template throughput.</a></div></div></section><footer><a id="md" href="/blood-web/optimized/introduction.md">Markdown</a><a href="/blood-web/optimized/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="https://github.com/slashml/blood-web">GitHub ↗</a></footer></main></div>
+<dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>
+<template><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg></template><script defer src="/blood-web/optimized/reader-2f2204eae7cc.js" data-index="/blood-web/optimized/search-08df3b15664b.json"></script></body></html>

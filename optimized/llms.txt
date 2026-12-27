@@ -1,0 +1,17 @@
+# Blood Web
+
+> Serve documentation from one directory with HTML, Markdown, assets and llms.txt.
+
+## Documentation
+
+- [Blood Web](/blood-web/optimized/introduction.md): Serve a documentation site from one directory.
+- [Getting started](/blood-web/optimized/getting-started.md): Run the sample docs, then serve your own public directory.
+- [Template mode](/blood-web/optimized/templates.md): Use one name slot to personalize a page for each request.
+- [Deploy your site](/blood-web/optimized/self-hosting.md): Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
+- [HTTP and caching](/blood-web/optimized/http-reference.md): Map URLs to files, request Markdown, and check response headers.
+- [Benchmarks](/blood-web/optimized/benchmarks.md): Measure documentation files separately from single-page templates.
+
+## Optional
+
+- [Full documentation](/blood-web/optimized/llms-full.txt)
+- [Source](https://github.com/slashml/blood-web)
