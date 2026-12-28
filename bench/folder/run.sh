@@ -35,12 +35,19 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   paths=()
   files=()
   case "${SWEEP:-}" in
+    headers) sizes=(home) ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
     *) exit 2 ;;
   esac
-  if [[ -n ${SWEEP:-} ]]; then
+  if [[ ${SWEEP:-} == headers ]]; then
+    : "${BASELINE_BIN:?}"
+    names=(early nginx original-sendfile baseline)
+    n=4
+    rounds=8
+    export BLOOD_WEB_SENDFILE=1
+  elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
     export BLOOD_WEB_SENDFILE=0
     names[2]=spare-1m
@@ -100,7 +107,9 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ -n ${SWEEP:-} ]]; then
+if [[ ${SWEEP:-} == headers ]]; then
+  BLOOD_WEB_SENDFILE=1 BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/original.log" 2>&1 &
+elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
   caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
@@ -108,11 +117,13 @@ fi
 pids+=("$!")
 
 if [[ -n ${BASELINE_BIN:-} ]]; then
-  BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
+  BLOOD_WEB_SENDFILE=0 BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
-  sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
-  nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
-  pids+=("$!")
+  if [[ ${SWEEP:-} != headers ]]; then
+    sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
+    nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
+    pids+=("$!")
+  fi
 fi
 
 # Verify all responses before collecting a single timing.
@@ -135,6 +146,10 @@ end
 LUA
 if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
   grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
+fi
+if [[ ${SWEEP:-} == headers ]]; then
+  grep -E 'Linux sendfile snapshot: [1-9]' "$work/original.log"
+  if grep -q 'Linux sendfile snapshot' "$work/base.log"; then exit 1; fi
 fi
 for j in "${!paths[@]}"; do
   for ((round=0; round<rounds; round++)); do

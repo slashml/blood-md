@@ -178,7 +178,7 @@ index ba0f8d6..1afb38a 100644
      }
 +    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
 +        provide { std.os.Libc } {
-+            if headers.len > 0 { std.os.send_more(sock, headers)? }
++            if headers.len > 0 { std.os.send(sock, headers)? }
 +            else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
 +        }
 +    }
