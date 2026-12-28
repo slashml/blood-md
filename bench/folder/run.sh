@@ -78,7 +78,7 @@ lscpu | grep -E '^(CPU\(s\):|Model name:|Thread\(s\) per core:)'
 dpkg-query -W nginx caddy wrk
 sha256sum ./blood-web "${files[@]}"
 wc -c "${files[@]}"
-echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 1 client thread, 8 connections"
+echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 2 client threads, 8 connections"
 echo "Each measured run lasts ${seconds_per_trial}s after a 1s warmup. Server order rotates each round."
 
 # Keep all processes in the foreground, on private ports, without request logs.
@@ -170,7 +170,7 @@ print(cpus[0], next(i for i in cpus if core(i)!=core(cpus[0])))
 PYCPU
 )
   for pid in "${pids[@]}"; do taskset -apc "$server_cpu" "$pid"; done
-  client=(taskset -c "$client_cpu")
+  client=(taskset -c "$(cat /sys/devices/system/cpu/cpu$client_cpu/topology/thread_siblings_list)")
 fi
 ticks=$(getconf CLK_TCK)
 cpu() { awk '{u+=$14;s+=$15} END {print u,s}' /proc/"$1"/stat 2>/dev/null; }
@@ -183,7 +183,7 @@ for j in "${!paths[@]}"; do
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 "$seconds_per_trial"; do
         read -r u0 s0 < <(cpu "${pids[i]}")
-        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t2 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
