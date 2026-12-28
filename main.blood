@@ -109,6 +109,9 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
     }
 }
 
+// Prefer bounded kernel transfers in the middle of the size range.
+priv fn use_snapshot(n: u64) -> bool { n >= 49152 && n < 196608 }
+
 priv struct Folder {
     snapshot: i32,
     batch: u64,
@@ -167,7 +170,7 @@ impl http.Handler for Folder {
             send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].len(), h.compressed[file].view_of())
         } else {
             let size = h.lengths[file]
-            let use_file = !head && size >= 65536
+            let use_file = !head && use_snapshot(size)
             send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
             if use_file { return .Some(http.FileRegion { batch: h.batch, fd: h.snapshot, offset: h.offsets[file], length: size }) }
         }
@@ -175,7 +178,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tune: str) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -230,14 +233,14 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tu
     for i in 0..count {
         offsets.push(offset)
         lengths.push(bodies[i].len())
-        if bodies[i].len() >= 65536 {
+        if use_snapshot(bodies[i].len()) {
             std.sys.Fs.write_all(snapshot, bodies[i].view_of())?
             offset += bodies[i].len()
             bodies[i] = []
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let batch: u64 = if tune == "40k" { 40960 } else if tune == "48k" { 49152 } else if tune == "56k" { 57344 } else { 2147479552 }
+    let batch: u64 = 49152
     let folder = Folder { batch: batch, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
@@ -257,7 +260,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", std.sys.Env.var("BLOOD_WEB_TUNE") ?? "")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1")?
         return
     }
     let source = std.sys.Fs.read_text(path)?
