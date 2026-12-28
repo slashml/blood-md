@@ -9,7 +9,8 @@ import time
 
 with tempfile.TemporaryDirectory() as directory:
     root = Path(directory)
-    sizes = [49151, 49152, 49153, 100837, 196607, 196608, 196609]
+    sizes = [49151, 49152, 49153, 100837, 196607, 196608, 196609,
+             262143, 262144, 262145, 524289]
     data = {n: os.urandom(n) for n in sizes}
     for n, body in data.items():
         (root / f"{n}.bin").write_bytes(body)
@@ -31,7 +32,7 @@ with tempfile.TemporaryDirectory() as directory:
             raise TimeoutError("server startup")
         for path in root.iterdir():
             path.unlink()
-        sequence = [196607, 100837, 49152] * 26 + sizes
+        sequence = [524289, 49151] + [196607, 100837, 49152] * 26 + sizes
         requests = [f"GET /{n}.bin HTTP/1.1\r\nHost: localhost\r\n" for n in sequence]
         requests[-1] += "Connection: close\r\n"
         with sock:
@@ -56,7 +57,7 @@ with tempfile.TemporaryDirectory() as directory:
                     assert int(headers["Content-Length"]) == n
                     assert stream.read(n) == data[n]
                 assert stream.read(1) == b""
-        print("Direct writes passed both boundaries, interrupted reads and mixed pipeline.")
+        print("Direct writes passed slice boundaries, interrupted reads and mixed pipeline.")
     finally:
         server.terminate()
         server.wait(timeout=5)
