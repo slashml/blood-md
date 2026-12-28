@@ -154,6 +154,19 @@ In the [paired Linux loopback tests](https://github.com/slashml/blood-web/issues
 
 Run `python3 test-direct.py` after building. To reproduce the measurements use the Folder benchmark workflow with `sweep=headers` and run once with each value of `large`.
 
+### Precompressed Brotli in direct mode
+
+Build the server from source. During the site build, generate a sibling with the additional `.br` extension for each file you want to compress. This example uses the Brotli CLI.
+
+```sh
+brotli -f -o ./dist/index.html.br ./dist/index.html
+BLOOD_WEB_DIRECT=1 BLOOD_WEB_BROTLI=1 ./blood-web serve ./dist
+```
+
+Request the original URL with `curl -I -H "Accept-Encoding: gzip, br" http://127.0.0.1:8080/`. The server keeps the original content type and reports `Content-Encoding: br` and the encoded byte count. For Markdown requests it looks for `index.md.br` alongside `index.md`. Even small Brotli bodies use direct writes. The existing buffered gzip fallback stays available for eligible files.
+
+With both flags enabled, the server compares quality values in the Accept-Encoding field and prefers Brotli on ties. If no requested encoding is available it serves identity unless excluded, in which case it responds with HTTP 406. The server reads nonempty sidecars at startup and trusts their contents. Regenerate them whenever the source changes and restart the server. Allow memory for all representations. As with other files in the public directory, explicit `.br` URLs remain accessible.
+
 ## Experimental Linux sendfile
 
 Build this branch from source, then run the following command.
