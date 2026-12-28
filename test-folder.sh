@@ -68,3 +68,37 @@ fetch -f -H 'Accept-Encoding: gzip' -D "$work/gzip-h" "$base/" -o "$work/body.gz
 grep -qi '^content-encoding: gzip' "$work/gzip-h"
 gzip -dc "$work/body.gz" | cmp "$site/index.html" -
 echo "Folder routes passed."
+
+# A stray body after HEAD would corrupt the following response on this socket.
+python3 - "$PORT" "$site" <<'PY'
+import gzip, http.client, pathlib, sys
+conn = http.client.HTTPConnection("127.0.0.1", int(sys.argv[1]), timeout=5)
+root = pathlib.Path(sys.argv[2])
+conn.connect()
+original = conn.sock
+for path, filename, status, encoding in [
+    ("/", "index.html", 200, "identity"),
+    ("/", "index.html", 200, "gzip"),
+    ("/missing", "404.html", 404, "identity"),
+    ("/assets/drop.png", "assets/drop.png", 200, "identity"),
+]:
+    for method in ("HEAD", "GET"):
+        conn.request(method, path, headers={"Accept-Encoding": encoding})
+        response = conn.getresponse()
+        assert response.status == status
+        assert response.getheader("Content-Encoding", "identity") == encoding
+        data = response.read()
+        assert conn.sock is original
+        if method == "HEAD":
+            size = int(response.getheader("Content-Length"))
+            assert data == b""
+        else:
+            assert len(data) == size
+            if encoding == "gzip":
+                data = gzip.decompress(data)
+            assert data == (root / filename).read_bytes()
+conn.request("POST", "/")
+assert conn.getresponse().status == 405
+conn.close()
+print("Persistent HEAD/GET framing and method checks passed.")
+PY
