@@ -6,6 +6,7 @@ trap 'if [ -n "${pid:-}" ]; then kill "$pid" 2>/dev/null || :; fi; rm -rf "$tmp"
 pkg=$(npm pack --silent --pack-destination "$tmp")
 cd "$tmp"
 export XDG_CACHE_HOME="$tmp/test cache"
+npx --yes --offline "$tmp/$pkg" --help | grep -q Usage
 npm install --offline --no-audit --no-fund --ignore-scripts "./$pkg"
 npx --offline blood-web --help | grep -q Usage
 cp -R "$root/examples/site" 'sample docs'

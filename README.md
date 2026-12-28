@@ -17,6 +17,17 @@
 
 ## Quick start
 
+With Node.js and npm, run this from a project containing a built site in `./dist`:
+
+```sh
+npx --yes https://github.com/slashml/blood-web/archive/addccd454f28590694709cd30447508e08a76797.tar.gz serve ./dist
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/). Replace `./dist` with any public site directory.
+The npm launcher downloads the same v0.2.0 binary as the installer below, checks its SHA-256 checksum and caches it under `$XDG_CACHE_HOME/blood-web` (default `~/.cache/blood-web`). It requires curl and tar on Linux x64/ARM64 with glibc or macOS 15+ on Apple Silicon. It serves existing files. To generate missing Markdown, follow [the conversion steps](#generate-markdown-from-an-html-site).
+
+### Install the standalone binary
+
 You’ll need Git, curl, tar and a supported system (Linux x64 or ARM64 with glibc, or Apple Silicon on macOS 15+). For other setups, see the [Docker instructions](deploy/README.md#docker-or-a-container-host).
 
 ```sh
