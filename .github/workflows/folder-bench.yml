@@ -45,7 +45,8 @@ jobs:
             export BLOOD_WEB_SENDFILE=1
           fi
           ./test-folder.sh
-          git worktree add --detach ../baseline c37f8713e68f9dc9012aa4b1db6450f31172dfac
+          python3 test-sendfile.py
+          git worktree add --detach ../baseline a1b3c4c
           ../baseline/build.sh
       - name: Verify bodies and compare servers
         shell: bash

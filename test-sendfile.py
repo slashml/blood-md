@@ -59,6 +59,15 @@ with tempfile.TemporaryDirectory() as directory:
                     assert int(headers["Content-Length"]) == len(expected)
                     assert stream.read(len(expected)) == expected
                 assert stream.read(1) == b""
+        for _ in range(16):
+            with socket.create_connection(address, timeout=5) as aborted:
+                aborted.sendall(b"GET /big.bin HTTP/1.1\r\nHost: localhost\r\n\r\n")
+                assert aborted.recv(1) == b"H"
+        check = http.client.HTTPConnection(*address, timeout=5)
+        check.request("GET", "/")
+        assert check.getresponse().read() == edge
+        check.close()
+        print("Repeated partial downloads followed by a complete GET passed.")
         print("Snapshot, threshold, slow reader, pipeline and concurrent requests passed.")
     finally:
         server.terminate()

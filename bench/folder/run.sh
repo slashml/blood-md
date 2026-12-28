@@ -43,9 +43,9 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx original-sendfile baseline)
+    names=(startup nginx per-transfer baseline)
     n=4
-    rounds=8
+    rounds=4
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
