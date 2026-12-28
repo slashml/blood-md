@@ -127,6 +127,18 @@ Two US mobile Lighthouse runs on December 26, 2026 scored our docs **87/100** wi
 
 </details>
 
+## Direct folder writes
+
+```sh
+BLOOD_WEB_DIRECT=1 ./blood-web serve ./dist
+```
+
+This opt-in mode sends headers first, then writes uncompressed files of 48 KiB or more directly from immutable startup data. Smaller files and gzip responses use buffers. Restart after changing files. Direct mode takes precedence over `BLOOD_WEB_SENDFILE`. Leave both unset for the default buffered server.
+
+In the [paired Linux loopback tests](https://github.com/slashml/blood-web/issues/20#issuecomment-8137118800), direct mode beat Nginx on median requests per second for all 15 fixtures on two runners per fixture. Large responses had higher tail latency. At 4 MiB, p99 reached 63–65 ms versus 11–13 ms for Nginx. Test your workload before enabling this mode.
+
+Run `python3 test-direct.py` after building. To reproduce the measurements use the Folder benchmark workflow with `sweep=headers` and run once with each value of `large`.
+
 ## Experimental Linux sendfile
 
 Build this branch from source, then run the following command.
