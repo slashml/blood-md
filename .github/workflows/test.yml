@@ -32,6 +32,17 @@ jobs:
           "$RUNNER_TEMP/agent-docs/bin/pip" install -r tools/agent-docs/requirements.txt
           "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
           BLOOD_WEB_DIRECT=1 "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
+          BLOOD_WEB_SENDFILE=1 "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
+      - name: Check retrieval on the documentation corpus
+        working-directory: blood-web
+        run: |
+          py="$RUNNER_TEMP/agent-docs/bin/python"
+          "$py" tools/agent-docs/serve.py docs/public --search --output "$RUNNER_TEMP/indexed"
+          PORT=18327 BLOOD_WEB_DIRECT=1 ./blood-web serve "$RUNNER_TEMP/indexed" &
+          pid=$!
+          trap 'kill "$pid"' EXIT
+          curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18327/health
+          PYTHONPATH=tools/agent-docs "$py" -c 'from benchmark import measure; measure("http://127.0.0.1:18327", len)'
       - name: Verify direct writes and mixed pipelined responses
         working-directory: blood-web
         run: |
