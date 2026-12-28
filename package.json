@@ -1,0 +1,13 @@
+{
+  "name": "@slashml/blood-web",
+  "version": "0.2.0",
+  "description": "Serve a directory of HTML and Markdown with Blood Web",
+  "license": "MIT",
+  "repository": "github:slashml/blood-web",
+  "homepage": "https://blood.docsalot.dev",
+  "bin": { "blood-web": "npm/blood-web" },
+  "files": ["npm/blood-web", "install.sh", "BLOOD-LICENSE"],
+  "os": ["linux", "darwin"],
+  "cpu": ["x64", "arm64"],
+  "publishConfig": { "access": "public" }
+}

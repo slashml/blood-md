@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+
+# npm links the command into .bin or the global prefix.
+script=$0
+while [ -L "$script" ]; do
+  link=$(readlink "$script")
+  case "$link" in
+    /*) script=$link ;;
+    *) script=$(dirname "$script")/$link ;;
+  esac
+done
+root=$(cd "$(dirname "$script")/.." && pwd -P)
+# A changed release, checksum or installer must never reuse the old binary.
+if command -v sha256sum >/dev/null; then
+  key=$(sha256sum < "$root/install.sh")
+else
+  key=$(shasum -a 256 < "$root/install.sh")
+fi
+cache=${XDG_CACHE_HOME:-"$HOME/.cache"}/blood-web/$(uname -s)-$(uname -m)/${key%% *}
+case "$cache" in
+  /*) ;;
+  *) echo "Blood Web needs an absolute cache directory" >&2; exit 1 ;;
+esac
+
+if [ ! -x "$cache/blood-web" ]; then
+  # Stage privately on the same filesystem so concurrent starts see a complete file.
+  (
+    umask 077
+    mkdir -p "$cache"
+    stage=$(mktemp -d "$cache/install.XXXXXXXX")
+    trap 'rm -rf "$stage"' EXIT
+    BLOOD_WEB_INSTALL_DIR="$stage" sh "$root/install.sh" >&2
+    mv -f "$stage/blood-web" "$cache/blood-web"
+  )
+fi
+exec "$cache/blood-web" "$@"

@@ -1,0 +1,21 @@
+name: npm CLI
+on:
+  push:
+    paths: ['package.json', 'npm/**', 'install.sh', '.github/workflows/npm.yml']
+  pull_request:
+    paths: ['package.json', 'npm/**', 'install.sh', '.github/workflows/npm.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: sh npm/test.sh
