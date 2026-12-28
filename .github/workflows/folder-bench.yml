@@ -2,6 +2,11 @@ name: Folder benchmark
 on:
   workflow_dispatch:
     inputs:
+      sweep:
+        description: Compare buffered servers and a 1 MiB spare buffer against Nginx
+        type: choice
+        options: [none, low, high]
+        default: none
       large:
         description: Compare synthetic 1 MiB and 4 MiB HTML bodies
         type: boolean
@@ -11,7 +16,9 @@ permissions:
 jobs:
   benchmark:
     runs-on: ubuntu-24.04
-    timeout-minutes: 15
+    timeout-minutes: 20
+    env:
+      SWEEP: ${{ inputs.sweep != 'none' && inputs.sweep || '' }}
     steps:
       - name: Build the selected revision
         run: |
@@ -24,11 +31,23 @@ jobs:
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
-          export BLOOD_WEB_SENDFILE=1
+          if [[ -n "$SWEEP" ]]; then
+            cp blood-web buffered
+            # Change one limit in the disposable source used by the second build.
+            sed -i '/git -C .* apply/a sed -i "s/TX_SPARE_MAX: u64 = 16_384;/TX_SPARE_MAX: u64 = 1_048_576;/" "$work/src/pkg/http/server/reactor.blood"' build.sh
+            ./build.sh
+            mv blood-web spare
+            mv buffered blood-web
+            ! cmp -s spare blood-web || exit 1
+            SPARE_BIN="$PWD/spare"
+            echo "SPARE_BIN=$SPARE_BIN" >> "$GITHUB_ENV"
+          else
+            export BLOOD_WEB_SENDFILE=1
+          fi
           ./test-folder.sh
           git worktree add --detach ../baseline 893b14a6515787f79e5cac3dc7c4fe3fadf0995c
           ../baseline/build.sh
-      - name: Verify and compare candidate, baseline, Nginx controls and Caddy
+      - name: Verify bodies and compare servers
         shell: bash
         run: |
           set -eo pipefail

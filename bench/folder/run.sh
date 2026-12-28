@@ -25,18 +25,45 @@ n=${#names[@]}
 paths=(/ /llms.txt)
 files=(docs/public/index.html docs/public/llms.txt)
 
-if [[ ${LARGE_HTML:-0} == 1 ]]; then
-  # Run only in a disposable worktree. Never replace an existing file.
-  python3 - <<'PYTHON'
-from pathlib import Path
-root = Path('docs/public')
-for size in (1, 4):
-    with (root / f'bench-{size}m.html').open('xb') as f:
-        f.write(b'<p>' + b'x' * (size * 1048576 - 7) + b'</p>')
+root="$PWD/docs/public"
+rounds=$n
+seconds_per_trial=3
+if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
+  root="$work/site"
+  mkdir "$root"
+  cp docs/public/index.html "$root/"
+  paths=()
+  files=()
+  case "${SWEEP:-}" in
+    low) sizes=(32 48 64 80 96 home) ;;
+    high) sizes=(112 128 160 192 256 384 512) ;;
+    "") sizes=(1024 4096) ;;
+    *) exit 2 ;;
+  esac
+  if [[ -n ${SWEEP:-} ]]; then
+    : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
+    export BLOOD_WEB_SENDFILE=0
+    names[2]=spare-1m
+    sha256sum "$SPARE_BIN"
+    rounds=3
+    seconds_per_trial=2
+  fi
+  for size in "${sizes[@]}"; do
+    if [[ $size == home ]]; then
+      paths+=(/)
+      files+=("$root/index.html")
+    else
+      paths+=("/$size.html")
+      files+=("$root/$size.html")
+      python3 - "$root/$size.html" "$size" <<'PYTHON'
+import sys
+with open(sys.argv[1], 'xb') as output:
+    output.write(b'<p>' + b'x' * (int(sys.argv[2]) * 1024 - 7) + b'</p>')
 PYTHON
-  paths=(/bench-1m.html /bench-4m.html)
-  files=(docs/public/bench-1m.html docs/public/bench-4m.html)
+    fi
+  done
 fi
+
 echo "Revision $(git rev-parse HEAD)"
 uname -srmo
 lscpu | grep -E '^(CPU\(s\):|Model name:|Thread\(s\) per core:)'
@@ -44,7 +71,7 @@ dpkg-query -W nginx caddy wrk
 sha256sum ./blood-web "${files[@]}"
 wc -c "${files[@]}"
 echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 1 client thread, 8 connections"
-echo "Each measured run lasts 3s after a 1s warmup. Server order rotates each round."
+echo "Each measured run lasts ${seconds_per_trial}s after a 1s warmup. Server order rotates each round."
 
 # Keep all processes in the foreground, on private ports, without request logs.
 cat > "$work/nginx.conf" <<CONF
@@ -64,20 +91,24 @@ http {
     uwsgi_temp_path "$work/uwsgi";
     server {
         listen 127.0.0.1:${ports[1]};
-        root "$PWD/docs/public";
+        root "$root";
         index index.html;
     }
 }
 CONF
-BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve docs/public >"$work/blood.log" 2>&1 &
+BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$PWD/docs/public" >"$work/caddy.log" 2>&1 &
+if [[ -n ${SWEEP:-} ]]; then
+  BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
+else
+  caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
+fi
 pids+=("$!")
 
 if [[ -n ${BASELINE_BIN:-} ]]; then
-  BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve docs/public >"$work/base.log" 2>&1 &
+  BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
   sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
   nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
@@ -85,7 +116,7 @@ if [[ -n ${BASELINE_BIN:-} ]]; then
 fi
 
 # Verify all responses before collecting a single timing.
-for j in 0 1; do
+for j in "${!paths[@]}"; do
   for i in "${!names[@]}"; do
     url="http://127.0.0.1:${ports[i]}${paths[j]}"
     code=$(curl --noproxy '*' --retry-connrefused --retry 5 --retry-delay 1 --max-time 5 \
@@ -105,14 +136,14 @@ LUA
 if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
   grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
 fi
-for j in 0 1; do
-  for round in "${!names[@]}"; do
+for j in "${!paths[@]}"; do
+  for ((round=0; round<rounds; round++)); do
     for slot in "${!names[@]}"; do
-      i=$(((round + slot) % n))
+      i=$(((round + slot + j) % n))
       url="http://127.0.0.1:${ports[i]}${paths[j]}"
       kill -0 "${pids[i]}"
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
-      for seconds in 1 3; do
+      for seconds in 1 "$seconds_per_trial"; do
         wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
@@ -127,7 +158,7 @@ for j in 0 1; do
 done
 echo "# path server trial requests/sec p99"
 cat "$work/results"
-python3 - "$work/results" "$n" <<'PY'
+python3 - "$work/results" "$n" "${#paths[@]}" "$rounds" <<'PY'
 import statistics, sys
 from collections import defaultdict
 rates = defaultdict(list)
@@ -136,9 +167,9 @@ with open(sys.argv[1]) as trials:
         path, server, trial, rate, p99 = line.split()
         rates[path, server].append(float(rate))
 n = int(sys.argv[2])
-assert len(rates) == 2*n
+assert len(rates) == int(sys.argv[3])*n
 print("# path server median_requests/sec")
 for (path, server), values in rates.items():
-    assert len(values) == n
+    assert len(values) == int(sys.argv[4])
     print(path, server, statistics.median(values))
 PY
