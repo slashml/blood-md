@@ -91,6 +91,23 @@ The launcher prefers the main content of UTF-8 HTML, skips 404 pages, dotfiles a
 
 For repeat crawls, add [`--crawl`](tools/agent-docs/CRAWL.md) to generate a 65-byte revision file and a manifest of Markdown files. Agents can skip unchanged pages.
 
+### Search Markdown by section
+
+Build the server from this checkout and add `--search` to the generator. The input directory must have an unused `/agent` namespace. The following example uses the sample docs and a fresh output directory.
+
+```sh
+.venv/bin/python tools/agent-docs/serve.py docs/public --search --output ./indexed-docs
+./blood-web serve ./indexed-docs
+```
+
+In another terminal, try `curl 'http://127.0.0.1:8080/agent/search?q=gzip+compression'`. Each JSON result has a heading (`title`), a full Markdown page (`source`) and a shorter Markdown URL (`section`). Follow the section URL to read just that passage. Resolve relative links against the source URL. Section URLs change when the text changes. Existing Markdown and discovery files are preserved. Only a newly generated `llms.txt` advertises the endpoint automatically.
+
+The generator splits at headings outside code fences, lists and quotes. A section ends at the next heading of any level. Pages without headings remain whole. The server loads a keyword index at startup. No Python process or model is required for requests. Budget extra space and memory for the section copies and index.
+
+Search accepts one `q` parameter with 1–8 whitespace-separated keywords and a 512-byte query string limit. Use words or filenames such as `llms-full.txt`. All terms must match. The first term determines ordering, with heading matches first, then higher frequency. The index keeps up to 128 sections per term and ignores terms longer than 64 characters. This can omit matches for common words. The response contains at most three hits or an empty array. Invalid query shapes return HTTP 400.
+
+To compare response tokens on the example site, install `tiktoken==0.12.0` in the benchmark environment and run `.venv/bin/python tools/agent-docs/benchmark.py http://127.0.0.1:8080`. The six fixed queries count the search JSON and first section against fetching the corresponding full Markdown page for each task. This measures response bodies only and assumes the client knows the search endpoint. It excludes headers, model prompts, retries and caching.
+
 ## Deploy
 
 [**DocsAlot Cloud**](deploy/README.md#docsalot-cloud) hosts our docs. [Request native Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repo and preferred domain. For self-service docs publishing, start with the [DocsAlot MDX example](examples/docs/).

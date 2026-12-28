@@ -79,7 +79,74 @@ priv fn accepts_gzip(value: str) -> bool {
     false
 }
 
-priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
+// A generated /agent/search file is replaced by an in-memory index at startup.
+priv struct SearchIndex {
+    route: u64,
+    rows: std.Map<str, str>,
+}
+
+priv fn load_search(paths: Vec<str>, mut bodies: Vec<Vec<u8>>) -> SearchIndex {
+    let rows: std.Map<str, str> = std.Map.new()
+    for i in 0..paths.len() {
+        if paths[i] != "/agent/search" { continue }
+        let raw = std.bytes.to_str(bodies[i].view_of()) ?? ""
+        if !raw.starts_with("blood-search-v1\n") { continue }
+        let lines = raw.split("\n")
+        for j in 1..lines.len() {
+            let pair = lines[j].split("\t")
+            if pair.len() == 2 { rows.insert(pair[0].clone(), pair[1].clone()) }
+        }
+        bodies[i] = []
+        return SearchIndex { route: i, rows: move rows }
+    }
+    SearchIndex { route: paths.len() + 1, rows: move rows }
+}
+
+priv fn search_json(status: u16, move body: str) -> http.Response {
+    http.Response.text(status, move body).with_content_type("application/json")
+        .with_header("Cache-Control", "no-store")
+        .with_header("X-Content-Type-Options", "nosniff")
+}
+
+priv fn search_docs(idx: SearchIndex, query: str) -> http.Response {
+    let bad = "{\"error\":\"Use ?q= with 1 to 8 words\"}"
+    if query.len() > 512 || !query.starts_with("q=") || std.text.contains(query, "&") {
+        return search_json(400, move bad)
+    }
+    let decoded = ""
+    let arg = (try std.text.strip_prefix(query, "q=")).ok() ?? ""
+    std.url.decode_component(arg, mut decoded) ?? { return search_json(400, move bad) }
+    let terms = std.text.split_whitespace(std.text.lower(decoded))
+    if terms.len() == 0 || terms.len() > 8 { return search_json(400, move bad) }
+    let lists: Vec<str> = []
+    for i in 0..terms.len() {
+        let term = terms[i]
+        let ids = idx.rows.lookup("w:$term") ?? ""
+        if ids.len() == 0 { return search_json(200, "[]") }
+        lists.push(ids.clone())
+    }
+    let candidates = lists[0].split(" ")
+    let out = "["
+    let hits = 0u64
+    for i in 0..candidates.len() {
+        let key = candidates[i]
+        if key.len() == 0 { continue }
+        let matches = true
+        for j in 1..lists.len() {
+            if !std.text.contains(lists[j], " $key ") { matches = false; break }
+        }
+        if matches && idx.rows.lookup("d:$key") is .Some(record) {
+            if hits > 0 { out.push(",") }
+            out.push(record)
+            hits += 1
+            if hits == 3 { break }
+        }
+    }
+    out.push("]")
+    search_json(200, move out)
+}
+
+priv layer App.Folder(search: SearchIndex, routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Get, "/", 1)?
         b.add(.Get, "/*path", 2)?
@@ -92,6 +159,7 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
         if route != 1 && route != 2 { return http.unmatched_response(req) ?? http.Response.status(404) }
         let missing = bodies.len()
         let found = routes_by_path.lookup_bytes(req.path()) ?? missing
+        if found == search.route { return search_docs(search, std.bytes.to_str(req.query()) ?? "") }
         let status: u16 = if found == missing { 404 } else { 200 }
         let idx = if found == missing { routes_by_path.lookup("/404.html") ?? missing } else { found }
         if idx == missing { return http.Response.status(404) }
@@ -112,6 +180,7 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
 priv fn direct_size(n: u64) -> bool { n >= 49152 }
 
 priv struct Folder {
+    search: SearchIndex,
     snapshot: i32,
     offsets: Vec<u64>,
     lengths: Vec<u64>,
@@ -156,6 +225,10 @@ impl http.Handler for Folder {
         }
         let missing = h.bodies.len()
         let found = h.routes.lookup(path) ?? missing
+        if found == h.search.route {
+            http.write_response(mut tx, search_docs(h.search, http.query_text(rx, req.head)), date, close, mode)
+            return .None
+        }
         let status: u16 = if found == missing { 404 } else { 200 }
         let idx = if status == 404 { h.routes.lookup("/404.html") ?? missing } else { found }
         if idx == missing {
@@ -180,6 +253,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
+    let search = load_search(paths, mut bodies)
     let routes: std.Map<str, u64> = std.Map.new()
     let types: Vec<str> = []
     let compressed: Vec<Vec<u8>> = []
@@ -218,7 +292,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
     let raw = if enable_files && !direct { std.os.snapshot_fd() } else { -1 }
     if raw < 0 && !direct {
-        provide { App.Folder(routes, markdown, types, bodies, compressed) } {
+        provide { App.Folder(search, routes, markdown, types, bodies, compressed) } {
             http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
         }
         return
@@ -236,7 +310,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
             } else { snapshots.push([]) }
         }
         std.sys.Stdio.write_out("Direct folder responses enabled\n")?
-        let handler = Folder { snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+        let handler = Folder { search: move search, snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
         let socket = http.listen_on(addr, port)?
         defer std.sys.Net.close(move socket) ?? ()
         http.serve_snapshots(socket, mut handler, http.Config {}, 10000, move snapshots)?
@@ -257,7 +331,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let folder = Folder { snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let folder = Folder { search: move search, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?
