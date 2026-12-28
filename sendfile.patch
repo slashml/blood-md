@@ -54,7 +54,7 @@ index 5d6d28e..c759d23 100644
                      }
                  }
              }, cfg, now, force_close)
-@@ -1574,3 +1585,11 @@ pub fn tick(mut c: Conn, config: Config, now: Now) {
+@@ -1574,3 +1585,12 @@ pub fn tick(mut c: Conn, config: Config, now: Now) {
  pub fn Conn.hung_up(mut c: Conn) {
      set_state(mut c, PHASE_CLOSED, 0, 0, 0)
  }
@@ -62,6 +62,7 @@ index 5d6d28e..c759d23 100644
 +/// The owner keeps the startup snapshot open throughout serve_handler.
 +@derive(Copy)
 +pub struct FileRegion {
++    pub batch: u64,
 +    pub fd: i32,
 +    pub offset: u64,
 +    pub length: u64,
@@ -103,7 +104,7 @@ index 94d484d..fc7934e 100644
 +        let file = std.os.from_raw(span.fd)
 +        defer { let _ = std.os.into_raw(move file) }
 +        try {
-+            moved(std.sys.Net.send_snapshot(sock, file, tx.view_range(from, tx.len()), span.offset, span.length)?)
++            moved(std.sys.Net.send_snapshot(sock, file, tx.view_range(from, tx.len()), span.offset, if span.length > span.batch { span.batch } else { span.length })?)
 +        } catch { std.os.Errno { code } => socket_flow(code) }
 +    }
      fn accept() -> Option<Accepted> { .Some(t.accept()) }
@@ -119,7 +120,7 @@ index 94d484d..fc7934e 100644
 +                    if n == 0 { c.hung_up(); break true }
 +                    if c.sent < c.tx.len() { c.sent += n; continue }
 +                    if n < span.length {
-+                        c.pending_file = .Some(FileRegion { fd: span.fd, offset: span.offset + n, length: span.length - n })
++                        c.pending_file = .Some(FileRegion { batch: span.batch, fd: span.fd, offset: span.offset + n, length: span.length - n })
 +                        continue
 +                    }
 +                    c.pending_file = .None
