@@ -43,7 +43,7 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx mtu snd 16k)
+    names=(early nginx 4k 8k 16k)
     n=5
     rounds=5
     seconds_per_trial=2
@@ -109,7 +109,7 @@ pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
 if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_TUNE=mtu BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
+  BLOOD_WEB_TUNE=4k BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
 elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else

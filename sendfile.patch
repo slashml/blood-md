@@ -147,7 +147,7 @@ index c999c59..629ac6b 100644
      fn sendmsg(fd: i32, msg: NetMsgHdr2, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
      /// Raw `sendfile` so the value-result `offset` survives a `-1` answer: Blood's fallible C
      /// calls drop out-parameter writes on the error path, and Darwin/Linux can move bytes and
-@@ -2120,3 +2121,21 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
+@@ -2120,3 +2121,10 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
          if std.os.settle(got)? is .Some(value) { break value } else { continue }
      }
  }
@@ -158,17 +158,6 @@ index c999c59..629ac6b 100644
 +        provide { NetVecSys } { NetVecSys.snapshot("blood-web", 1u32) }
 +    } else { -1 }
 +}
-+
-+pub fn std.os.snapshot_tune(fd: std.os.Fd, option: str) needs { std.sys.Net } fails { std.sys.IoError } {
-+    if std.os.linux() {
-+        try {
-+            provide { std.os.Libc } {
-+                if option == "16k" { std.os.set_option(fd, 6, 2, 16384)? }
-+                if option == "mtu" { std.os.set_option(fd, 6, 2, 1460)? }
-+                if option == "snd" { std.os.set_option(fd, 1, 7, 65536)? }
-+            }
-+        } catch { std.os.Errno { code } => fail std.sys.io_of(code, "") }
-+    } }
 diff --git a/std/sys/net.blood b/std/sys/net.blood
 index ba0f8d6..1afb38a 100644
 --- a/std/sys/net.blood

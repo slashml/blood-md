@@ -168,7 +168,11 @@ impl http.Handler for Folder {
             let size = h.lengths[file]
             let use_file = !head && size >= 65536
             send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
-            if use_file { return .Some(http.FileRegion { fd: h.snapshot, offset: h.offsets[file], length: size }) }
+            if use_file {
+                let prefix = h.bodies[file].len()
+                tx.push_bytes(h.bodies[file].view_of())
+                return .Some(http.FileRegion { fd: h.snapshot, offset: h.offsets[file] + prefix, length: size - prefix })
+            }
         }
         .None
     }
@@ -225,6 +229,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tu
     defer std.sys.Fs.close(move snapshot) ?? ()
     let offsets: Vec<u64> = []
     let lengths: Vec<u64> = []
+    let prefix: u64 = if tune == "4k" { 4096 } else if tune == "8k" { 8192 } else if tune == "16k" { 16384 } else { 0 }
     let offset: u64 = 0
     for i in 0..count {
         offsets.push(offset)
@@ -232,14 +237,15 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tu
         if bodies[i].len() >= 65536 {
             std.sys.Fs.write_all(snapshot, bodies[i].view_of())?
             offset += bodies[i].len()
-            bodies[i] = []
+            let first: Vec<u8> = []
+            for j in 0..prefix { first.push(bodies[i][j]) }
+            bodies[i] = move first
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
     let folder = Folder { snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
-    std.os.snapshot_tune(listener, tune)?
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?
 }
 
