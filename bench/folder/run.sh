@@ -44,7 +44,6 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
     *) exit 2 ;;
   esac
   if [[ ${SWEEP:-} == headers ]]; then
-    : "${BASELINE_BIN:?}"
     names=(direct nginx apache)
     n=3
     rounds=3
