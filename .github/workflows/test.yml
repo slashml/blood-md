@@ -32,6 +32,7 @@ jobs:
           "$RUNNER_TEMP/agent-docs/bin/pip" install -r tools/agent-docs/requirements.txt
           "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
           BLOOD_WEB_DIRECT=1 "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
+          BLOOD_WEB_SENDFILE=1 "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
       - name: Verify direct writes and mixed pipelined responses
         working-directory: blood-web
         run: |
