@@ -35,12 +35,22 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   paths=()
   files=()
   case "${SWEEP:-}" in
+    headers)
+      if [[ ${LARGE_HTML:-0} == 1 ]]; then sizes=(160 192 256 384 512 1024 4096)
+      else sizes=(home 32 48 64 80 96 112 128); fi ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
     *) exit 2 ;;
   esac
-  if [[ -n ${SWEEP:-} ]]; then
+  if [[ ${SWEEP:-} == headers ]]; then
+    : "${BASELINE_BIN:?}"
+    names=(direct nginx)
+    n=2
+    rounds=4
+    seconds_per_trial=2
+    export BLOOD_WEB_SENDFILE=0 BLOOD_WEB_DIRECT=1
+  elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
     export BLOOD_WEB_SENDFILE=0
     names[2]=spare-1m
@@ -100,6 +110,7 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
+if [[ ${SWEEP:-} != headers ]]; then
 if [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
@@ -108,13 +119,16 @@ fi
 pids+=("$!")
 
 if [[ -n ${BASELINE_BIN:-} ]]; then
-  BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
+  BLOOD_WEB_SENDFILE=0 BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
-  sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
-  nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
-  pids+=("$!")
+  if [[ ${SWEEP:-} != headers ]]; then
+    sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
+    nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
+    pids+=("$!")
+  fi
 fi
 
+fi
 # Verify all responses before collecting a single timing.
 for j in "${!paths[@]}"; do
   for i in "${!names[@]}"; do
@@ -128,6 +142,7 @@ for j in "${!paths[@]}"; do
   done
 done
 
+if [[ ${SWEEP:-} == headers ]]; then grep -F "Direct folder responses enabled" "$work/blood.log"; fi
 cat > "$work/latency.lua" <<'LUA'
 done = function(summary, latency, requests)
   io.write(string.format("p95_us %d\n", latency:percentile(95)))
@@ -136,6 +151,9 @@ LUA
 if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
   grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
 fi
+client=()
+ticks=$(getconf CLK_TCK)
+cpu() { awk '{u+=$14;s+=$15} END {print u,s}' /proc/"$1"/stat 2>/dev/null; }
 for j in "${!paths[@]}"; do
   for ((round=0; round<rounds; round++)); do
     for slot in "${!names[@]}"; do
@@ -144,12 +162,16 @@ for j in "${!paths[@]}"; do
       kill -0 "${pids[i]}"
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 "$seconds_per_trial"; do
-        wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        read -r u0 s0 < <(cpu "${pids[i]}")
+        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
         fi
       done
+      read -r u1 s1 < <(cpu "${pids[i]}")
+      read -r cu cs < "$work/client.cpu"
+      awk -v u=$((u1-u0)) -v s=$((s1-s0)) -v hz="$ticks" -v c="$cu" -v k="$cs" '/requests in/{printf "CPU_us %.3f %.3f %.3f %.3f\n",u*1e6/hz/$1,s*1e6/hz/$1,c*1e6/$1,k*1e6/$1}' "$work/wrk"
       cat "$work/wrk"
       awk -v name="${names[i]}" -v path="${paths[j]}" -v trial="$((round+1))" \
         '/99%/{p99=$2} /Requests\/sec:/{print path,name,trial,$2,p99}' "$work/wrk" >> "$work/results"

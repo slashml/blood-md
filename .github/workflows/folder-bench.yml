@@ -5,7 +5,7 @@ on:
       sweep:
         description: Compare buffered servers and a 1 MiB spare buffer against Nginx
         type: choice
-        options: [none, low, high]
+        options: [none, low, high, headers]
         default: none
       large:
         description: Compare synthetic 1 MiB and 4 MiB HTML bodies
@@ -31,7 +31,7 @@ jobs:
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
-          if [[ -n "$SWEEP" ]]; then
+          if [[ -n "$SWEEP" && "$SWEEP" != headers ]]; then
             cp blood-web buffered
             # Change one limit in the disposable source used by the second build.
             sed -i '/git -C .* apply/a sed -i "s/TX_SPARE_MAX: u64 = 16_384;/TX_SPARE_MAX: u64 = 1_048_576;/" "$work/src/pkg/http/server/reactor.blood"' build.sh
@@ -45,7 +45,9 @@ jobs:
             export BLOOD_WEB_SENDFILE=1
           fi
           ./test-folder.sh
-          git worktree add --detach ../baseline 893b14a6515787f79e5cac3dc7c4fe3fadf0995c
+          BLOOD_WEB_DIRECT=1 ./test-folder.sh
+          BLOOD_WEB_DIRECT=1 python3 test-sendfile.py
+          git worktree add --detach ../baseline c37f8713e68f9dc9012aa4b1db6450f31172dfac
           ../baseline/build.sh
       - name: Verify bodies and compare servers
         shell: bash
