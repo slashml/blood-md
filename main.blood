@@ -229,7 +229,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tu
     defer std.sys.Fs.close(move snapshot) ?? ()
     let offsets: Vec<u64> = []
     let lengths: Vec<u64> = []
-    let prefix: u64 = if tune == "4k" { 4096 } else if tune == "8k" { 8192 } else if tune == "16k" { 16384 } else { 0 }
+    let prefix: u64 = if tune == "12k" { 12288 } else if tune == "24k" { 24576 } else if tune == "32k" { 32768 } else { 0 }
     let offset: u64 = 0
     for i in 0..count {
         offsets.push(offset)
