@@ -41,18 +41,34 @@ jobs:
         working-directory: blood-web
         run: |
           py="$RUNNER_TEMP/agent-docs/bin/python"
-          "$py" tools/agent-docs/serve.py docs/public --search --output "$RUNNER_TEMP/indexed"
-          PORT=18327 BLOOD_WEB_DIRECT=1 ./blood-web serve "$RUNNER_TEMP/indexed" &
+          "$RUNNER_TEMP/agent-docs/bin/pip" install Brotli==1.2.0
+          "$py" tools/agent-docs/serve.py docs/public --search --crawl --output "$RUNNER_TEMP/indexed"
+          cd "$RUNNER_TEMP/indexed"
+          "$py" -c 'from pathlib import Path; import brotli; Path("llms-manifest.json.br").write_bytes(brotli.compress(Path("llms-manifest.json").read_bytes()))'
+          cd -
+          PORT=18327 BLOOD_WEB_DIRECT=1 BLOOD_WEB_BROTLI=1 ./workers.sh 2 "$RUNNER_TEMP/indexed" &
           pid=$!
           trap 'kill "$pid"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18327/health
+          "$py" - <<'PYTHON'
+          import brotli, hashlib, json
+          from urllib.request import Request, urlopen
+          base = "http://127.0.0.1:18327/"
+          for _ in range(16):
+              with urlopen(Request(base+"llms-manifest.json", headers={"Accept-Encoding":"br"}), timeout=3) as response:
+                  assert response.headers["Content-Encoding"] == "br"
+                  manifest = brotli.decompress(response.read())
+              assert hashlib.sha256(manifest).hexdigest() == urlopen(base+"llms-revision.txt", timeout=3).read().decode().strip()
+              hit = json.load(urlopen(base+"agent/search?q=gzip", timeout=3))[0]
+              text = urlopen(base+hit["section"].lstrip("/"), timeout=3).read()
+              assert json.loads(manifest)["pages"][hit["section"]] == hashlib.sha256(text).hexdigest()
+          PYTHON
           PYTHONPATH=tools/agent-docs "$py" -c 'from benchmark import measure; measure("http://127.0.0.1:18327", len)'
       - name: Verify direct writes and mixed pipelined responses
         working-directory: blood-web
         run: |
           BLOOD_WEB_DIRECT=1 ./test-folder.sh
           python3 test-direct.py
-          "$RUNNER_TEMP/agent-docs/bin/pip" install Brotli==1.2.0
           "$RUNNER_TEMP/agent-docs/bin/python" test-brotli.py
       - name: Test Linux sendfile and confirm kernel transfers
         working-directory: blood-web
