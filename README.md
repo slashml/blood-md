@@ -89,6 +89,8 @@ Use a new output path outside the source folder. For a temporary preview, omit `
 
 The launcher prefers the main content of UTF-8 HTML, skips 404 pages, dotfiles and symlinks, and preserves existing Markdown and discovery files. It indexes **all public Markdown**, including unlinked pages other than 404.md. Use only files intended for publication. It does not execute client JavaScript. Review conversion quality for complex layouts. Allow disk and server memory for the expanded site. Rebuild and restart to refresh it. The original folder stays unchanged.
 
+For repeat crawls, add [`--crawl`](tools/agent-docs/CRAWL.md) to generate a 65-byte revision file and a manifest of Markdown files. Agents can skip unchanged pages.
+
 ## Deploy
 
 [**DocsAlot Cloud**](deploy/README.md#docsalot-cloud) hosts our docs. [Request native Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repo and preferred domain. For self-service docs publishing, start with the [DocsAlot MDX example](examples/docs/).

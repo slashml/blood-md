@@ -34,7 +34,7 @@ def test(root):
         <span hidden>junk</span><p>Run it</p></div>""")
     (source / "plain.html").write_text("<body><header><h1>Start</h1></header>Text</body>")
     out = root / "out"
-    build = [sys.executable, str(Path(__file__).with_name("serve.py")), str(source), "--output"]
+    build = [sys.executable, str(Path(__file__).with_name("serve.py")), str(source), "--crawl", "--output"]
     subprocess.run([*build, str(out)], check=True)
     for unsafe in (source / "generated", out):
         assert subprocess.run([*build, str(unsafe)], capture_output=True).returncode == 2
@@ -57,6 +57,7 @@ def test(root):
     other = root / "other"
     other.mkdir()
     prepare(source, other)
+    assert not (other / "llms-manifest.json").exists()
     for name in ["llms.txt", "llms-full.txt"]:
         assert (other / name).read_text() == "custom"
 
@@ -69,7 +70,7 @@ def test(root):
     for name in ["llms.txt", "llms-full.txt"]:
         (source / name).unlink()
     server = subprocess.Popen([sys.executable, str(Path(__file__).with_name("serve.py")),
-                               "--server", "./blood-web", str(source)],
+                               "--crawl", "--server", "./blood-web", str(source)],
                               env=dict(os.environ, PORT=str(port), BLOOD_WEB_PUBLIC="0"))
     try:
         base = f"http://127.0.0.1:{port}/"
@@ -86,6 +87,8 @@ def test(root):
             ("guide%20one.md", "*/*", "guide one.md"),
             ("manual/", "text/markdown", "manual/index.md"),
             ("manual/index.md", "*/*", "manual/index.md"),
+            ("llms-manifest.json", "*/*", "llms-manifest.json"),
+            ("llms-revision.txt", "*/*", "llms-revision.txt"),
             ("llms.txt", "*/*", "llms.txt"),
             ("llms-full.txt", "*/*", "llms-full.txt"),
         ]:

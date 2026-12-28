@@ -82,6 +82,7 @@ def prepare(source, target):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
+    parser.add_argument("--crawl", action="store_true", help="Publish a Markdown manifest and revision")
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--server", default="blood-web")
     modes.add_argument("--output", type=Path, help="Build a new folder and exit without serving")
@@ -95,11 +96,17 @@ if __name__ == "__main__":
             prepared = Path(stage) / "site"
             prepared.mkdir()
             prepare(source, prepared)
+            if args.crawl:
+                from crawl import write_inventory
+                write_inventory(prepared)
             prepared.rename(target)
         raise SystemExit(0)
     with tempfile.TemporaryDirectory(prefix="blood-docs-") as tmp:
         root = Path(tmp).resolve()
         prepare(args.directory.resolve(), root)
+        if args.crawl:
+            from crawl import write_inventory
+            write_inventory(root)
         with subprocess.Popen([args.server, "serve", str(root)]) as server:
             def stop(signum, frame):
                 server.terminate()
