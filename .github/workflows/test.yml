@@ -42,6 +42,8 @@ jobs:
           pid=$!
           trap 'kill "$pid"' EXIT
           curl --retry 5 --retry-connrefused -fsS http://127.0.0.1:18327/health
+          "$py" -m pip install tiktoken==0.12.0
+          "$py" tools/agent-docs/benchmark.py http://127.0.0.1:18327
           PYTHONPATH=tools/agent-docs "$py" -c 'from benchmark import measure; measure("http://127.0.0.1:18327", len)'
       - name: Verify direct writes and mixed pipelined responses
         working-directory: blood-web
