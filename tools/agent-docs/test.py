@@ -22,6 +22,17 @@ def test(root):
     (source / ".hidden.md").write_text("junk")
     (source / "404.html").write_text("junk")
     (source / "link.md").symlink_to(source / ".hidden.md")
+    nested = source / "manual"
+    nested.mkdir()
+    (nested / "index.html").write_text("""
+        <body><header>junk</header><aside>junk</aside>
+        <article><header><h1>Setup</h1></header><p>First step</p>
+        <aside>Important note</aside></article>
+        <article><h2>Next</h2><p>Second step</p></article></body>""")
+    (source / "aria.html").write_text("""
+        <title>Usage</title><div>junk</div><div role="main">
+        <span hidden>junk</span><p>Run it</p></div>""")
+    (source / "plain.html").write_text("<body><header><h1>Start</h1></header>Text</body>")
     out = root / "out"
     out.mkdir()
     prepare(source, out)
@@ -32,7 +43,12 @@ def test(root):
     assert (out / "index.md").read_bytes() == b"# Authored\r\n"
     assert not (out / "link.md").exists()
     assert not (out / ".hidden.md").exists()
-    assert "junk" not in (out / "llms-full.txt").read_text()
+    full = (out / "llms-full.txt").read_text()
+    assert "junk" not in full, full
+    for part in ["# Setup", "First step", "Important note", "Second step", "# Usage",
+                 "Run it", "# Start", "# Authored", "Source: /manual/index.md"]:
+        assert part in full, full
+    assert "[Setup](/manual/index.md)" in (out / "llms.txt").read_text()
     assert "[Install](/guide%20one.md)" in (out / "llms.txt").read_text()
     for name in ["llms.txt", "llms-full.txt"]:
         (source / name).write_text("custom")
@@ -66,6 +82,8 @@ def test(root):
             ("guide%20one", "text/html", page.name),
             ("guide%20one", "text/markdown", "guide one.md"),
             ("guide%20one.md", "*/*", "guide one.md"),
+            ("manual/", "text/markdown", "manual/index.md"),
+            ("manual/index.md", "*/*", "manual/index.md"),
             ("llms.txt", "*/*", "llms.txt"),
             ("llms-full.txt", "*/*", "llms-full.txt"),
         ]:

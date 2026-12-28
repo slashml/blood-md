@@ -27,12 +27,19 @@ def copy_public(source, target):
 def convert(path):
     soup = BeautifulSoup(path.read_text(encoding="utf-8"), "html.parser")
     title = soup.title.get_text(" ", strip=True) if soup.title else ""
-    for node in soup.select('head,script,style,noscript,template,nav,footer,[hidden],[aria-hidden="true"],[role="navigation"]'):
+    for node in soup.select(
+        'head,script,style,noscript,template,nav,footer,[hidden],[aria-hidden="true"],'
+        '[role="navigation"],[role="banner"],[role="contentinfo"]'
+    ):
         node.decompose()
     content = soup.select_one('main, [role="main"]') or soup.body or soup
-    if content is soup.body:
-        for node in content.find_all("header", recursive=False):
+    for node in content.select('aside, [role="complementary"]'):
+        if not node.find_parent(["main", "article"]) and not node.find_parent(role="main"):
             node.decompose()
+    if content is soup.body or content is soup:
+        for node in content.find_all("header", recursive=False):
+            if not node.find("h1"):
+                node.decompose()
     body = markdownify(str(content), heading_style="ATX", table_infer_header=True).strip()
     if not body:
         return ""
@@ -66,7 +73,7 @@ def prepare(source, target):
         links.append(f"- [{title}]({url})")
         full.append(f"Source: {url}\n\n{body}")
     if links:
-        for name, text in [("llms.txt", "# Documentation\n\n" + "\n".join(links)),
+        for name, text in [("llms.txt", "# Documentation\n\n## Pages\n\n" + "\n".join(links)),
                            ("llms-full.txt", "\n\n---\n\n".join(full))]:
             if not (target / name).exists():
                 (target / name).write_text(text + "\n", encoding="utf-8")
