@@ -109,7 +109,7 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
     }
 }
 
-priv fn direct_size(n: u64) -> bool { n >= 49152 && n < 196608 }
+priv fn direct_size(n: u64) -> bool { n >= 49152 }
 
 priv struct Folder {
     snapshot: i32,
