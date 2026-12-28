@@ -25,6 +25,13 @@ jobs:
       - name: Verify static and dynamic responses
         working-directory: blood-web
         run: ./test.sh
+      - name: Verify generated Markdown and discovery endpoints
+        working-directory: blood-web
+        run: |
+          python3 -m venv "$RUNNER_TEMP/agent-docs"
+          "$RUNNER_TEMP/agent-docs/bin/pip" install -r tools/agent-docs/requirements.txt
+          "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
+          BLOOD_WEB_DIRECT=1 "$RUNNER_TEMP/agent-docs/bin/python" tools/agent-docs/test.py
       - name: Verify direct writes and mixed pipelined responses
         working-directory: blood-web
         run: |
