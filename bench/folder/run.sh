@@ -31,13 +31,13 @@ seconds_per_trial=3
 if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   root="$work/site"
   mkdir "$root"
-  cp docs/public/index.html "$root/"
+  cp /tmp/generated/* "$root/"
   paths=()
   files=()
   case "${SWEEP:-}" in
     headers)
       if [[ ${LARGE_HTML:-0} == 1 ]]; then sizes=(160 192 256 384 512 1024 4096)
-      else sizes=(home 32 48 64 80 96 112 128); fi ;;
+      else sizes=(home llms.txt llms-full.txt getting-started.md 32 1024 4096); fi ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
@@ -45,9 +45,9 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(direct nginx)
-    n=2
-    rounds=4
+    names=(direct nginx apache)
+    n=3
+    rounds=3
     seconds_per_trial=2
     export BLOOD_WEB_SENDFILE=0 BLOOD_WEB_DIRECT=1
   elif [[ -n ${SWEEP:-} ]]; then
@@ -62,6 +62,9 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
     if [[ $size == home ]]; then
       paths+=(/)
       files+=("$root/index.html")
+    elif [[ $size == *.* ]]; then
+      paths+=("/$size")
+      files+=("$root/$size")
     else
       paths+=("/$size.html")
       files+=("$root/$size.html")
@@ -77,7 +80,7 @@ fi
 echo "Revision $(git rev-parse HEAD)"
 uname -srmo
 lscpu | grep -E '^(CPU\(s\):|Model name:|Thread\(s\) per core:)'
-dpkg-query -W nginx caddy wrk
+dpkg-query -W nginx apache2 wrk
 sha256sum ./blood-web "${files[@]}"
 wc -c "${files[@]}"
 echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 1 client thread, 8 connections"
@@ -110,25 +113,31 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ ${SWEEP:-} != headers ]]; then
-if [[ -n ${SWEEP:-} ]]; then
-  BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
-else
-  caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
-fi
+cat > "$work/httpd.conf" <<CONF
+ServerRoot "$work"
+DefaultRuntimeDir "$work"
+PidFile "$work/httpd.pid"
+ErrorLog /dev/stderr
+ServerName localhost
+Listen 127.0.0.1:18082
+LoadModule mpm_event_module /usr/lib/apache2/modules/mod_mpm_event.so
+LoadModule authz_core_module /usr/lib/apache2/modules/mod_authz_core.so
+LoadModule dir_module /usr/lib/apache2/modules/mod_dir.so
+LoadModule mime_module /usr/lib/apache2/modules/mod_mime.so
+TypesConfig /etc/mime.types
+DocumentRoot "$root"
+DirectoryIndex index.html
+<Directory "$root">
+  AllowOverride None
+  Require all granted
+  Options FollowSymLinks
+</Directory>
+KeepAlive On
+MaxKeepAliveRequests 1000000
+EnableSendfile On
+CONF
+/usr/sbin/apache2 -X -f "$work/httpd.conf" >"$work/apache.log" 2>&1 &
 pids+=("$!")
-
-if [[ -n ${BASELINE_BIN:-} ]]; then
-  BLOOD_WEB_SENDFILE=0 BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
-  pids+=("$!")
-  if [[ ${SWEEP:-} != headers ]]; then
-    sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
-    nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
-    pids+=("$!")
-  fi
-fi
-
-fi
 # Verify all responses before collecting a single timing.
 for j in "${!paths[@]}"; do
   for i in "${!names[@]}"; do

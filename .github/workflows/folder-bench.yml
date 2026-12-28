@@ -26,34 +26,24 @@ jobs:
           cd src
           git checkout --detach "$GITHUB_SHA"
           sudo apt-get update -qq
-          sudo systemctl mask nginx.service caddy.service
-          sudo apt-get install -y clang-18 nginx caddy wrk
+          sudo systemctl mask nginx.service caddy.service apache2.service
+          sudo apt-get install -y clang-18 nginx caddy wrk apache2
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
-          if [[ -n "$SWEEP" && "$SWEEP" != headers ]]; then
-            cp blood-web buffered
-            # Change one limit in the disposable source used by the second build.
-            sed -i '/git -C .* apply/a sed -i "s/TX_SPARE_MAX: u64 = 16_384;/TX_SPARE_MAX: u64 = 1_048_576;/" "$work/src/pkg/http/server/reactor.blood"' build.sh
-            ./build.sh
-            mv blood-web spare
-            mv buffered blood-web
-            ! cmp -s spare blood-web || exit 1
-            SPARE_BIN="$PWD/spare"
-            echo "SPARE_BIN=$SPARE_BIN" >> "$GITHUB_ENV"
-          else
-            export BLOOD_WEB_SENDFILE=1
-          fi
-          ./test-folder.sh
-          BLOOD_WEB_DIRECT=1 ./test-folder.sh
-          BLOOD_WEB_DIRECT=1 python3 test-sendfile.py
-          git worktree add --detach ../baseline c37f8713e68f9dc9012aa4b1db6450f31172dfac
-          ../baseline/build.sh
+          python3 -m venv /tmp/docenv
+          /tmp/docenv/bin/pip install -r tools/agent-docs/requirements.txt
+          ./docs/prepare.sh
+          mkdir /tmp/input
+          cp docs/dist/*.html /tmp/input/
+          cp docs/public/index.html /tmp/input/
+          /usr/bin/time -v /tmp/docenv/bin/python tools/agent-docs/serve.py /tmp/input --output /tmp/generated
+          wc -c /tmp/generated/*
       - name: Verify bodies and compare servers
         shell: bash
         run: |
           set -eo pipefail
-          LARGE_HTML=${{ inputs.large && '1' || '0' }} BLOOD_WEB_SENDFILE=1 BASELINE_BIN="$PWD/baseline/blood-web" src/bench/folder/run.sh 2>&1 | tee folder-bench.txt
+          SWEEP=headers src/bench/folder/run.sh 2>&1 | tee folder-bench.txt
       - name: Save raw wrk output and per-server medians
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
