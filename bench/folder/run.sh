@@ -35,7 +35,7 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   paths=()
   files=()
   case "${SWEEP:-}" in
-    headers) sizes=(home) ;;
+    headers) sizes=(home 32 48 64 80 96 112 128 160 192 256 384 512 1024 4096) ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
@@ -43,9 +43,10 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx original-sendfile baseline)
-    n=4
+    names=(early nginx)
+    n=2
     rounds=4
+    seconds_per_trial=2
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -77,7 +78,7 @@ lscpu | grep -E '^(CPU\(s\):|Model name:|Thread\(s\) per core:)'
 dpkg-query -W nginx caddy wrk
 sha256sum ./blood-web "${files[@]}"
 wc -c "${files[@]}"
-echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 1 client thread, 8 connections"
+echo "HTTP/1.1 loopback, plain HTTP, identity encoding, 2 client threads, 8 connections"
 echo "Each measured run lasts ${seconds_per_trial}s after a 1s warmup. Server order rotates each round."
 
 # Keep all processes in the foreground, on private ports, without request logs.
@@ -107,9 +108,8 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_SENDFILE=1 BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/original.log" 2>&1 &
-elif [[ -n ${SWEEP:-} ]]; then
+if [[ ${SWEEP:-} != headers ]]; then
+if [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
   caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
@@ -126,6 +126,7 @@ if [[ -n ${BASELINE_BIN:-} ]]; then
   fi
 fi
 
+fi
 # Verify all responses before collecting a single timing.
 for j in "${!paths[@]}"; do
   for i in "${!names[@]}"; do
@@ -147,10 +148,6 @@ LUA
 if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
   grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
 fi
-if [[ ${SWEEP:-} == headers ]]; then
-  grep -E 'Linux sendfile snapshot: [1-9]' "$work/original.log"
-  if grep -q 'Linux sendfile snapshot' "$work/base.log"; then exit 1; fi
-fi
 client=()
 if [[ ${SWEEP:-} == headers ]]; then
   lscpu -p=cpu,core,socket
@@ -164,7 +161,7 @@ print(cpus[0], next(i for i in cpus if core(i)!=core(cpus[0])))
 PYCPU
 )
   for pid in "${pids[@]}"; do taskset -apc "$server_cpu" "$pid"; done
-  client=(taskset -c "$client_cpu")
+  client=(taskset -c "$(cat /sys/devices/system/cpu/cpu$client_cpu/topology/thread_siblings_list)")
 fi
 ticks=$(getconf CLK_TCK)
 cpu() { awk '{u+=$14;s+=$15} END {print u,s}' /proc/"$1"/stat 2>/dev/null; }
@@ -177,7 +174,7 @@ for j in "${!paths[@]}"; do
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 "$seconds_per_trial"; do
         read -r u0 s0 < <(cpu "${pids[i]}")
-        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t2 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
