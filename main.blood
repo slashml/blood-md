@@ -174,7 +174,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, gather: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, transfer: str) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -214,6 +214,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, ga
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
+    let gather = transfer != ""
     let raw = if enable_files && !gather { std.os.snapshot_fd() } else { -1 }
     if raw < 0 && !gather {
         provide { App.Folder(routes, markdown, types, bodies, compressed) } {
@@ -234,7 +235,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, ga
             } else { snapshots.push([]) }
         }
         std.sys.Stdio.write_out("Vectored folder responses enabled\n")?
-        let handler = Folder { snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+        let handler = Folder { snapshot: if transfer == "32k" { -2 } else if transfer == "48k" { -3 } else { -1 }, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
         let socket = http.listen_on(addr, port)?
         defer std.sys.Net.close(move socket) ?? ()
         http.serve_snapshots(socket, mut handler, http.Config {}, 10000, move snapshots)?
@@ -274,7 +275,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_GATHER") ?? "") == "1")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", std.sys.Env.var("BLOOD_WEB_TUNE") ?? "")?
         return
     }
     let source = std.sys.Fs.read_text(path)?
