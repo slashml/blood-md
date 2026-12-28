@@ -183,14 +183,14 @@ for j in "${!paths[@]}"; do
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 "$seconds_per_trial"; do
         read -r u0 s0 < <(cpu "${pids[i]}")
-        /usr/bin/time -f "%U %S" -o "$work/client" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        /usr/bin/time -f "%U %S" -o "$work/client.cpu" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
         fi
       done
       read -r u1 s1 < <(cpu "${pids[i]}")
-      read -r cu cs < "$work/client"
+      read -r cu cs < "$work/client.cpu"
       awk -v u=$((u1-u0)) -v s=$((s1-s0)) -v hz="$ticks" -v c="$cu" -v k="$cs" '/requests in/{printf "CPU_us %.3f %.3f %.3f %.3f\n",u*1e6/hz/$1,s*1e6/hz/$1,c*1e6/$1,k*1e6/$1}' "$work/wrk"
       cat "$work/wrk"
       awk -v name="${names[i]}" -v path="${paths[j]}" -v trial="$((round+1))" \
