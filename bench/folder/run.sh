@@ -45,7 +45,7 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
     : "${BASELINE_BIN:?}"
     names=(early nginx original-sendfile baseline)
     n=4
-    rounds=8
+    rounds=4
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -151,6 +151,23 @@ if [[ ${SWEEP:-} == headers ]]; then
   grep -E 'Linux sendfile snapshot: [1-9]' "$work/original.log"
   if grep -q 'Linux sendfile snapshot' "$work/base.log"; then exit 1; fi
 fi
+client=()
+if [[ ${SWEEP:-} == headers ]]; then
+  lscpu -p=cpu,core,socket
+  read -r server_cpu client_cpu < <(python3 - <<'PYCPU'
+import os
+from pathlib import Path
+cpus=sorted(os.sched_getaffinity(0))
+def core(i):
+    return Path(f"/sys/devices/system/cpu/cpu{i}/topology/thread_siblings_list").read_text()
+print(cpus[0], next(i for i in cpus if core(i)!=core(cpus[0])))
+PYCPU
+)
+  for pid in "${pids[@]}"; do taskset -apc "$server_cpu" "$pid"; done
+  client=(taskset -c "$client_cpu")
+fi
+ticks=$(getconf CLK_TCK)
+cpu() { awk '{u+=$14;s+=$15} END {print u,s}' /proc/"$1"/stat 2>/dev/null; }
 for j in "${!paths[@]}"; do
   for ((round=0; round<rounds; round++)); do
     for slot in "${!names[@]}"; do
@@ -159,12 +176,16 @@ for j in "${!paths[@]}"; do
       kill -0 "${pids[i]}"
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 "$seconds_per_trial"; do
-        wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        read -r u0 s0 < <(cpu "${pids[i]}")
+        /usr/bin/time -f "%U %S" -o "$work/client" "${client[@]}" wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
         fi
       done
+      read -r u1 s1 < <(cpu "${pids[i]}")
+      read -r cu cs < "$work/client"
+      awk -v u=$((u1-u0)) -v s=$((s1-s0)) -v hz="$ticks" -v c="$cu" -v k="$cs" '/requests in/{printf "CPU_us %.3f %.3f %.3f %.3f\n",u*1e6/hz/$1,s*1e6/hz/$1,c*1e6/$1,k*1e6/$1}' "$work/wrk"
       cat "$work/wrk"
       awk -v name="${names[i]}" -v path="${paths[j]}" -v trial="$((round+1))" \
         '/99%/{p99=$2} /Requests\/sec:/{print path,name,trial,$2,p99}' "$work/wrk" >> "$work/results"
