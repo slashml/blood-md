@@ -237,7 +237,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tu
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let batch: u64 = if tune == "32k" { 32768 } else if tune == "48k" { 49152 } else if tune == "64k" { 65536 } else { 2147479552 }
+    let batch: u64 = if tune == "40k" { 40960 } else if tune == "48k" { 49152 } else if tune == "56k" { 57344 } else { 2147479552 }
     let folder = Folder { batch: batch, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()

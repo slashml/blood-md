@@ -43,10 +43,10 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx 32k 48k 64k)
+    names=(early nginx 40k 48k 56k)
     n=5
     rounds=5
-    seconds_per_trial=2
+    seconds_per_trial=3
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -109,7 +109,7 @@ pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
 if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_TUNE=32k BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
+  BLOOD_WEB_TUNE=40k BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
 elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
@@ -158,20 +158,6 @@ if [[ ${SWEEP:-} == headers ]]; then
   for i in 3 4; do grep "Linux sendfile snapshot" "$work/$i.log"; done
 fi
 client=()
-if [[ ${SWEEP:-} == headers ]]; then
-  lscpu -p=cpu,core,socket
-  read -r server_cpu client_cpu < <(python3 - <<'PYCPU'
-import os
-from pathlib import Path
-cpus=sorted(os.sched_getaffinity(0))
-def core(i):
-    return Path(f"/sys/devices/system/cpu/cpu{i}/topology/thread_siblings_list").read_text()
-print(cpus[0], next(i for i in cpus if core(i)!=core(cpus[0])))
-PYCPU
-)
-  for pid in "${pids[@]}"; do taskset -apc "$server_cpu" "$pid"; done
-  client=(taskset -c "$client_cpu")
-fi
 ticks=$(getconf CLK_TCK)
 cpu() { awk '{u+=$14;s+=$15} END {print u,s}' /proc/"$1"/stat 2>/dev/null; }
 for j in "${!paths[@]}"; do
