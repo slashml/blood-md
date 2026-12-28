@@ -25,6 +25,9 @@ jobs:
       - name: Verify static and dynamic responses
         working-directory: blood-web
         run: ./test.sh
+      - name: Verify Linux worker distribution and shutdown
+        working-directory: blood-web
+        run: python3 test-workers.py
       - name: Verify generated Markdown and discovery endpoints
         working-directory: blood-web
         run: |
