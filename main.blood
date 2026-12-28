@@ -79,33 +79,58 @@ priv fn accepts_gzip(value: str) -> bool {
     false
 }
 
-priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
-    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
-        b.add(.Get, "/", 1)?
-        b.add(.Get, "/*path", 2)?
-        b.add(.Get, "/health", 3)?
-    }
+priv struct Folder {
+    routes: std.Map<str, u64>,
+    markdown: Vec<u64>,
+    types: Vec<str>,
+    bodies: Vec<Vec<u8>>,
+    compressed: Vec<Vec<u8>>,
+}
 
-    fn handle(mut req: http.Request) -> http.Response {
-        let route = req.route_id()
-        if route == 3 { return http.Response.text(200, "ok") }
-        if route != 1 && route != 2 { return http.unmatched_response(req) ?? http.Response.status(404) }
-        let missing = bodies.len()
-        let found = routes_by_path.lookup_bytes(req.path()) ?? missing
+// Serialize the headers with the standard HEAD writer, then copy the selected
+// representation directly into the connection buffer, skipping the owned clone.
+priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, mime: str, zipped: bool, body: [u8]) {
+    let policy = if status == 404 { "no-store" } else { "public, max-age=60" }
+    let reply = http.Response { status, content_type: mime.clone(), headers: "", body: .SizedEmpty(body.len) }
+        .with_header("Vary", "Accept, Accept-Encoding")
+        .with_header("Cache-Control", policy)
+        .with_header("X-Content-Type-Options", "nosniff")
+        .with_header("X-Served-By", "Blood")
+    if zipped { reply = reply.with_header("Content-Encoding", "gzip") }
+    http.write_response(mut tx, move reply, date, close, .HeadOnly)
+    if !head { tx.push_bytes(body) }
+}
+
+impl http.Handler for Folder {
+    fn check_head(mut h: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool { true }
+
+    fn handle(mut h: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
+        let head = req.head.method is .Head
+        let mode = if head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }
+        if !(req.head.method is .Get | .Head) {
+            http.write_response(mut tx, http.Response.wrong_method("GET, HEAD"), date, close, mode)
+            return
+        }
+        let path = http.path(rx, req.head)
+        if path == "/health" {
+            http.write_response(mut tx, http.Response.text(200, "ok"), date, close, mode)
+            return
+        }
+        let missing = h.bodies.len()
+        let found = h.routes.lookup(path) ?? missing
         let status: u16 = if found == missing { 404 } else { 200 }
-        let idx = if found == missing { routes_by_path.lookup("/404.html") ?? missing } else { found }
-        if idx == missing { return http.Response.status(404) }
-        let file = if status == 200 && markdown[idx] != idx && (req.header("Accept") ?? "") == "text/markdown" { markdown[idx] } else { idx }
-        let policy = if status == 404 { "no-store" } else { "public, max-age=60" }
-        let zipped = compressed[file].len() > 0 && accepts_gzip(req.header("Accept-Encoding") ?? "")
-        let body = if zipped { compressed[file].clone() } else { bodies[file].clone() }
-        let reply = http.Response.bytes(status, move body).with_content_type(types[file])
-            .with_header("Vary", "Accept, Accept-Encoding")
-            .with_header("Cache-Control", policy)
-            .with_header("X-Content-Type-Options", "nosniff")
-            .with_header("X-Served-By", "Blood")
-        if zipped { return reply.with_header("Content-Encoding", "gzip") }
-        reply
+        let idx = if status == 404 { h.routes.lookup("/404.html") ?? missing } else { found }
+        if idx == missing {
+            http.write_response(mut tx, http.Response.status(404), date, close, mode)
+            return
+        }
+        let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
+        let zipped = h.compressed[file].len() > 0 && accepts_gzip(http.request_header(req, rx, "Accept-Encoding") ?? "")
+        if zipped {
+            send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].view_of())
+        } else {
+            send_file(mut tx, date, close, head, status, h.types[file], false, h.bodies[file].view_of())
+        }
     }
 }
 
@@ -149,9 +174,10 @@ priv fn serve_folder(root: str, port: u16, exposed: bool) needs { std.sys.Fs, st
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
-    provide { App.Folder(routes, markdown, types, bodies, compressed) } {
-        http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
-    }
+    let folder = Folder { routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let listener = http.listen_on(addr, port)?
+    defer std.sys.Net.close(move listener) ?? ()
+    http.serve_handler(listener, mut folder, http.Config {}, 10000)?
 }
 
 pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
