@@ -287,10 +287,9 @@ impl http.Handler for Folder {
         }
         let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
         let has_gzip = h.compressed[file].len() > 0
-        let accept = http.request_header(req, rx, "Accept-Encoding") ?? ""
         let coding = if h.brotli.len() > 0 {
-            encoding(accept, h.brotli[file] != missing, has_gzip)
-        } else if has_gzip && accepts_gzip(accept) { "gzip" } else { "identity" }
+            encoding(http.request_header(req, rx, "Accept-Encoding") ?? "", h.brotli[file] != missing, has_gzip)
+        } else if has_gzip && accepts_gzip(http.request_header(req, rx, "Accept-Encoding") ?? "") { "gzip" } else { "identity" }
         if coding == "" {
             let reply = http.Response.status(406).with_header("Vary", "Accept, Accept-Encoding")
             http.write_response(mut tx, move reply, date, close, mode)
