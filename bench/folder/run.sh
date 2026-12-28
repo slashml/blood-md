@@ -35,18 +35,29 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   paths=()
   files=()
   case "${SWEEP:-}" in
+    gather) sizes=(home) ;;
+    controls) sizes=(32 128 256) ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
     *) exit 2 ;;
   esac
   if [[ -n ${SWEEP:-} ]]; then
-    : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
+    if [[ $SWEEP == gather || $SWEEP == controls ]]; then
+      : "${BASELINE_BIN:?}"
+      export BLOOD_WEB_SENDFILE=0
+      names=(gather nginx baseline)
+      n=3
+      rounds=6
+      if [[ $SWEEP == controls ]]; then rounds=3; seconds_per_trial=2; fi
+    else
+      : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
     export BLOOD_WEB_SENDFILE=0
     names[2]=spare-1m
     sha256sum "$SPARE_BIN"
     rounds=3
     seconds_per_trial=2
+    fi
   fi
   for size in "${sizes[@]}"; do
     if [[ $size == home ]]; then
@@ -96,18 +107,22 @@ http {
     }
 }
 CONF
-BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
+gather=0
+if [[ ${names[0]} == gather ]]; then gather=1; fi
+BLOOD_WEB_GATHER=$gather BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ -n ${SWEEP:-} ]]; then
+if [[ $gather == 1 ]]; then
+  BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
+elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
   caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
 fi
 pids+=("$!")
 
-if [[ -n ${BASELINE_BIN:-} ]]; then
+if [[ $gather == 0 && -n ${BASELINE_BIN:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
   sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
@@ -128,6 +143,7 @@ for j in "${!paths[@]}"; do
   done
 done
 
+if [[ $gather == 1 ]]; then grep -F "Vectored folder responses enabled" "$work/blood.log"; fi
 cat > "$work/latency.lua" <<'LUA'
 done = function(summary, latency, requests)
   io.write(string.format("p95_us %d\n", latency:percentile(95)))
