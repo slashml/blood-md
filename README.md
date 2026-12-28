@@ -97,6 +97,20 @@ For repeat crawls, add [`--crawl`](tools/agent-docs/CRAWL.md) to generate a 65-b
 
 Prefer your own cloud? Run the server on [Cloudflare Containers](deploy/README.md#cloudflare-containers), [Docker or Cloud Run](deploy/README.md#docker-or-a-container-host). [Vercel](deploy/README.md#vercel) can publish static HTML or forward requests to a running Blood Web server.
 
+### Linux workers
+
+Build the server from this checkout, then run the included supervisor with Bash 5.1 or newer. This example starts two independent processes on the default loopback interface.
+
+```sh
+PORT=8080 ./workers.sh 2 examples/site
+```
+
+Linux distributes new TCP connections among workers using `SO_REUSEPORT`. Requests on one keep-alive connection stay on one worker. The ordinary `blood-web serve` command and a count of one retain the exclusive listener. The same wrapper works with `BLOOD_WEB_DIRECT=1` or `BLOOD_WEB_SENDFILE=1`.
+
+Start with one worker per available core and measure under your own traffic. Each process loads and compresses its own snapshot. Budget memory per worker, use a fixed public directory and restart the group after edits. Bind a distinct address or port for every site. Reuse-port groups under the same user can otherwise serve different sites on the same port.
+
+Send SIGTERM to the wrapper to stop the group. A worker exit stops the other processes and the wrapper exits with status 1 so your service manager can restart it. Shutdown closes active connections. For an external process manager, set `BLOOD_WEB_REUSEPORT=1` on each Linux folder server to enable the shared port without the wrapper.
+
 ## Performance
 
 On the same Ubuntu runner, Blood Web served the 991-byte `llms.txt` at **2.51× Nginx’s throughput and 2.25× Caddy’s**. Nginx led on the larger HTML page.
