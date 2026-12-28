@@ -165,7 +165,7 @@ index 94d484d..b3c1e40 100644
      recycle_rx_if_drained(mut r, slot)
      r.slots[slot].conn.phase() is Phase.Reading { until_ms: _ } && r.slots[slot].conn.owed()
  }
-@@ -1187,9 +1204,35 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
+@@ -1187,9 +1204,39 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
  }
 
  /// Writes what c has to send until the socket is full or the answers are out; true on failure.
@@ -176,17 +176,21 @@ index 94d484d..b3c1e40 100644
 +        if c.pending_file is .Some(span) {
 +            let remaining = c.tx.len() - c.sent
 +            let flow = if span.fd < 0 {
-+                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + (if remaining > 0 { 0u64 } else { span.length })))
++                // Limit direct writes to one 256 KiB slice per writable event.
++                let chunk = if remaining > 0 { 0u64 } else if span.length > 262144 { 262144u64 } else { span.length }
++                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + chunk))
 +            } else { SocketTransportOps.file_write(fd, span, c.tx, c.sent) }
 +            match flow {
 +                .Moved { n } => {
 +                    if n == 0 { c.hung_up(); break true }
-+                    // A single sendmsg can consume both the header and part of the body.
++                    // Header and body writes advance separate cursors.
 +                    if n <= remaining { c.sent += n; continue }
 +                    c.sent = c.tx.len()
 +                    let consumed = n - remaining
 +                    if consumed < span.length {
 +                        c.pending_file = .Some(FileRegion { fd: span.fd, index: span.index, offset: span.offset + consumed, length: span.length - consumed })
++                        // Level-triggered write interest resumes this connection on the next turn.
++                        if span.fd < 0 { break false }
 +                        continue
 +                    }
 +                    c.pending_file = .None

@@ -36,7 +36,8 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   files=()
   case "${SWEEP:-}" in
     headers)
-      if [[ ${LARGE_HTML:-0} == 1 ]]; then sizes=(160 192 256 384 512 1024 4096)
+      if [[ ${FAIRNESS:-0} == 1 ]]; then sizes=(home 1024 4096)
+      elif [[ ${LARGE_HTML:-0} == 1 ]]; then sizes=(160 192 256 384 512 1024 4096)
       else sizes=(home 32 48 64 80 96 112 128); fi ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
@@ -48,6 +49,11 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
     names=(direct nginx)
     n=2
     rounds=4
+    if [[ ${FAIRNESS:-0} == 1 ]]; then
+      names=(bounded nginx original)
+      n=3
+      rounds=3
+    fi
     seconds_per_trial=2
     export BLOOD_WEB_SENDFILE=0 BLOOD_WEB_DIRECT=1
   elif [[ -n ${SWEEP:-} ]]; then
@@ -110,7 +116,11 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ ${SWEEP:-} != headers ]]; then
+if [[ ${FAIRNESS:-0} == 1 && ${SWEEP:-} == headers ]]; then
+  BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/original.log" 2>&1 &
+  pids+=("$!")
+  sha256sum "$BASELINE_BIN"
+elif [[ ${SWEEP:-} != headers ]]; then
 if [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
@@ -143,6 +153,7 @@ for j in "${!paths[@]}"; do
 done
 
 if [[ ${SWEEP:-} == headers ]]; then grep -F "Direct folder responses enabled" "$work/blood.log"; fi
+if [[ ${names[0]} == bounded ]]; then grep -F "Direct folder responses enabled" "$work/original.log"; fi
 cat > "$work/latency.lua" <<'LUA'
 done = function(summary, latency, requests)
   io.write(string.format("p95_us %d\n", latency:percentile(95)))

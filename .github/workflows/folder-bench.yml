@@ -7,6 +7,10 @@ on:
         type: choice
         options: [none, low, high, headers]
         default: none
+      fairness:
+        description: Compare bounded and original direct writes with sweep=headers
+        type: boolean
+        default: false
       large:
         description: Compare synthetic 1 MiB and 4 MiB HTML bodies
         type: boolean
@@ -47,7 +51,12 @@ jobs:
           ./test-folder.sh
           BLOOD_WEB_DIRECT=1 ./test-folder.sh
           BLOOD_WEB_DIRECT=1 python3 test-sendfile.py
-          git worktree add --detach ../baseline c37f8713e68f9dc9012aa4b1db6450f31172dfac
+          base=c37f8713e68f9dc9012aa4b1db6450f31172dfac
+          if [[ "${{ inputs.fairness }}" == true ]]; then
+            base=194d3e005aa57902787deac7fb073807e2d271d2
+            echo "FAIRNESS=1" >> "$GITHUB_ENV"
+          fi
+          git worktree add --detach ../baseline "$base"
           ../baseline/build.sh
       - name: Verify bodies and compare servers
         shell: bash
