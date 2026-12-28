@@ -112,6 +112,7 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
 priv struct Folder {
     snapshot: i32,
     offsets: Vec<u64>,
+    lengths: Vec<u64>,
     routes: std.Map<str, u64>,
     markdown: Vec<u64>,
     types: Vec<str>,
@@ -121,7 +122,7 @@ priv struct Folder {
 
 // Write fixed fields directly. Only the MIME value needs header validation.
 // HEAD declares the same length as GET without copying representation bytes.
-priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, mime: str, zipped: bool, body: [u8]) {
+priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, mime: str, zipped: bool, length: u64, body: [u8]) {
     let writer = http.begin_response(mut tx, status, date)
     let _ = http.push_header(mut tx, writer, "Content-Type", mime)
     tx.push_str("Vary: Accept, Accept-Encoding\r\nX-Content-Type-Options: nosniff\r\nX-Served-By: Blood\r\n")
@@ -130,7 +131,7 @@ priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, 
     if zipped { tx.push_str("Content-Encoding: gzip\r\n") }
     if close { tx.push_str("Connection: close\r\n") }
     tx.push_str("Content-Length: ")
-    tx.push_u64(body.len)
+    tx.push_u64(length)
     tx.push_str("\r\n")
     http.finish_headers(mut tx, move writer)
     if !head { tx.push_bytes(body) }
@@ -162,11 +163,11 @@ impl http.Handler for Folder {
         let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
         let zipped = h.compressed[file].len() > 0 && accepts_gzip(http.request_header(req, rx, "Accept-Encoding") ?? "")
         if zipped {
-            send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].view_of())
+            send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].len(), h.compressed[file].view_of())
         } else {
-            let size = h.bodies[file].len()
+            let size = h.lengths[file]
             let use_file = !head && size >= 65536
-            send_file(mut tx, date, close, head || use_file, status, h.types[file], false, h.bodies[file].view_of())
+            send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
             if use_file { return .Some(http.FileRegion { fd: h.snapshot, offset: h.offsets[file], length: size }) }
         }
         .None
@@ -223,16 +224,19 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) ne
     let snapshot = std.os.from_raw(raw)
     defer std.sys.Fs.close(move snapshot) ?? ()
     let offsets: Vec<u64> = []
+    let lengths: Vec<u64> = []
     let offset: u64 = 0
     for i in 0..count {
         offsets.push(offset)
+        lengths.push(bodies[i].len())
         if bodies[i].len() >= 65536 {
             std.sys.Fs.write_all(snapshot, bodies[i].view_of())?
             offset += bodies[i].len()
+            bodies[i] = []
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let folder = Folder { snapshot: raw, offsets: move offsets, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let folder = Folder { snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?

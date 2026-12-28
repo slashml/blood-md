@@ -85,6 +85,14 @@ for j in 0 1; do
   done
 done
 
+cat > "$work/latency.lua" <<'LUA'
+done = function(summary, latency, requests)
+  io.write(string.format("p95_us %d\n", latency:percentile(95)))
+end
+LUA
+if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
+  grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
+fi
 for j in 0 1; do
   for round in "${!names[@]}"; do
     for slot in "${!names[@]}"; do
@@ -93,7 +101,7 @@ for j in 0 1; do
       kill -0 "${pids[i]}"
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
       for seconds in 1 3; do
-        wrk -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
+        wrk -s "$work/latency.lua" -t1 -c8 -d"${seconds}s" --latency -H 'Accept-Encoding: identity' "$url" >"$work/wrk"
         if grep -Eq 'Socket errors|Non-2xx' "$work/wrk" || ! awk '/Requests\/sec:/{ok=($2>0)} END{exit !ok}' "$work/wrk"; then
           cat "$work/wrk"
           exit 1
