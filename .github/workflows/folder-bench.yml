@@ -1,5 +1,11 @@
 name: Folder benchmark
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      large:
+        description: Compare synthetic 1 MiB and 4 MiB HTML bodies
+        type: boolean
+        default: false
 permissions:
   contents: read
 jobs:
@@ -26,7 +32,7 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
-          BLOOD_WEB_SENDFILE=1 BASELINE_BIN="$PWD/baseline/blood-web" src/bench/folder/run.sh 2>&1 | tee folder-bench.txt
+          LARGE_HTML=${{ inputs.large && '1' || '0' }} BLOOD_WEB_SENDFILE=1 BASELINE_BIN="$PWD/baseline/blood-web" src/bench/folder/run.sh 2>&1 | tee folder-bench.txt
       - name: Save raw wrk output and per-server medians
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

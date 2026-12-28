@@ -25,6 +25,18 @@ n=${#names[@]}
 paths=(/ /llms.txt)
 files=(docs/public/index.html docs/public/llms.txt)
 
+if [[ ${LARGE_HTML:-0} == 1 ]]; then
+  # Run only in a disposable worktree. Never replace an existing file.
+  python3 - <<'PYTHON'
+from pathlib import Path
+root = Path('docs/public')
+for size in (1, 4):
+    with (root / f'bench-{size}m.html').open('xb') as f:
+        f.write(b'<p>' + b'x' * (size * 1048576 - 7) + b'</p>')
+PYTHON
+  paths=(/bench-1m.html /bench-4m.html)
+  files=(docs/public/bench-1m.html docs/public/bench-4m.html)
+fi
 echo "Revision $(git rev-parse HEAD)"
 uname -srmo
 lscpu | grep -E '^(CPU\(s\):|Model name:|Thread\(s\) per core:)'
