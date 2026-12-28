@@ -127,6 +127,20 @@ Two US mobile Lighthouse runs on December 26, 2026 scored our docs **87/100** wi
 
 </details>
 
+## Experimental Linux sendfile
+
+Build this branch from source, then run the following command.
+
+```sh
+BLOOD_WEB_SENDFILE=1 ./blood-web serve ./dist
+```
+
+At startup, Blood Web copies uncompressed files of 64 KiB or larger into one anonymous Linux memory file. A GET for these bytes uses `sendfile`. Smaller responses and precompressed gzip variants stay in memory buffers. HEAD returns headers only. Restart to pick up edits, just as in the default mode.
+
+Look for `Linux sendfile snapshot` in the startup log. If the kernel cannot create the memory file, the server uses the default buffered path. A failure while filling the snapshot stops startup. Allow memory for the site, gzip variants and the temporary copy of the file being transferred at startup.
+
+The build applies `sendfile.patch` to the pinned Blood checkout in the temporary build directory. To exercise partial transfers on Linux, run `strace -f -e trace=sendfile python3 test-sendfile.py` after building. To use the default path, leave `BLOOD_WEB_SENDFILE` unset.
+
 ## Build from source
 
 On Ubuntu 24.04 x86-64, run these commands from a fresh clone.

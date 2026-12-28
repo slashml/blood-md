@@ -7,6 +7,7 @@ work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 git clone -q --depth=1 -b v0.0.23 https://github.com/anomalyco/blood.git "$work/src"
 test "$(git -C "$work/src" rev-parse HEAD)" = f3fc22cb0beab5bef698feaf274a7d472deb61af
+git -C "$work/src" apply "$here/sendfile.patch"
 mkdir -p "$work/ws"/{pkg,docs}
 cp package.blood main.blood "$work/ws/docs/"
 cp workspace.txt "$work/ws/workspace.blood"

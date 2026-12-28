@@ -1,0 +1,187 @@
+diff --git a/pkg/http/h1/conn.blood b/pkg/http/h1/conn.blood
+index 5d6d28e..c759d23 100644
+--- a/pkg/http/h1/conn.blood
++++ b/pkg/http/h1/conn.blood
+@@ -60,7 +60,7 @@ pub trait Handler {
+     /// Ordinary handlers cannot accept socket ownership, so `101 Switching Protocols` responses
+     /// are dropped and close the connection; use [[StreamHandler]] with [[StreamAction.UpgradeDetach]]
+     /// for protocol upgrades.
+-    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes)
++    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> Option<FileRegion>
+ }
+
+ /// Appends an HTTP/1.1 response with an arbitrary binary `body` directly into `tx` (zero UTF-8
+@@ -149,6 +149,7 @@ priv struct ConnState {
+
+ /// One connection's bytes and its private phase.
+ pub struct Conn {
++    priv pending_file: Option<FileRegion> = .None,
+     /// Received bytes. `rx[..at]` is answered and waits to be dropped (`compact`); `rx[at..]`
+     /// is not yet answered. It holds at most one unfinished request, but a pipelined burst can
+     /// leave several whole ones here while `Writing` (answering stopped at [[PIPE_CAP]]): the
+@@ -401,6 +402,7 @@ priv enum Ask {
+ /// What [[drive_with_action]]'s responder asks for on one [[Ask]].
+ @derive(Copy)
+ priv enum DriveReply {
++    File(FileRegion),
+     Continue,
+     Refuse,
+     StartSse { config: SseConfig },
+@@ -525,6 +527,13 @@ priv fn drive_with_action(mut c: Conn, trust: AnswerTrust,
+                 } else {
+                     act(.Answer { req, close: close_now }, c.rx, c.at, now.date, mut c.tx)
+                 }
++                // Finish this body before queuing any later pipelined replies.
++                if reply is DriveReply.File(span) {
++                    c.pending_file = .Some(span)
++                    let closing = advance_after(mut c, req, close_now)
++                    compact(mut c)
++                    break closing
++                }
+                 let head_only: bool = head.method is .Head
+                 if reply is DriveReply.StartSse { config: scfg } {
+                     if c.tx.len() == start { http.begin_event_stream(mut c.tx, 200, now.date) }
+@@ -609,8 +618,10 @@ priv fn received_with_mode<H: Handler + ?Discard>(mut c: Conn, mut h: H, cfg: Co
+                 match ask {
+                     Ask.Gate { head } => if Handler.check_head(mut h, head, rx.view_range(at, rx.len()), date, mut tx) { DriveReply.Continue } else { DriveReply.Refuse },
+                     Ask.Answer { req, close } => {
+-                        Handler.handle(mut h, req, rx.view_range(at, rx.len()), date, close, mut tx)
+-                        DriveReply.Continue
++                        match Handler.handle(mut h, req, rx.view_range(at, rx.len()), date, close, mut tx) {
++                            .Some(span) => DriveReply.File(span),
++                            .None => DriveReply.Continue,
++                        }
+                     }
+                 }
+             }, cfg, now, force_close)
+@@ -1574,3 +1585,11 @@ pub fn tick(mut c: Conn, config: Config, now: Now) {
+ pub fn Conn.hung_up(mut c: Conn) {
+     set_state(mut c, PHASE_CLOSED, 0, 0, 0)
+ }
++
++/// The owner keeps the startup snapshot open throughout serve_handler.
++@derive(Copy)
++pub struct FileRegion {
++    pub fd: i32,
++    pub offset: u64,
++    pub length: u64,
++}
+diff --git a/pkg/http/h1/response.blood b/pkg/http/h1/response.blood
+index 7f83e82..6f6189a 100644
+--- a/pkg/http/h1/response.blood
++++ b/pkg/http/h1/response.blood
+@@ -583,8 +583,9 @@ pub fn PreparedReply.write(mut r: PreparedReply, mut tx: std.bytes.Bytes, date:
+
+ impl Handler for PreparedReply {
+     fn check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool { true }
+-    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
++    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> Option<FileRegion> {
+         h.write(mut tx, date, close, if req.head.method is .Head { BodyMode.HeadOnly } else { BodyMode.Full })
++        .None
+     }
+ }
+
+diff --git a/pkg/http/server/reactor.blood b/pkg/http/server/reactor.blood
+index 94d484d..fc7934e 100644
+--- a/pkg/http/server/reactor.blood
++++ b/pkg/http/server/reactor.blood
+@@ -191,6 +191,7 @@ priv service SocketTransportOps {
+     fn close(fd: i32) -> bool
+     fn is_live() -> bool
+     fn interest(_fd: i32, base: std.sys.Interest) -> std.sys.Interest { base }
++    fn file_write(_fd: i32, _region: FileRegion, _tx: std.bytes.Bytes, _from: u64) -> Flow { Flow.Failed }
+     fn flush_pending(_fd: i32) -> Flow { Flow.Moved { n: 0u64 } }
+     fn has_buffered_read(_fd: i32) -> bool { false }
+     fn deadline(_fd: i32) -> Option<u64> { Option.None }
+@@ -198,6 +199,15 @@ priv service SocketTransportOps {
+ }
+
+ priv layer LiveSocketTransport(t: SocketTransport): SocketTransportOps needs { std.sys.Net } {
++    fn file_write(fd: i32, span: FileRegion, tx: std.bytes.Bytes, from: u64) -> Flow {
++        let sock = std.os.from_raw(fd)
++        defer { let _ = std.os.into_raw(move sock) }
++        let file = std.os.from_raw(span.fd)
++        defer { let _ = std.os.into_raw(move file) }
++        try {
++            moved(std.sys.Net.send_snapshot(sock, file, tx.view_range(from, tx.len()), span.offset, span.length)?)
++        } catch { std.os.Errno { code } => socket_flow(code) }
++    }
+     fn accept() -> Option<Accepted> { .Some(t.accept()) }
+     fn read(fd: i32, mut rx: std.bytes.Bytes, spare: u64) -> Option<Flow> { .Some(SocketTransport.read_spare(t, fd, mut rx, spare)) }
+     fn write(fd: i32, tx: std.bytes.Bytes, from: u64) -> Option<Flow> { .Some(t.write(fd, tx, from)) }
+@@ -1190,6 +1200,25 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
+ priv fn flush<T: Transport>(mut c: Conn, mut t: T, fd: i32, cfg: Config, now_ms: u64, mut spare: std.bytes.Bytes) -> bool needs { SocketTransportOps } {
+     loop {
+         if interest(c) != Interest.Write { break false }
++        if c.pending_file is .Some(span) {
++            match SocketTransportOps.file_write(fd, span, c.tx, c.sent) {
++                .Moved { n } => {
++                    if n == 0 { c.hung_up(); break true }
++                    if c.sent < c.tx.len() { c.sent += n; continue }
++                    if n < span.length {
++                        c.pending_file = .Some(FileRegion { fd: span.fd, offset: span.offset + n, length: span.length - n })
++                        continue
++                    }
++                    c.pending_file = .None
++                    let _ = record_write(mut c, 0, cfg, now_ms)
++                    save_batch(mut c.tx, mut spare)
++                    release_drained(mut c)
++                    break false
++                }
++                .Blocked => break false,
++                _ => { c.hung_up(); break true }
++            }
++        }
+         match transport_write(mut t, fd, c.tx, c.sent) {
+             Flow.Moved { n } => {
+                 if record_write(mut c, n, cfg, now_ms) {
+diff --git a/std/os/net.blood b/std/os/net.blood
+index c999c59..629ac6b 100644
+--- a/std/os/net.blood
++++ b/std/os/net.blood
+@@ -512,6 +512,7 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
+ /// instead of raising `SIGPIPE`) and explicit-offset `sendfile(2)`.
+ @target(os: "linux")
+ priv shareable extern service NetVecSys {
++    fn snapshot(name: str, flags: u32) -> i32 = "memfd_create";
+     fn sendmsg(fd: i32, msg: NetMsgHdr2, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
+     /// Raw `sendfile` so the value-result `offset` survives a `-1` answer: Blood's fallible C
+     /// calls drop out-parameter writes on the error path, and Darwin/Linux can move bytes and
+@@ -2120,3 +2121,10 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
+         if std.os.settle(got)? is .Some(value) { break value } else { continue }
+     }
+ }
++
++/// Anonymous, close-on-exec backing store. Negative on unsupported hosts.
++pub fn std.os.snapshot_fd() -> i32 needs { std.sys.Fs } {
++    if std.os.linux() {
++        provide { NetVecSys } { NetVecSys.snapshot("blood-web", 1u32) }
++    } else { -1 }
++}
+diff --git a/std/sys/net.blood b/std/sys/net.blood
+index ba0f8d6..1afb38a 100644
+--- a/std/sys/net.blood
++++ b/std/sys/net.blood
+@@ -99,6 +99,9 @@ pub shareable service std.sys.Net default std.sys.Net.Live {
+     /// how many bytes the socket took, fewer when its send buffer filled. Empty slices are skipped;
+     /// both empty returns `0` without a syscall or validating `fd`. Suppresses `SIGPIPE` like `send`.
+     fn send_vectored2(fd: std.os.Fd, a: [u8], b: [u8]) -> u64 fails { std.sys.IoError };
++    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
++        fail std.os.Errno { code: std.os.ENOSYS }
++    }
+     /// Kernel zero-copy `sendfile` of up to `len` bytes from the opaque native-file witness
+     /// `file` (issued only by [[std.sys.Fs.native_fd]] for host descriptors) at `offset` to
+     /// socket `fd`: `Some` with bytes moved when this layer has native OS descriptors
+@@ -841,6 +844,12 @@ pub layer std.sys.Net.Live: std.sys.Net {
+             }
+         }
+     }
++    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
++        provide { std.os.Libc } {
++            if headers.len > 0 { std.os.send_more(sock, headers)? }
++            else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
++        }
++    }
+     fn try_sendfile_os(fd: std.os.Fd, file: std.sys.NativeFileFd, offset: u64, len: u64) -> Option<u64> fails { std.sys.IoError } {
+         let should_enter = len > 0u64 && offset <= std.sys.MAX_FILE_LEN && !(std.os.target() is .Wasm);
+         if should_enter && net_wait_is_sliced() {

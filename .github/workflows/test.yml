@@ -25,6 +25,14 @@ jobs:
       - name: Verify static and dynamic responses
         working-directory: blood-web
         run: ./test.sh
+      - name: Test Linux sendfile and confirm kernel transfers
+        working-directory: blood-web
+        run: |
+          BLOOD_WEB_SENDFILE=1 ./test-folder.sh
+          command -v strace || sudo apt-get install -y strace
+          strace -f -e trace=sendfile -o "$RUNNER_TEMP/transfers" python3 test-sendfile.py
+          cat "$RUNNER_TEMP/transfers"
+          grep -Eq 'sendfile\(.* = [1-9]' "$RUNNER_TEMP/transfers"
       - name: Verify the documentation server
         working-directory: blood-web
         run: |
