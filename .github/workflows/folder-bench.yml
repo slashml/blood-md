@@ -43,7 +43,8 @@ jobs:
         shell: bash
         run: |
           set -eo pipefail
-          SWEEP=headers src/bench/folder/run.sh 2>&1 | tee folder-bench.txt
+          cd src
+          python3 bench/folder/startup.py 2>&1 | tee ../folder-bench.txt
       - name: Save raw wrk output and per-server medians
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
