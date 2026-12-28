@@ -64,13 +64,14 @@ def prepare(source, target, search=False):
     for path in sorted(target.rglob("*.md")):
         if not path.is_file() or path.name == "404.md":
             continue
-        body = path.read_text(encoding="utf-8").strip()
+        original = path.read_text(encoding="utf-8")
+        body = original.strip()
         if not body:
             continue
         url = "/" + quote(path.relative_to(target).as_posix())
         title = next((line[2:].strip() for line in body.splitlines() if line.startswith("# ")), url)
         if search:
-            pages.append((url, title, path.read_text(encoding="utf-8")))
+            pages.append((url, title, original))
         title = title.replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
         links.append(f"- [{title}]({url})")
         full.append(f"Source: {url}\n\n{body}")

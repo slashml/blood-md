@@ -1,5 +1,6 @@
 """Build bounded posting lists and section files without modifying authored pages."""
 from collections import Counter, defaultdict
+import hashlib
 import json
 import re
 
@@ -37,7 +38,8 @@ def build_search(root, pages):
         for url, title, body in pages:
             for heading, text in sections(parser, body, title):
                 number += 1
-                section = f"/agent/s/{number}.md"
+                digest = hashlib.sha256(text.encode()).hexdigest()[:20]
+                section = f"/agent/s/{digest}.md"
                 (root / section[1:]).write_text(text, encoding="utf-8")
                 record = dict(title=heading[:90], source=url, section=section)
                 index.write(f"d:{number}\t" + json.dumps(record, separators=(",", ":")) + "\n")
