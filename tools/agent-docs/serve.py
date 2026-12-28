@@ -1,6 +1,7 @@
 """Serve a temporary public snapshot with Markdown and agent discovery files."""
 import argparse
 from pathlib import Path
+import signal
 import shutil
 import subprocess
 import tempfile
@@ -12,7 +13,7 @@ from markdownify import markdownify
 
 def copy_public(source, target):
     for path in sorted(source.iterdir()):
-        if path.name.startswith(".") or path.is_symlink() or path == target:
+        if path.name.startswith(".") or path.is_symlink():
             continue
         dest = target / path.name
         if path.is_dir():
@@ -41,12 +42,12 @@ def convert(path):
 
 
 def prepare(source, target):
-    if not source.is_dir() or source in target.parents:
-        raise ValueError("Use a public folder outside the temporary output directory tree")
+    if not source.is_dir() or source == target or source in target.parents:
+        raise ValueError("Choose a public folder that does not contain the temporary directory")
     copy_public(source, target)
     for page in sorted(target.rglob("*.html")):
         dest = page.with_suffix(".md")
-        if page.suffix != ".html" or page.name == "404.html" or dest.exists():
+        if not page.is_file() or page.suffix != ".html" or page.name == "404.html" or dest.exists():
             continue
         body = convert(page)
         if body:
@@ -79,4 +80,10 @@ if __name__ == "__main__":
     with tempfile.TemporaryDirectory(prefix="blood-docs-") as tmp:
         root = Path(tmp).resolve()
         prepare(args.directory.resolve(), root)
-        raise SystemExit(subprocess.call([args.server, "serve", str(root)]))
+        with subprocess.Popen([args.server, "serve", str(root)]) as server:
+            def stop(signum, frame):
+                server.terminate()
+
+            signal.signal(signal.SIGTERM, stop)
+            signal.signal(signal.SIGINT, stop)
+            raise SystemExit(server.wait())

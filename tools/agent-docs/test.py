@@ -3,6 +3,7 @@ import os
 import socket
 import subprocess
 import tempfile
+import sys
 import time
 from urllib.request import Request, urlopen
 
@@ -47,7 +48,10 @@ def test(root):
     with socket.socket() as sock:
         sock.bind(("127.0.0.1", 0))
         port = sock.getsockname()[1]
-    server = subprocess.Popen(["./blood-web", "serve", str(out)],
+    for name in ["llms.txt", "llms-full.txt"]:
+        (source / name).unlink()
+    server = subprocess.Popen([sys.executable, str(Path(__file__).with_name("serve.py")),
+                               "--server", "./blood-web", str(source)],
                               env=dict(os.environ, PORT=str(port), BLOOD_WEB_PUBLIC="0"))
     try:
         base = f"http://127.0.0.1:{port}/"
