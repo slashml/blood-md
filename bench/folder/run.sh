@@ -27,7 +27,7 @@ files=(docs/public/index.html docs/public/llms.txt)
 
 root="$PWD/docs/public"
 rounds=$n
-seconds_per_trial=2
+seconds_per_trial=3
 if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   root="$work/site"
   mkdir "$root"
@@ -35,7 +35,9 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   paths=()
   files=()
   case "${SWEEP:-}" in
-    headers) sizes=(home 64 128) ;;
+    headers)
+      if [[ ${LARGE_HTML:-0} == 1 ]]; then sizes=(160 192 256 384 512 1024 4096)
+      else sizes=(home 32 48 64 80 96 112 128); fi ;;
     low) sizes=(32 48 64 80 96 home) ;;
     high) sizes=(112 128 160 192 256 384 512) ;;
     "") sizes=(1024 4096) ;;
@@ -43,11 +45,11 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx direct 32k 48k)
-    n=5
-    rounds=3
+    names=(direct nginx)
+    n=2
+    rounds=4
     seconds_per_trial=2
-    export BLOOD_WEB_SENDFILE=1
+    export BLOOD_WEB_SENDFILE=0 BLOOD_WEB_DIRECT=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
     export BLOOD_WEB_SENDFILE=0
@@ -108,21 +110,15 @@ BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.lo
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
-if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_TUNE=direct BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
-elif [[ -n ${SWEEP:-} ]]; then
+if [[ ${SWEEP:-} != headers ]]; then
+if [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
   caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$root" >"$work/caddy.log" 2>&1 &
 fi
 pids+=("$!")
 
-if [[ ${SWEEP:-} == headers ]]; then
-  for i in 3 4; do
-    BLOOD_WEB_TUNE="${names[i]}" BLOOD_WEB_PUBLIC=0 PORT="${ports[i]}" ./blood-web serve "$root" >"$work/$i.log" 2>&1 &
-    pids+=("$!")
-  done
-elif [[ -n ${BASELINE_BIN:-} ]]; then
+if [[ -n ${BASELINE_BIN:-} ]]; then
   BLOOD_WEB_SENDFILE=0 BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
   if [[ ${SWEEP:-} != headers ]]; then
@@ -132,6 +128,7 @@ elif [[ -n ${BASELINE_BIN:-} ]]; then
   fi
 fi
 
+fi
 # Verify all responses before collecting a single timing.
 for j in "${!paths[@]}"; do
   for i in "${!names[@]}"; do
@@ -145,6 +142,7 @@ for j in "${!paths[@]}"; do
   done
 done
 
+if [[ ${SWEEP:-} == headers ]]; then grep -F "Direct folder responses enabled" "$work/blood.log"; fi
 cat > "$work/latency.lua" <<'LUA'
 done = function(summary, latency, requests)
   io.write(string.format("p95_us %d\n", latency:percentile(95)))
@@ -152,10 +150,6 @@ end
 LUA
 if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
   grep -E 'Linux sendfile snapshot: [1-9][0-9]* bytes' "$work/blood.log"
-fi
-if [[ ${SWEEP:-} == headers ]]; then
-  grep -F 'Vectored folder responses enabled' "$work/original.log"
-  for i in 3 4; do grep "Vectored folder responses enabled" "$work/$i.log"; done
 fi
 client=()
 ticks=$(getconf CLK_TCK)

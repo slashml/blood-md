@@ -109,6 +109,8 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
     }
 }
 
+priv fn direct_size(n: u64) -> bool { n >= 49152 && n < 196608 }
+
 priv struct Folder {
     snapshot: i32,
     offsets: Vec<u64>,
@@ -166,7 +168,7 @@ impl http.Handler for Folder {
             send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].len(), h.compressed[file].view_of())
         } else {
             let size = h.lengths[file]
-            let use_file = !head && size >= 65536
+            let use_file = !head && (if h.snapshot < 0 { direct_size(size) } else { size >= 65536 })
             send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
             if use_file { return .Some(http.FileRegion { fd: h.snapshot, index: file, offset: h.offsets[file], length: size }) }
         }
@@ -174,7 +176,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, transfer: str) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, direct: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -214,28 +216,27 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tr
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
-    let gather = transfer != ""
-    let raw = if enable_files && !gather { std.os.snapshot_fd() } else { -1 }
-    if raw < 0 && !gather {
+    let raw = if enable_files && !direct { std.os.snapshot_fd() } else { -1 }
+    if raw < 0 && !direct {
         provide { App.Folder(routes, markdown, types, bodies, compressed) } {
             http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
         }
         return
     }
-    if gather {
+    if direct {
         let snapshots: Vec<Vec<u8>> = []
         let starts: Vec<u64> = []
         let sizes: Vec<u64> = []
         for i in 0..count {
             starts.push(0)
             sizes.push(bodies[i].len())
-            if bodies[i].len() >= 65536 {
+            if direct_size(bodies[i].len()) {
                 let empty: Vec<u8> = []
                 snapshots.push(std.mem.replace(mut bodies[i], move empty))
             } else { snapshots.push([]) }
         }
-        std.sys.Stdio.write_out("Vectored folder responses enabled\n")?
-        let handler = Folder { snapshot: if transfer == "32k" { -2 } else if transfer == "48k" { -3 } else { -1 }, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+        std.sys.Stdio.write_out("Direct folder responses enabled\n")?
+        let handler = Folder { snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
         let socket = http.listen_on(addr, port)?
         defer std.sys.Net.close(move socket) ?? ()
         http.serve_snapshots(socket, mut handler, http.Config {}, 10000, move snapshots)?
@@ -275,7 +276,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", std.sys.Env.var("BLOOD_WEB_TUNE") ?? "")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_DIRECT") ?? "") == "1")?
         return
     }
     let source = std.sys.Fs.read_text(path)?

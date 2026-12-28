@@ -176,7 +176,7 @@ index 94d484d..b3c1e40 100644
 +        if c.pending_file is .Some(span) {
 +            let remaining = c.tx.len() - c.sent
 +            let flow = if span.fd < 0 {
-+                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + (if remaining > 0 { 0u64 } else if span.fd == -2 && span.length > 32768 { 32768u64 } else if span.fd == -3 && span.length > 49152 { 49152u64 } else { span.length })))
++                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + (if remaining > 0 { 0u64 } else { span.length })))
 +            } else { SocketTransportOps.file_write(fd, span, c.tx, c.sent) }
 +            match flow {
 +                .Moved { n } => {
@@ -245,7 +245,7 @@ index ba0f8d6..1afb38a 100644
      }
 +    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
 +        provide { std.os.Libc } {
-+            if headers.len > 0 { std.os.send(sock, headers)? }
++            if headers.len > 0 { std.os.send_more(sock, headers)? }
 +            else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
 +        }
 +    }

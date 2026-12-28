@@ -45,7 +45,8 @@ jobs:
             export BLOOD_WEB_SENDFILE=1
           fi
           ./test-folder.sh
-          for size in direct 32k 48k; do BLOOD_WEB_TUNE="$size" python3 test-sendfile.py; done
+          BLOOD_WEB_DIRECT=1 ./test-folder.sh
+          BLOOD_WEB_DIRECT=1 python3 test-sendfile.py
           git worktree add --detach ../baseline c37f8713e68f9dc9012aa4b1db6450f31172dfac
           ../baseline/build.sh
       - name: Verify bodies and compare servers
