@@ -1,5 +1,5 @@
 diff --git a/pkg/http/h1/conn.blood b/pkg/http/h1/conn.blood
-index 5d6d28e..5f61ad4 100644
+index 5d6d28e..c759d23 100644
 --- a/pkg/http/h1/conn.blood
 +++ b/pkg/http/h1/conn.blood
 @@ -60,7 +60,7 @@ pub trait Handler {
@@ -32,8 +32,8 @@ index 5d6d28e..5f61ad4 100644
                      act(.Answer { req, close: close_now }, c.rx, c.at, now.date, mut c.tx)
                  }
 +                // Finish this body before queuing any later pipelined replies.
-+                if reply is DriveReply.File(region) {
-+                    c.pending_file = .Some(region)
++                if reply is DriveReply.File(span) {
++                    c.pending_file = .Some(span)
 +                    let closing = advance_after(mut c, req, close_now)
 +                    compact(mut c)
 +                    break closing
@@ -48,7 +48,7 @@ index 5d6d28e..5f61ad4 100644
 -                        Handler.handle(mut h, req, rx.view_range(at, rx.len()), date, close, mut tx)
 -                        DriveReply.Continue
 +                        match Handler.handle(mut h, req, rx.view_range(at, rx.len()), date, close, mut tx) {
-+                            .Some(region) => DriveReply.File(region),
++                            .Some(span) => DriveReply.File(span),
 +                            .None => DriveReply.Continue,
 +                        }
                      }
@@ -82,7 +82,7 @@ index 7f83e82..6f6189a 100644
  }
  
 diff --git a/pkg/http/server/reactor.blood b/pkg/http/server/reactor.blood
-index 94d484d..409a6ed 100644
+index 94d484d..6ce80a5 100644
 --- a/pkg/http/server/reactor.blood
 +++ b/pkg/http/server/reactor.blood
 @@ -191,6 +191,7 @@ priv service SocketTransportOps {
@@ -97,17 +97,17 @@ index 94d484d..409a6ed 100644
  }
  
  priv layer LiveSocketTransport(t: SocketTransport): SocketTransportOps needs { std.sys.Net } {
-+    fn file_write(fd: i32, region: FileRegion, tx: std.bytes.Bytes, from: u64) -> Flow {
++    fn file_write(fd: i32, span: FileRegion, tx: std.bytes.Bytes, from: u64) -> Flow {
 +        let sock = std.os.from_raw(fd)
 +        defer { let _ = std.os.into_raw(move sock) }
-+        let file = std.os.from_raw(region.fd)
++        let file = std.os.from_raw(span.fd)
 +        defer { let _ = std.os.into_raw(move file) }
 +        try {
 +            provide { std.os.Libc } {
 +                if from < tx.len() {
 +                    moved(std.os.send_more(sock, tx.view_range(from, tx.len()))?)
 +                } else {
-+                    moved(std.os.sendfile(sock.borrow(), file.borrow(), region.offset, region.length)?)
++                    moved(std.os.sendfile(sock.borrow(), file.borrow(), span.offset, span.length)?)
 +                }
 +            }
 +        } catch { std.os.Errno { code } => socket_flow(code) }
@@ -119,13 +119,13 @@ index 94d484d..409a6ed 100644
  priv fn flush<T: Transport>(mut c: Conn, mut t: T, fd: i32, cfg: Config, now_ms: u64, mut spare: std.bytes.Bytes) -> bool needs { SocketTransportOps } {
      loop {
          if interest(c) != Interest.Write { break false }
-+        if c.pending_file is .Some(region) {
-+            match SocketTransportOps.file_write(fd, region, c.tx, c.sent) {
++        if c.pending_file is .Some(span) {
++            match SocketTransportOps.file_write(fd, span, c.tx, c.sent) {
 +                .Moved { n } => {
 +                    if n == 0 { c.hung_up(); break true }
 +                    if c.sent < c.tx.len() { c.sent += n; continue }
-+                    if n < region.length {
-+                        c.pending_file = .Some(FileRegion { fd: region.fd, offset: region.offset + n, length: region.length - n })
++                    if n < span.length {
++                        c.pending_file = .Some(FileRegion { fd: span.fd, offset: span.offset + n, length: span.length - n })
 +                        continue
 +                    }
 +                    c.pending_file = .None
