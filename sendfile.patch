@@ -82,7 +82,7 @@ index 7f83e82..6f6189a 100644
  }
  
 diff --git a/pkg/http/server/reactor.blood b/pkg/http/server/reactor.blood
-index 94d484d..6ce80a5 100644
+index 94d484d..9065674 100644
 --- a/pkg/http/server/reactor.blood
 +++ b/pkg/http/server/reactor.blood
 @@ -191,6 +191,7 @@ priv service SocketTransportOps {
@@ -93,7 +93,7 @@ index 94d484d..6ce80a5 100644
      fn flush_pending(_fd: i32) -> Flow { Flow.Moved { n: 0u64 } }
      fn has_buffered_read(_fd: i32) -> bool { false }
      fn deadline(_fd: i32) -> Option<u64> { Option.None }
-@@ -198,6 +199,21 @@ priv service SocketTransportOps {
+@@ -198,6 +199,15 @@ priv service SocketTransportOps {
  }
  
  priv layer LiveSocketTransport(t: SocketTransport): SocketTransportOps needs { std.sys.Net } {
@@ -103,19 +103,13 @@ index 94d484d..6ce80a5 100644
 +        let file = std.os.from_raw(span.fd)
 +        defer { let _ = std.os.into_raw(move file) }
 +        try {
-+            provide { std.os.Libc } {
-+                if from < tx.len() {
-+                    moved(std.os.send_more(sock, tx.view_range(from, tx.len()))?)
-+                } else {
-+                    moved(std.os.sendfile(sock.borrow(), file.borrow(), span.offset, span.length)?)
-+                }
-+            }
++            moved(std.os.send_snapshot(sock, file, tx.view_range(from, tx.len()), span.offset, span.length)?)
 +        } catch { std.os.Errno { code } => socket_flow(code) }
 +    }
      fn accept() -> Option<Accepted> { .Some(t.accept()) }
      fn read(fd: i32, mut rx: std.bytes.Bytes, spare: u64) -> Option<Flow> { .Some(SocketTransport.read_spare(t, fd, mut rx, spare)) }
      fn write(fd: i32, tx: std.bytes.Bytes, from: u64) -> Option<Flow> { .Some(t.write(fd, tx, from)) }
-@@ -1190,6 +1206,25 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
+@@ -1190,6 +1200,25 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
  priv fn flush<T: Transport>(mut c: Conn, mut t: T, fd: i32, cfg: Config, now_ms: u64, mut spare: std.bytes.Bytes) -> bool needs { SocketTransportOps } {
      loop {
          if interest(c) != Interest.Write { break false }
@@ -142,7 +136,7 @@ index 94d484d..6ce80a5 100644
              Flow.Moved { n } => {
                  if record_write(mut c, n, cfg, now_ms) {
 diff --git a/std/os/net.blood b/std/os/net.blood
-index c999c59..d9d325b 100644
+index c999c59..6516347 100644
 --- a/std/os/net.blood
 +++ b/std/os/net.blood
 @@ -512,6 +512,7 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
@@ -153,14 +147,21 @@ index c999c59..d9d325b 100644
      fn sendmsg(fd: i32, msg: NetMsgHdr2, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
      /// Raw `sendfile` so the value-result `offset` survives a `-1` answer: Blood's fallible C
      /// calls drop out-parameter writes on the error path, and Darwin/Linux can move bytes and
-@@ -2120,3 +2121,10 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
+@@ -2120,3 +2121,17 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
          if std.os.settle(got)? is .Some(value) { break value } else { continue }
      }
  }
 +
 +/// Anonymous, close-on-exec backing store. Negative on unsupported hosts.
-+pub fn std.os.snapshot_fd() -> i32 needs { std.os.Libc } {
++pub fn std.os.snapshot_fd() -> i32 needs { std.sys.Fs } {
 +    if std.os.linux() {
 +        provide { NetVecSys } { NetVecSys.snapshot("blood-web", 1u32) }
 +    } else { -1 }
++}
++
++pub fn std.os.send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 needs { std.sys.Net } fails { std.os.Errno } {
++    provide { std.os.Libc } {
++        if headers.len > 0 { std.os.send_more(sock, headers)? }
++        else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
++    }
 +}

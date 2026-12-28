@@ -213,7 +213,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) ne
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
-    let raw = if enable_files { provide { std.os.Libc } { std.os.snapshot_fd() } } else { -1 }
+    let raw = if enable_files { std.os.snapshot_fd() } else { -1 }
     if raw < 0 {
         provide { App.Folder(routes, markdown, types, bodies, compressed) } {
             http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
