@@ -76,17 +76,18 @@ Open [Getting started](http://127.0.0.1:8082/getting-started). For a single page
 
 ## Generate Markdown from an HTML site
 
-The optional preview launcher creates a temporary copy of a trusted public folder and serves it with Blood Web. Use Python 3.10+ and an installed server. From this checkout, replace `./dist` with your built site.
+Generate the files once during your build. Only the static output and Blood Web are needed at runtime. Use Python 3.10+ and an installed server. From this checkout, replace `./dist` with your built site.
 
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r tools/agent-docs/requirements.txt
-.venv/bin/python tools/agent-docs/serve.py ./dist
+.venv/bin/python tools/agent-docs/serve.py ./dist --output ./public-docs
+blood-web serve ./public-docs
 ```
 
-For a local build, add `--server ./blood-web`. Open `/llms.txt` for the page list or `/llms-full.txt` for the combined text. For example, a static `guide.html` produces `/guide.md`, also available from `/guide` with `Accept: text/markdown`.
+Use a new output path outside the source folder. For a temporary preview, omit `--output ./public-docs` and optionally add `--server ./blood-web`. Open `/llms.txt` for the page list or `/llms-full.txt` for the combined text. For example, a static `guide.html` produces `/guide.md`, also available from `/guide` with `Accept: text/markdown`.
 
-The launcher prefers the main content of UTF-8 HTML, skips 404 pages, dotfiles and symlinks, and preserves existing Markdown and discovery files. It indexes **all public Markdown**, including unlinked pages other than 404.md. Use only files intended for publication. It does not execute client JavaScript. Review conversion quality for complex layouts. Allow temporary disk and server memory for the expanded site. Restart to refresh it. The original folder stays unchanged.
+The launcher prefers the main content of UTF-8 HTML, skips 404 pages, dotfiles and symlinks, and preserves existing Markdown and discovery files. It indexes **all public Markdown**, including unlinked pages other than 404.md. Use only files intended for publication. It does not execute client JavaScript. Review conversion quality for complex layouts. Allow disk and server memory for the expanded site. Rebuild and restart to refresh it. The original folder stays unchanged.
 
 ## Deploy
 

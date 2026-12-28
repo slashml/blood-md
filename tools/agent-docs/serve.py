@@ -82,8 +82,21 @@ def prepare(source, target):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("directory", type=Path)
-    parser.add_argument("--server", default="blood-web")
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument("--server", default="blood-web")
+    modes.add_argument("--output", type=Path, help="Build a new folder and exit without serving")
     args = parser.parse_args()
+    if args.output:
+        source = args.directory.resolve()
+        target = args.output.resolve()
+        if target.exists() or args.output.is_symlink() or source in target.parents:
+            parser.error("Output must be a new directory outside the source")
+        with tempfile.TemporaryDirectory(dir=target.parent) as stage:
+            prepared = Path(stage) / "site"
+            prepared.mkdir()
+            prepare(source, prepared)
+            prepared.rename(target)
+        raise SystemExit(0)
     with tempfile.TemporaryDirectory(prefix="blood-docs-") as tmp:
         root = Path(tmp).resolve()
         prepare(args.directory.resolve(), root)

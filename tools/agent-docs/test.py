@@ -34,8 +34,10 @@ def test(root):
         <span hidden>junk</span><p>Run it</p></div>""")
     (source / "plain.html").write_text("<body><header><h1>Start</h1></header>Text</body>")
     out = root / "out"
-    out.mkdir()
-    prepare(source, out)
+    build = [sys.executable, str(Path(__file__).with_name("serve.py")), str(source), "--output"]
+    subprocess.run([*build, str(out)], check=True)
+    for unsafe in (source / "generated", out):
+        assert subprocess.run([*build, str(unsafe)], capture_output=True).returncode == 2
     body = (out / "guide one.md").read_text()
     for part in ["# Install", "echo hello", "```", "[reference](/ref)", "| Blood |"]:
         assert part in body, body
