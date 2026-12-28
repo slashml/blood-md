@@ -46,9 +46,9 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
     if [[ $SWEEP == gather || $SWEEP == controls ]]; then
       : "${BASELINE_BIN:?}"
       export BLOOD_WEB_SENDFILE=0
-      names=(gather nginx baseline)
-      n=3
-      rounds=6
+      names=(split32 nginx baseline early-sendfile)
+      n=4
+      rounds=4
       if [[ $SWEEP == controls ]]; then rounds=3; seconds_per_trial=2; fi
     else
       : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -108,7 +108,7 @@ http {
 }
 CONF
 gather=0
-if [[ ${names[0]} == gather ]]; then gather=1; fi
+if [[ ${names[0]} == split32 ]]; then gather=1; fi
 BLOOD_WEB_GATHER=$gather BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
@@ -122,6 +122,10 @@ else
 fi
 pids+=("$!")
 
+if [[ $gather == 1 ]]; then
+  BLOOD_WEB_PUBLIC=0 BLOOD_WEB_SENDFILE=1 PORT="${ports[3]}" ./blood-web serve "$root" >"$work/early.log" 2>&1 &
+  pids+=("$!")
+fi
 if [[ $gather == 0 && -n ${BASELINE_BIN:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
@@ -143,7 +147,10 @@ for j in "${!paths[@]}"; do
   done
 done
 
-if [[ $gather == 1 ]]; then grep -F "Vectored folder responses enabled" "$work/blood.log"; fi
+if [[ $gather == 1 ]]; then
+  grep -F "Vectored folder responses enabled" "$work/blood.log"
+  grep -E "Linux sendfile snapshot: [1-9]" "$work/early.log"
+fi
 cat > "$work/latency.lua" <<'LUA'
 done = function(summary, latency, requests)
   io.write(string.format("p95_us %d\n", latency:percentile(95)))

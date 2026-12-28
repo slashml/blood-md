@@ -32,10 +32,10 @@ index 5d6d28e..f7106c0 100644
 -    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes)
 +    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> Option<FileRegion>
  }
- 
+
  /// Appends an HTTP/1.1 response with an arbitrary binary `body` directly into `tx` (zero UTF-8
 @@ -149,6 +149,7 @@ priv struct ConnState {
- 
+
  /// One connection's bytes and its private phase.
  pub struct Conn {
 +    priv pending_file: Option<FileRegion> = .None,
@@ -95,7 +95,7 @@ index 7f83e82..6f6189a 100644
 --- a/pkg/http/h1/response.blood
 +++ b/pkg/http/h1/response.blood
 @@ -583,8 +583,9 @@ pub fn PreparedReply.write(mut r: PreparedReply, mut tx: std.bytes.Bytes, date:
- 
+
  impl Handler for PreparedReply {
      fn check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool { true }
 -    fn handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) {
@@ -104,7 +104,7 @@ index 7f83e82..6f6189a 100644
 +        .None
      }
  }
- 
+
 diff --git a/pkg/http/server/reactor.blood b/pkg/http/server/reactor.blood
 index 94d484d..b3c1e40 100644
 --- a/pkg/http/server/reactor.blood
@@ -120,7 +120,7 @@ index 94d484d..b3c1e40 100644
      fn deadline(_fd: i32) -> Option<u64> { Option.None }
 @@ -198,6 +200,20 @@ priv service SocketTransportOps {
  }
- 
+
  priv layer LiveSocketTransport(t: SocketTransport): SocketTransportOps needs { std.sys.Net } {
 +    fn gather(fd: i32, headers: [u8], body: [u8]) -> Flow {
 +        let sock = std.os.from_raw(fd)
@@ -167,7 +167,7 @@ index 94d484d..b3c1e40 100644
  }
 @@ -1187,9 +1204,35 @@ priv fn save_batch(mut tx: std.bytes.Bytes, mut spare: std.bytes.Bytes) {
  }
- 
+
  /// Writes what c has to send until the socket is full or the answers are out; true on failure.
 -priv fn flush<T: Transport>(mut c: Conn, mut t: T, fd: i32, cfg: Config, now_ms: u64, mut spare: std.bytes.Bytes) -> bool needs { SocketTransportOps } {
 +priv fn flush<T: Transport>(mut c: Conn, mut t: T, fd: i32, cfg: Config, now_ms: u64, mut spare: std.bytes.Bytes, snapshots: Vec<Vec<u8>>) -> bool needs { SocketTransportOps } {
@@ -176,7 +176,7 @@ index 94d484d..b3c1e40 100644
 +        if c.pending_file is .Some(span) {
 +            let remaining = c.tx.len() - c.sent
 +            let flow = if span.fd == -1 {
-+                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + span.length))
++                SocketTransportOps.gather(fd, c.tx.view_range(c.sent, c.tx.len()), snapshots[span.index].view_range(span.offset, span.offset + (if remaining > 0 && span.length > 32768 { 32768u64 } else { span.length })))
 +            } else { SocketTransportOps.file_write(fd, span, c.tx, c.sent) }
 +            match flow {
 +                .Moved { n } => {
@@ -245,7 +245,7 @@ index ba0f8d6..1afb38a 100644
      }
 +    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
 +        provide { std.os.Libc } {
-+            if headers.len > 0 { std.os.send_more(sock, headers)? }
++            if headers.len > 0 { std.os.send(sock, headers)? }
 +            else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
 +        }
 +    }
