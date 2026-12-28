@@ -136,45 +136,18 @@ index 94d484d..fc7934e 100644
              Flow.Moved { n } => {
                  if record_write(mut c, n, cfg, now_ms) {
 diff --git a/std/os/net.blood b/std/os/net.blood
-index c999c59..de06eca 100644
+index c999c59..629ac6b 100644
 --- a/std/os/net.blood
 +++ b/std/os/net.blood
-@@ -512,6 +512,8 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
+@@ -512,6 +512,7 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
  /// instead of raising `SIGPIPE`) and explicit-offset `sendfile(2)`.
  @target(os: "linux")
  priv shareable extern service NetVecSys {
-+    fn set_signal(sig: i32, handler: u64) -> u64 = "signal";
 +    fn snapshot(name: str, flags: u32) -> i32 = "memfd_create";
      fn sendmsg(fd: i32, msg: NetMsgHdr2, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
      /// Raw `sendfile` so the value-result `offset` survives a `-1` answer: Blood's fallible C
      /// calls drop out-parameter writes on the error path, and Darwin/Linux can move bytes and
-@@ -1368,6 +1370,16 @@ pub fn std.os.sendfile(
-     file: std.os.BorrowedFd,
-     offset: u64,
-     len: u64,
-+) -> u64 needs { std.os.Libc } fails { std.os.Errno } {
-+    std.os.sendfile_inner(sock, file, offset, len, false)?
-+}
-+
-+pub fn std.os.sendfile_inner(
-+    sock: std.os.BorrowedFd,
-+    file: std.os.BorrowedFd,
-+    offset: u64,
-+    len: u64,
-+    pipe_ignored: bool,
- ) -> u64 needs { std.os.Libc } fails { std.os.Errno } {
-     if offset > std.sys.MAX_FILE_LEN {
-         fail std.os.Errno { code: std.os.EINVAL }
-@@ -1385,7 +1397,7 @@ pub fn std.os.sendfile(
-     let file_raw: i32 = file.raw_fd()
-     if std.os.target() is .Linux {
-         let count: u64 = if len > LINUX_SENDFILE_MAX { LINUX_SENDFILE_MAX } else { len }
--        let guard: NetSigGuard = net_sigpipe_block()?
-+        let guard: NetSigGuard = if pipe_ignored { NetSigGuard { active: false, was_blocked: false, had_pending: false } } else { net_sigpipe_block()? }
-         let (outcome, may_have_sigpipe): (Result<u64, i32>, bool) = loop {
-             let off: i64 = offset.to_i64()
-             let rc: i64 = provide { NetVecSys } {
-@@ -2120,3 +2132,13 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
+@@ -2120,3 +2121,10 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
          if std.os.settle(got)? is .Some(value) { break value } else { continue }
      }
  }
@@ -182,14 +155,11 @@ index c999c59..de06eca 100644
 +/// Anonymous, close-on-exec backing store. Negative on unsupported hosts.
 +pub fn std.os.snapshot_fd() -> i32 needs { std.sys.Fs } {
 +    if std.os.linux() {
-+        // Standalone Linux server only. Fall back to buffered serving on failure.
-+        let previous = provide { NetVecSys } { NetVecSys.set_signal(std.os.SIGPIPE, std.os.SIG_IGN) }
-+        if previous == 18446744073709551615u64 { return -1 }
 +        provide { NetVecSys } { NetVecSys.snapshot("blood-web", 1u32) }
 +    } else { -1 }
 +}
 diff --git a/std/sys/net.blood b/std/sys/net.blood
-index ba0f8d6..b30eb9a 100644
+index ba0f8d6..1afb38a 100644
 --- a/std/sys/net.blood
 +++ b/std/sys/net.blood
 @@ -99,6 +99,9 @@ pub shareable service std.sys.Net default std.sys.Net.Live {
@@ -209,7 +179,7 @@ index ba0f8d6..b30eb9a 100644
 +    fn send_snapshot(sock: std.os.Fd, file: std.os.Fd, headers: [u8], offset: u64, count: u64) -> u64 fails { std.os.Errno } {
 +        provide { std.os.Libc } {
 +            if headers.len > 0 { std.os.send(sock, headers)? }
-+            else { std.os.sendfile_inner(sock.borrow(), file.borrow(), offset, count, true)? }
++            else { std.os.sendfile(sock.borrow(), file.borrow(), offset, count)? }
 +        }
 +    }
      fn try_sendfile_os(fd: std.os.Fd, file: std.sys.NativeFileFd, offset: u64, len: u64) -> Option<u64> fails { std.sys.IoError } {

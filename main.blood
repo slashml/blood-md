@@ -113,6 +113,7 @@ priv struct Folder {
     snapshot: i32,
     offsets: Vec<u64>,
     lengths: Vec<u64>,
+    fields: Vec<std.bytes.Bytes>,
     routes: std.Map<str, u64>,
     markdown: Vec<u64>,
     types: Vec<str>,
@@ -167,7 +168,13 @@ impl http.Handler for Folder {
         } else {
             let size = h.lengths[file]
             let use_file = !head && size >= 65536
-            send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
+            if use_file && status == 200 && !close {
+                let writer = http.begin_response(mut tx, status, date)
+                tx.push_bytes(h.fields[file].view_of())
+                http.finish_headers(mut tx, move writer)
+            } else {
+                send_file(mut tx, date, close, head || use_file, status, h.types[file], false, size, h.bodies[file].view_of())
+            }
             if use_file { return .Some(http.FileRegion { fd: h.snapshot, offset: h.offsets[file], length: size }) }
         }
         .None
@@ -225,18 +232,29 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) ne
     defer std.sys.Fs.close(move snapshot) ?? ()
     let offsets: Vec<u64> = []
     let lengths: Vec<u64> = []
+    let fields: Vec<std.bytes.Bytes> = []
     let offset: u64 = 0
     for i in 0..count {
         offsets.push(offset)
         lengths.push(bodies[i].len())
+        // Reuse the normal serializer and retain only fields between Date and the blank line.
+        let cached = std.bytes.Bytes.new()
         if bodies[i].len() >= 65536 {
+            let sample = std.bytes.Bytes.new()
+            let prefix = http.begin_response(mut sample, 200, b"")
+            let start = sample.len()
+            http.finish_headers(mut sample, move prefix)
+            sample.clear()
+            send_file(mut sample, b"", false, true, 200, types[i], false, bodies[i].len(), b"")
+            cached.push_bytes(sample.view_range(start, sample.len() - 2))
             std.sys.Fs.write_all(snapshot, bodies[i].view_of())?
             offset += bodies[i].len()
             bodies[i] = []
         }
+        fields.push(move cached)
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let folder = Folder { snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let folder = Folder { snapshot: raw, fields: move fields, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?

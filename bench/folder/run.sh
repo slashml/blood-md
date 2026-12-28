@@ -43,7 +43,7 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(startup nginx per-transfer baseline)
+    names=(cached nginx uncached baseline)
     n=4
     rounds=4
     export BLOOD_WEB_SENDFILE=1
