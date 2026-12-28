@@ -109,7 +109,71 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv struct Folder {
+    snapshot: i32,
+    offsets: Vec<u64>,
+    routes: std.Map<str, u64>,
+    markdown: Vec<u64>,
+    types: Vec<str>,
+    bodies: Vec<Vec<u8>>,
+    compressed: Vec<Vec<u8>>,
+}
+
+// Write fixed fields directly. Only the MIME value needs header validation.
+// HEAD declares the same length as GET without copying representation bytes.
+priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, mime: str, zipped: bool, body: [u8]) {
+    let writer = http.begin_response(mut tx, status, date)
+    let _ = http.push_header(mut tx, writer, "Content-Type", mime)
+    tx.push_str("Vary: Accept, Accept-Encoding\r\nX-Content-Type-Options: nosniff\r\nX-Served-By: Blood\r\n")
+    if status == 404 { tx.push_str("Cache-Control: no-store\r\n") }
+    else { tx.push_str("Cache-Control: public, max-age=60\r\n") }
+    if zipped { tx.push_str("Content-Encoding: gzip\r\n") }
+    if close { tx.push_str("Connection: close\r\n") }
+    tx.push_str("Content-Length: ")
+    tx.push_u64(body.len)
+    tx.push_str("\r\n")
+    http.finish_headers(mut tx, move writer)
+    if !head { tx.push_bytes(body) }
+}
+
+impl http.Handler for Folder {
+    fn check_head(mut h: Self, head: http.RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool { true }
+
+    fn handle(mut h: Self, req: http.WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> Option<http.FileRegion> {
+        let head = req.head.method is .Head
+        let mode = if head { http.BodyMode.HeadOnly } else { http.BodyMode.Full }
+        if !(req.head.method is .Get | .Head) {
+            http.write_response(mut tx, http.Response.wrong_method("GET, HEAD"), date, close, mode)
+            return .None
+        }
+        let path = http.path(rx, req.head)
+        if path == "/health" {
+            http.write_response(mut tx, http.Response.text(200, "ok"), date, close, mode)
+            return .None
+        }
+        let missing = h.bodies.len()
+        let found = h.routes.lookup(path) ?? missing
+        let status: u16 = if found == missing { 404 } else { 200 }
+        let idx = if status == 404 { h.routes.lookup("/404.html") ?? missing } else { found }
+        if idx == missing {
+            http.write_response(mut tx, http.Response.status(404), date, close, mode)
+            return .None
+        }
+        let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
+        let zipped = h.compressed[file].len() > 0 && accepts_gzip(http.request_header(req, rx, "Accept-Encoding") ?? "")
+        if zipped {
+            send_file(mut tx, date, close, head, status, h.types[file], true, h.compressed[file].view_of())
+        } else {
+            let size = h.bodies[file].len()
+            let use_file = !head && size >= 65536
+            send_file(mut tx, date, close, head || use_file, status, h.types[file], false, h.bodies[file].view_of())
+            if use_file { return .Some(http.FileRegion { fd: h.snapshot, offset: h.offsets[file], length: size }) }
+        }
+        .None
+    }
+}
+
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -149,9 +213,29 @@ priv fn serve_folder(root: str, port: u16, exposed: bool) needs { std.sys.Fs, st
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
-    provide { App.Folder(routes, markdown, types, bodies, compressed) } {
-        http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
+    let raw = if enable_files { provide { std.os.Libc } { std.os.snapshot_fd() } } else { -1 }
+    if raw < 0 {
+        provide { App.Folder(routes, markdown, types, bodies, compressed) } {
+            http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
+        }
+        return
     }
+    let snapshot = std.os.from_raw(raw)
+    defer std.sys.Fs.close(move snapshot) ?? ()
+    let offsets: Vec<u64> = []
+    let offset: u64 = 0
+    for i in 0..count {
+        offsets.push(offset)
+        if bodies[i].len() >= 65536 {
+            std.sys.Fs.write_all(snapshot, bodies[i].view_of())?
+            offset += bodies[i].len()
+        }
+    }
+    std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
+    let folder = Folder { snapshot: raw, offsets: move offsets, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let listener = http.listen_on(addr, port)?
+    defer std.sys.Net.close(move listener) ?? ()
+    http.serve_handler(listener, mut folder, http.Config {}, 10000)?
 }
 
 pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
@@ -167,7 +251,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1")?
         return
     }
     let source = std.sys.Fs.read_text(path)?

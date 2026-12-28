@@ -16,6 +16,12 @@ cleanup() {
 trap cleanup EXIT
 names=(blood-web nginx caddy)
 ports=(18080 18081 18082)
+if [[ -n ${BASELINE_BIN:-} ]]; then
+  names+=(baseline nginx-no-sendfile)
+  ports+=(18083 18084)
+  sha256sum "$BASELINE_BIN"
+fi
+n=${#names[@]}
 paths=(/ /llms.txt)
 files=(docs/public/index.html docs/public/llms.txt)
 
@@ -58,9 +64,17 @@ pids+=("$!")
 caddy file-server --listen "127.0.0.1:${ports[2]}" --root "$PWD/docs/public" >"$work/caddy.log" 2>&1 &
 pids+=("$!")
 
-# Verify all six responses before collecting a single timing.
+if [[ -n ${BASELINE_BIN:-} ]]; then
+  BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve docs/public >"$work/base.log" 2>&1 &
+  pids+=("$!")
+  sed -e 's/sendfile on/sendfile off/' -e "s/:${ports[1]};/:${ports[4]};/" -e 's/nginx.pid/control.pid/' "$work/nginx.conf" > "$work/control.conf"
+  nginx -p "$work/" -c "$work/control.conf" >"$work/control.log" 2>&1 &
+  pids+=("$!")
+fi
+
+# Verify all responses before collecting a single timing.
 for j in 0 1; do
-  for i in 0 1 2; do
+  for i in "${!names[@]}"; do
     url="http://127.0.0.1:${ports[i]}${paths[j]}"
     code=$(curl --noproxy '*' --retry-connrefused --retry 5 --retry-delay 1 --max-time 5 \
       -sS -H 'Accept-Encoding: identity' -o "$work/body" -w '%{http_code}' "$url")
@@ -72,9 +86,9 @@ for j in 0 1; do
 done
 
 for j in 0 1; do
-  for round in 0 1 2; do
-    for slot in 0 1 2; do
-      i=$(((round + slot) % 3))
+  for round in "${!names[@]}"; do
+    for slot in "${!names[@]}"; do
+      i=$(((round + slot) % n))
       url="http://127.0.0.1:${ports[i]}${paths[j]}"
       kill -0 "${pids[i]}"
       echo "=== ${paths[j]} ${names[i]} trial $((round+1)) ==="
@@ -93,7 +107,7 @@ for j in 0 1; do
 done
 echo "# path server trial requests/sec p99"
 cat "$work/results"
-python3 - "$work/results" <<'PY'
+python3 - "$work/results" "$n" <<'PY'
 import statistics, sys
 from collections import defaultdict
 rates = defaultdict(list)
@@ -101,9 +115,10 @@ with open(sys.argv[1]) as trials:
     for line in trials:
         path, server, trial, rate, p99 = line.split()
         rates[path, server].append(float(rate))
-assert len(rates) == 6
+n = int(sys.argv[2])
+assert len(rates) == 2*n
 print("# path server median_requests/sec")
 for (path, server), values in rates.items():
-    assert len(values) == 3
+    assert len(values) == n
     print(path, server, statistics.median(values))
 PY

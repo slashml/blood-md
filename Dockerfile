@@ -7,7 +7,7 @@ WORKDIR /build
 COPY install-linux.sh ./
 RUN ./install-linux.sh /opt/blood
 ENV PATH="/opt/blood:${PATH}"
-COPY main.blood package.blood workspace.txt build.sh ./
+COPY sendfile.patch main.blood package.blood workspace.txt build.sh ./
 RUN ./build.sh && ./blood-web --help | grep -q Usage
 
 FROM ubuntu:24.04

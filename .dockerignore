@@ -5,6 +5,7 @@
 !package.blood
 !workspace.txt
 !main.blood
+!sendfile.patch
 !index.html
 !hello.html
 !examples/
