@@ -174,7 +174,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, disk: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -214,7 +214,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) ne
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
-    let raw = if enable_files { std.os.snapshot_fd() } else { -1 }
+    let raw = if enable_files && disk { std.os.disk_snapshot_fd() } else if enable_files { std.os.snapshot_fd() } else { -1 }
     if raw < 0 {
         provide { App.Folder(routes, markdown, types, bodies, compressed) } {
             http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
@@ -255,7 +255,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_DISK") ?? "") == "1")?
         return
     }
     let source = std.sys.Fs.read_text(path)?

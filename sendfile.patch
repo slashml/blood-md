@@ -139,15 +139,16 @@ diff --git a/std/os/net.blood b/std/os/net.blood
 index c999c59..629ac6b 100644
 --- a/std/os/net.blood
 +++ b/std/os/net.blood
-@@ -512,6 +512,7 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
+@@ -512,6 +512,8 @@ priv fn net_iov_addr(iov: NetIov2) -> u64 = @intrinsic("atomic_addr");
  /// instead of raising `SIGPIPE`) and explicit-offset `sendfile(2)`.
  @target(os: "linux")
  priv shareable extern service NetVecSys {
++    fn anonymous_file(path: str, flags: i32, mode: u32) -> i32 = "open64";
 +    fn snapshot(name: str, flags: u32) -> i32 = "memfd_create";
      fn sendmsg(fd: i32, msg: NetMsgHdr2, flags: i32) -> i64 fails { std.os.Errno } = "sendmsg";
      /// Raw `sendfile` so the value-result `offset` survives a `-1` answer: Blood's fallible C
      /// calls drop out-parameter writes on the error path, and Darwin/Linux can move bytes and
-@@ -2120,3 +2121,10 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
+@@ -2120,3 +2122,18 @@ priv fn ioctl_int(raw: i32, request: u64) -> u64 needs { std.os.Libc } fails { s
          if std.os.settle(got)? is .Some(value) { break value } else { continue }
      }
  }
@@ -158,6 +159,14 @@ index c999c59..629ac6b 100644
 +        provide { NetVecSys } { NetVecSys.snapshot("blood-web", 1u32) }
 +    } else { -1 }
 +}
++
++/// Linux x86-64 benchmark only. O_TMPFILE | O_CLOEXEC | O_RDWR, mode 0600.
++pub fn std.os.disk_snapshot_fd() -> i32 needs { std.sys.Fs } {
++    if std.os.linux() {
++        provide { NetVecSys } { NetVecSys.anonymous_file("/tmp", 4784130i32, 384u32) }
++    } else { -1 }
++}
++
 diff --git a/std/sys/net.blood b/std/sys/net.blood
 index ba0f8d6..1afb38a 100644
 --- a/std/sys/net.blood

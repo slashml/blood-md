@@ -43,9 +43,10 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx original-sendfile baseline)
+    names=(disk nginx memfd baseline)
+    stat -f -c "Snapshot filesystem %T" /tmp
     n=4
-    rounds=8
+    rounds=4
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -103,12 +104,12 @@ http {
     }
 }
 CONF
-BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
+BLOOD_WEB_DISK=$([[ ${SWEEP:-} == headers ]] && echo 1 || echo 0) BLOOD_WEB_PUBLIC=0 PORT="${ports[0]}" ./blood-web serve "$root" >"$work/blood.log" 2>&1 &
 pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
 if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_SENDFILE=1 BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/original.log" 2>&1 &
+  BLOOD_WEB_SENDFILE=1 BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
 elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
