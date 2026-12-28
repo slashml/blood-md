@@ -236,7 +236,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, direct: bool, enable_br: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, direct: bool, enable_br: bool) needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -285,12 +285,19 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
         }
     }
     let addr = if exposed { http.ANY_ADDR } else { http.LOOPBACK }
+    let reuse = (std.sys.Env.var("BLOOD_WEB_REUSEPORT") ?? "") == "1"
     let count = paths.len()
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
     let raw = if enable_files && !direct { std.os.snapshot_fd() } else { -1 }
     if raw < 0 && !direct {
         provide { App.Folder(routes, markdown, types, bodies, compressed) } {
-            http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
+            if reuse {
+                let listener = http.listen_reuseport_on(addr, port)?
+                defer std.sys.Net.close(move listener) ?? ()
+                http.serve_on(listener, http.ServeOptions {}) { _ => .Continue }?
+            } else {
+                http.serve_with(port, http.ServeOptions { addr: addr }) { _ => .Continue }?
+            }
         }
         return
     }
@@ -308,7 +315,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
         }
         std.sys.Stdio.write_out("Direct folder responses enabled\n")?
         let handler = Folder { brotli: move brotli, snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
-        let socket = http.listen_on(addr, port)?
+        let socket = if reuse { http.listen_reuseport_on(addr, port)? } else { http.listen_on(addr, port)? }
         defer std.sys.Net.close(move socket) ?? ()
         http.serve_snapshots(socket, mut handler, http.Config {}, 10000, move snapshots)?
         return
@@ -329,7 +336,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
     let folder = Folder { brotli: move brotli, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
-    let listener = http.listen_on(addr, port)?
+    let listener = if reuse { http.listen_reuseport_on(addr, port)? } else { http.listen_on(addr, port)? }
     defer std.sys.Net.close(move listener) ?? ()
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?
 }

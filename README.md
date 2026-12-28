@@ -89,11 +89,27 @@ Use a new output path outside the source folder. For a temporary preview, omit `
 
 The launcher prefers the main content of UTF-8 HTML, skips 404 pages, dotfiles and symlinks, and preserves existing Markdown and discovery files. It indexes **all public Markdown**, including unlinked pages other than 404.md. Use only files intended for publication. It does not execute client JavaScript. Review conversion quality for complex layouts. Allow disk and server memory for the expanded site. Rebuild and restart to refresh it. The original folder stays unchanged.
 
+For repeat crawls, add [`--crawl`](tools/agent-docs/CRAWL.md) to generate a 65-byte revision file and a manifest of Markdown files. Agents can skip unchanged pages.
+
 ## Deploy
 
 [**DocsAlot Cloud**](deploy/README.md#docsalot-cloud) hosts our docs. [Request native Blood Web hosting](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repo and preferred domain. For self-service docs publishing, start with the [DocsAlot MDX example](examples/docs/).
 
 Prefer your own cloud? Run the server on [Cloudflare Containers](deploy/README.md#cloudflare-containers), [Docker or Cloud Run](deploy/README.md#docker-or-a-container-host). [Vercel](deploy/README.md#vercel) can publish static HTML or forward requests to a running Blood Web server.
+
+### Linux workers
+
+Build the server from this checkout, then run the included supervisor with Bash 5.1 or newer. This example starts two independent processes on the default loopback interface.
+
+```sh
+PORT=8080 ./workers.sh 2 examples/site
+```
+
+Linux distributes new TCP connections among workers using `SO_REUSEPORT`. Requests on one keep-alive connection stay on one worker. The ordinary `blood-web serve` command and a count of one retain the exclusive listener. The same wrapper works with `BLOOD_WEB_DIRECT=1` or `BLOOD_WEB_SENDFILE=1`.
+
+Start with one worker per available core and measure under your own traffic. Each process loads and compresses its own snapshot. Budget memory per worker, use a fixed public directory and restart the group after edits. Bind a distinct address or port for every site. Reuse-port groups under the same user can otherwise serve different sites on the same port.
+
+Send SIGTERM to the wrapper to stop the group. A worker exit stops the other processes and the wrapper exits with status 1 so your service manager can restart it. Shutdown closes active connections. For an external process manager, set `BLOOD_WEB_REUSEPORT=1` on each Linux folder server to enable the shared port without the wrapper.
 
 ## Performance
 
