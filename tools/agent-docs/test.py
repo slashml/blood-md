@@ -24,7 +24,7 @@ def test(root):
     (source / ".hidden.md").write_text("junk")
     (source / "404.html").write_text("junk")
     (source / "link.md").symlink_to(source / ".hidden.md")
-    (source / "tips.md").write_text("# Tips\n\n## Run locally\n\n~~~sh\n# hidden heading\nstart\n~~~\n\n## Stop\nend\n")
+    (source / "tips.md").write_text("# Tips\n\n## Run locally\n\n~~~sh\n# hidden heading\nstart\n~~~\n\n## Stop\nend llms-full.txt\n")
     nested = source / "manual"
     nested.mkdir()
     (nested / "index.html").write_text("""
@@ -68,6 +68,16 @@ def test(root):
     for name in ["llms.txt", "llms-full.txt"]:
         assert (other / name).read_text() == "custom"
 
+    (source / "agent").mkdir()
+    try:
+        subprocess.run([*build, str(root / "conflict")], check=True, capture_output=True)
+    except subprocess.CalledProcessError as exc:
+        assert b"unused /agent namespace" in exc.stderr
+        assert not (root / "conflict").exists()
+    else:
+        raise AssertionError("accepted conflicting /agent path")
+    (source / "agent").rmdir()
+
     if not Path("./blood-web").is_file():
         print("Snapshot passed. Skipping HTTP without ./blood-web")
         return
@@ -108,6 +118,8 @@ def test(root):
             with urlopen(base.rstrip("/") + results[0]["section"], timeout=3) as response:
                 section = response.read().decode()
                 assert "Run locally" in section and "Stop" not in section
+        with urlopen(endpoint + "q=llms-full.txt", timeout=3) as response:
+            assert json.load(response)[0]["title"] == "Stop"
         with urlopen(endpoint + "q=nonexistent", timeout=3) as response:
             assert json.load(response) == []
         with urlopen(Request(endpoint + "q=run", method="HEAD"), timeout=3) as response:

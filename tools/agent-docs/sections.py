@@ -22,7 +22,9 @@ def sections(parser, body, fallback):
 
 
 def words(text):
-    return re.findall(r"\w+", text.lower())
+    value = text.lower()
+    # Support both "llms-full.txt" and its individual words.
+    return re.findall(r"\w+", value) + re.findall(r"\w+(?:[.-]\w+)+", value)
 
 
 def build_search(root, pages):
