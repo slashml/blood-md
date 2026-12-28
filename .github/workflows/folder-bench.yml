@@ -25,9 +25,6 @@ jobs:
           git clone https://github.com/slashml/blood-web.git src
           cd src
           git checkout --detach "$GITHUB_SHA"
-          sudo apt-get update -qq
-          sudo systemctl mask nginx.service caddy.service apache2.service
-          sudo apt-get install -y clang-18 nginx caddy wrk apache2
           ./install-linux.sh .blood
           export PATH="$PWD/.blood:$PATH"
           ./build.sh
