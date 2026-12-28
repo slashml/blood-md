@@ -43,9 +43,10 @@ if [[ -n ${SWEEP:-} || ${LARGE_HTML:-0} == 1 ]]; then
   esac
   if [[ ${SWEEP:-} == headers ]]; then
     : "${BASELINE_BIN:?}"
-    names=(early nginx original-sendfile baseline)
-    n=4
-    rounds=4
+    names=(early nginx mtu snd 16k)
+    n=5
+    rounds=5
+    seconds_per_trial=2
     export BLOOD_WEB_SENDFILE=1
   elif [[ -n ${SWEEP:-} ]]; then
     : "${SPARE_BIN:?}" "${BASELINE_BIN:?}"
@@ -108,7 +109,7 @@ pids+=("$!")
 nginx -p "$work/" -c "$work/nginx.conf" >"$work/nginx.log" 2>&1 &
 pids+=("$!")
 if [[ ${SWEEP:-} == headers ]]; then
-  BLOOD_WEB_SENDFILE=1 BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$BASELINE_BIN" serve "$root" >"$work/original.log" 2>&1 &
+  BLOOD_WEB_TUNE=mtu BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" ./blood-web serve "$root" >"$work/original.log" 2>&1 &
 elif [[ -n ${SWEEP:-} ]]; then
   BLOOD_WEB_PUBLIC=0 PORT="${ports[2]}" "$SPARE_BIN" serve "$root" >"$work/spare.log" 2>&1 &
 else
@@ -116,7 +117,12 @@ else
 fi
 pids+=("$!")
 
-if [[ -n ${BASELINE_BIN:-} ]]; then
+if [[ ${SWEEP:-} == headers ]]; then
+  for i in 3 4; do
+    BLOOD_WEB_TUNE="${names[i]}" BLOOD_WEB_PUBLIC=0 PORT="${ports[i]}" ./blood-web serve "$root" >"$work/$i.log" 2>&1 &
+    pids+=("$!")
+  done
+elif [[ -n ${BASELINE_BIN:-} ]]; then
   BLOOD_WEB_SENDFILE=0 BLOOD_WEB_PUBLIC=0 PORT="${ports[3]}" "$BASELINE_BIN" serve "$root" >"$work/base.log" 2>&1 &
   pids+=("$!")
   if [[ ${SWEEP:-} != headers ]]; then
@@ -149,7 +155,7 @@ if [[ ${BLOOD_WEB_SENDFILE:-0} == 1 ]]; then
 fi
 if [[ ${SWEEP:-} == headers ]]; then
   grep -E 'Linux sendfile snapshot: [1-9]' "$work/original.log"
-  if grep -q 'Linux sendfile snapshot' "$work/base.log"; then exit 1; fi
+  for i in 3 4; do grep "Linux sendfile snapshot" "$work/$i.log"; done
 fi
 client=()
 if [[ ${SWEEP:-} == headers ]]; then

@@ -174,7 +174,7 @@ impl http.Handler for Folder {
     }
 }
 
-priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
+priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, tune: str) needs { std.sys.Fs, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, http.RouteConflict } {
     let paths: Vec<str> = []
     let bodies: Vec<Vec<u8>> = []
     scan(root, "", mut paths, mut bodies)?
@@ -239,6 +239,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool) ne
     let folder = Folder { snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
     let listener = http.listen_on(addr, port)?
     defer std.sys.Net.close(move listener) ?? ()
+    std.os.snapshot_tune(listener, tune)?
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?
 }
 
@@ -255,7 +256,7 @@ pub fn main() needs { std.sys.Env, std.sys.Fs, std.sys.Net, std.sys.Poll, std.sy
         return
     }
     if path == "serve" {
-        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1")?
+        serve_folder(mode, port.to_u16(), (std.sys.Env.var("BLOOD_WEB_PUBLIC") ?? "") == "1", (std.sys.Env.var("BLOOD_WEB_SENDFILE") ?? "") == "1", std.sys.Env.var("BLOOD_WEB_TUNE") ?? "")?
         return
     }
     let source = std.sys.Fs.read_text(path)?
