@@ -76,6 +76,20 @@ Open [the built site](http://127.0.0.1:8081/).
 
 Bring your own HTML, Markdown and index files. Blood Web discovers routes on startup and precompresses eligible files with gzip. **Serve only public files that fit in memory.** Dotfiles and symlinks are skipped. Restart after edits.
 
+### Serving anomalyco/blood-web builds
+
+With a server built from this checkout, point it at the output of the [upstream landing example](https://github.com/anomalyco/blood-web/tree/49f7dca595840836a4edbdd2894113de9f5e3cd0/examples/landing).
+
+```sh
+./blood-web serve /path/to/blood-web/target/landing-dist
+```
+
+The server discovers generated pages, JS, CSS and Wasm directly on disk. It serves Wasm as `application/wasm` and can gzip it at startup. The build manifest is optional. Only publish public files, including metadata. The server does not interpret Cloudflare `_headers` rules.
+
+Files named `name.<hash>.ext` or `name.<hash>` get `Cache-Control: public, max-age=31536000, immutable` when the hash matches the first 12 lowercase hex digits of the file’s BLAKE3 digest. Verification runs once at startup. HTML, Markdown, raw .br sidecars and unverified files retain the 60-second policy. A negotiated compressed response uses the original file’s policy. Regenerate any Brotli sidecars whenever the original changes. Missing pages return `no-store`.
+
+Run `bash test-upstream.sh` on Linux with Blood 0.0.23 and wasm-ld to build and verify the pinned example.
+
 To try [the full docs site](docs/README.md), stop the previous server and run these commands with Python 3.10+ installed.
 
 ```sh

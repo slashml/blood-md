@@ -14,6 +14,9 @@ trap cleanup EXIT
 cp -R examples/site "$work/site"
 site="$work/site"
 cp "$site/shortcuts.html" "$site/foo.html"
+for name in app.6437b3ac3846.css app.000000000000.css app.css page.6437b3ac3846.html; do
+    printf abc > "$site/assets/$name"
+done
 mkdir "$site/.private"
 echo hidden > "$site/.draft.md"
 echo hidden > "$site/.private/page.html"
@@ -39,6 +42,10 @@ check() {
     grep -Eiq "^content-type: *($type)(;|[[:space:]]|$)" "$work/headers"
     cmp "$site/$file" "$work/body"
 }
+fetch -fI "$base/assets/app.6437b3ac3846.css?v=1" | grep -Fi 'Cache-Control: public, max-age=31536000, immutable'
+for name in app.000000000000.css app.css page.6437b3ac3846.html; do
+    fetch -fI "$base/assets/$name" | tr -d '\r' | grep -ix 'Cache-Control: public, max-age=60'
+done
 check / index.html text/html
 check /index.html index.html text/html
 check / index.md text/markdown text/markdown

@@ -12,7 +12,7 @@ import brotli
 
 
 def exercise(root, enabled):
-    pages = {"index.html": b"<p>Home</p>" * 5000, "index.md": b"# Home\n",
+    pages = {"app.6437b3ac3846.js": b"abc", "index.html": b"<p>Home</p>" * 5000, "index.md": b"# Home\n",
              "large.bin": os.urandom(1024 * 1024), "plain.txt": b"no sidecar"}
     packed = {}
     for name, data in pages.items():
@@ -54,6 +54,8 @@ def exercise(root, enabled):
                 if status != 200:
                     continue
                 assert res.getheader("Content-Encoding") == expected, (accept, res.headers)
+                if name.startswith("app."):
+                    assert res.getheader("Cache-Control") == "public, max-age=31536000, immutable"
                 if name.startswith("index."):
                     mime = "text/html" if name.endswith(".html") else "text/markdown"
                     assert res.getheader("Content-Type").startswith(mime)
@@ -68,6 +70,7 @@ def exercise(root, enabled):
                 else:
                     assert body == pages[name]
 
+        check("app.6437b3ac3846.js", "br", "br" if enabled else None)
         check("index.html", "br", "br" if enabled else None)
         if enabled:
             check("index.html", "gzip, BR", "br")

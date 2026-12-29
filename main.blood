@@ -65,7 +65,30 @@ priv fn scan(dir: str, prefix: str, mut paths: Vec<str>, mut bodies: Vec<Vec<u8>
     }
 }
 
+// Match web_build.Site's <stem>.<12 hex digits>[.<ext>] at startup.
+// Never extend a mutable file's lifetime based on its name alone.
+priv fn fingerprinted(path: str, body: [u8]) -> bool {
+    if path.ends_with(".html") || path.ends_with(".md") || path.ends_with(".br") { return false }
+    let parts = path.split("/")
+    let fields = parts[parts.len() - 1].split(".")
+    let n = fields.len()
+    if n < 2 || fields[0].len() == 0 { return false }
+    let key = if n >= 3 && fields[n - 2].len() == 12 { fields[n - 2] } else { fields[n - 1] }
+    if key.len() != 12 { return false }
+    let digest = std.hash.blake3(body)
+    let digits = "0123456789abcdef"
+    for i in 0..6 {
+        let b = digest[i]
+        if key.byte(i * 2) != digits.byte((b >> 4u8).to_u64()) { return false }
+        if key.byte(i * 2 + 1) != digits.byte((b & 15u8).to_u64()) { return false }
+    }
+    true
+}
+
 priv fn media(path: str) -> str {
+    if path.ends_with(".wasm") { return "application/wasm" }
+    if path.ends_with(".webmanifest") { return "application/manifest+json" }
+    if path.ends_with(".mjs") { return "text/javascript; charset=utf-8" }
     let mime = std.mime.from_path(path) ?? "application/octet-stream"
     if mime.starts_with("text/") { return "$mime; charset=utf-8" }
     mime
@@ -79,7 +102,7 @@ priv fn accepts_gzip(value: str) -> bool {
     false
 }
 
-priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
+priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, cached: Vec<bool>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Get, "/", 1)?
         b.add(.Get, "/*path", 2)?
@@ -94,9 +117,9 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
         let found = routes_by_path.lookup_bytes(req.path()) ?? missing
         let status: u16 = if found == missing { 404 } else { 200 }
         let idx = if found == missing { routes_by_path.lookup("/404.html") ?? missing } else { found }
-        if idx == missing { return http.Response.status(404) }
+        if idx == missing { return http.Response.status(404).with_header("Cache-Control", "no-store") }
         let file = if status == 200 && markdown[idx] != idx && (req.header("Accept") ?? "") == "text/markdown" { markdown[idx] } else { idx }
-        let policy = if status == 404 { "no-store" } else { "public, max-age=60" }
+        let policy = if status == 404 { "no-store" } else if cached[file] { "public, max-age=31536000, immutable" } else { "public, max-age=60" }
         let zipped = compressed[file].len() > 0 && accepts_gzip(req.header("Accept-Encoding") ?? "")
         let body = if zipped { compressed[file].clone() } else { bodies[file].clone() }
         let reply = http.Response.bytes(status, move body).with_content_type(types[file])
@@ -167,17 +190,19 @@ priv struct Folder {
     routes: std.Map<str, u64>,
     markdown: Vec<u64>,
     types: Vec<str>,
+    cached: Vec<bool>,
     bodies: Vec<Vec<u8>>,
     compressed: Vec<Vec<u8>>,
 }
 
 // Write fixed fields directly. Only the MIME value needs header validation.
 // HEAD declares the same length as GET without copying representation bytes.
-priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, mime: str, coding: str, length: u64, body: [u8]) {
+priv fn send_file(mut tx: std.bytes.Bytes, date: [u8], close: bool, head: bool, status: u16, cached: bool, mime: str, coding: str, length: u64, body: [u8]) {
     let writer = http.begin_response(mut tx, status, date)
     let _ = http.push_header(mut tx, writer, "Content-Type", mime)
     tx.push_str("Vary: Accept, Accept-Encoding\r\nX-Content-Type-Options: nosniff\r\nX-Served-By: Blood\r\n")
     if status == 404 { tx.push_str("Cache-Control: no-store\r\n") }
+    else if cached { tx.push_str("Cache-Control: public, max-age=31536000, immutable\r\n") }
     else { tx.push_str("Cache-Control: public, max-age=60\r\n") }
     if coding == "br" { tx.push_str("Content-Encoding: br\r\n") }
     if coding == "gzip" { tx.push_str("Content-Encoding: gzip\r\n") }
@@ -209,7 +234,7 @@ impl http.Handler for Folder {
         let status: u16 = if found == missing { 404 } else { 200 }
         let idx = if status == 404 { h.routes.lookup("/404.html") ?? missing } else { found }
         if idx == missing {
-            http.write_response(mut tx, http.Response.status(404), date, close, mode)
+            http.write_response(mut tx, http.Response.status(404).with_header("Cache-Control", "no-store"), date, close, mode)
             return .None
         }
         let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
@@ -223,13 +248,13 @@ impl http.Handler for Folder {
             return .None
         }
         if coding == "gzip" {
-            send_file(mut tx, date, close, head, status, h.types[file], coding, h.compressed[file].len(), h.compressed[file].view_of())
+            send_file(mut tx, date, close, head, status, h.cached[file], h.types[file], coding, h.compressed[file].len(), h.compressed[file].view_of())
         } else {
             let data = if coding == "br" { h.brotli[file] } else { file }
             let size = h.lengths[data]
             // Snapshot-backed bodies have been moved out of the in-memory buffers.
             let use_file = !head && size > 0 && h.bodies[data].len() == 0
-            send_file(mut tx, date, close, head || use_file, status, h.types[file], coding, size, h.bodies[data].view_of())
+            send_file(mut tx, date, close, head || use_file, status, h.cached[file], h.types[file], coding, size, h.bodies[data].view_of())
             if use_file { return .Some(http.FileRegion { fd: h.snapshot, index: data, offset: h.offsets[data], length: size }) }
         }
         .None
@@ -242,17 +267,19 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
     scan(root, "", mut paths, mut bodies)?
     let routes: std.Map<str, u64> = std.Map.new()
     let types: Vec<str> = []
+    let cached: Vec<bool> = []
     let compressed: Vec<Vec<u8>> = []
     let markdown: Vec<u64> = []
     for i in 0..paths.len() {
         routes.insert(paths[i].clone(), i)
         let mime = media(paths[i])
         let gz: Vec<u8> = []
-        if bodies[i].len() >= 1024 && (mime.starts_with("text/") || mime == "application/json" || mime == "image/svg+xml" || mime == "application/xml") {
+        if bodies[i].len() >= 1024 && (mime.starts_with("text/") || mime == "application/json" || mime == "image/svg+xml" || mime == "application/xml" || mime == "application/wasm" || mime == "application/manifest+json") {
             let packed = std.compress.gzip.compress(bodies[i].view_of())
             if packed.len() < bodies[i].len() { gz = move packed }
         }
         compressed.push(move gz)
+        cached.push(fingerprinted(paths[i], bodies[i].view_of()))
         types.push(mime)
     }
     // Match only real regular files from the startup scan, before adding URL aliases.
@@ -290,7 +317,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
     std.sys.Stdio.write_out("Serving $count files from $root on port $port\n")?
     let raw = if enable_files && !direct { std.os.snapshot_fd() } else { -1 }
     if raw < 0 && !direct {
-        provide { App.Folder(routes, markdown, types, bodies, compressed) } {
+        provide { App.Folder(routes, markdown, types, cached, bodies, compressed) } {
             if reuse {
                 let listener = http.listen_reuseport_on(addr, port)?
                 defer std.sys.Net.close(move listener) ?? ()
@@ -314,7 +341,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
             } else { snapshots.push([]) }
         }
         std.sys.Stdio.write_out("Direct folder responses enabled\n")?
-        let handler = Folder { brotli: move brotli, snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+        let handler = Folder { brotli: move brotli, snapshot: -1, offsets: move starts, lengths: move sizes, routes: move routes, markdown: move markdown, types: move types, cached: move cached, bodies: move bodies, compressed: move compressed }
         let socket = if reuse { http.listen_reuseport_on(addr, port)? } else { http.listen_on(addr, port)? }
         defer std.sys.Net.close(move socket) ?? ()
         http.serve_snapshots(socket, mut handler, http.Config {}, 10000, move snapshots)?
@@ -335,7 +362,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
         }
     }
     std.sys.Stdio.write_out("Linux sendfile snapshot: $offset bytes\n")?
-    let folder = Folder { brotli: move brotli, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, bodies: move bodies, compressed: move compressed }
+    let folder = Folder { brotli: move brotli, snapshot: raw, offsets: move offsets, lengths: move lengths, routes: move routes, markdown: move markdown, types: move types, cached: move cached, bodies: move bodies, compressed: move compressed }
     let listener = if reuse { http.listen_reuseport_on(addr, port)? } else { http.listen_on(addr, port)? }
     defer std.sys.Net.close(move listener) ?? ()
     http.serve_handler(listener, mut folder, http.Config {}, 10000)?
