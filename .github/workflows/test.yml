@@ -56,6 +56,12 @@ jobs:
         run: |
           export PATH="$PWD/.blood:$PATH"
           ./docs/test.sh
+      - name: Serve the upstream landing build
+        working-directory: blood-web
+        run: |
+          export PATH="$PWD/.blood:$PATH"
+          command -v wasm-ld || (sudo apt-get update -qq && sudo apt-get install -y lld)
+          bash test-upstream.sh
       - name: Production loopback benchmark
         if: github.event_name == 'workflow_dispatch'
         run: |

@@ -86,6 +86,9 @@ priv fn fingerprinted(path: str, body: [u8]) -> bool {
 }
 
 priv fn media(path: str) -> str {
+    if path.ends_with(".wasm") { return "application/wasm" }
+    if path.ends_with(".webmanifest") { return "application/manifest+json" }
+    if path.ends_with(".mjs") { return "text/javascript; charset=utf-8" }
     let mime = std.mime.from_path(path) ?? "application/octet-stream"
     if mime.starts_with("text/") { return "$mime; charset=utf-8" }
     mime
@@ -271,7 +274,7 @@ priv fn serve_folder(root: str, port: u16, exposed: bool, enable_files: bool, di
         routes.insert(paths[i].clone(), i)
         let mime = media(paths[i])
         let gz: Vec<u8> = []
-        if bodies[i].len() >= 1024 && (mime.starts_with("text/") || mime == "application/json" || mime == "image/svg+xml" || mime == "application/xml") {
+        if bodies[i].len() >= 1024 && (mime.starts_with("text/") || mime == "application/json" || mime == "image/svg+xml" || mime == "application/xml" || mime == "application/wasm" || mime == "application/manifest+json") {
             let packed = std.compress.gzip.compress(bodies[i].view_of())
             if packed.len() < bodies[i].len() { gz = move packed }
         }
