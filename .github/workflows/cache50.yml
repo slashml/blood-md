@@ -30,7 +30,7 @@ jobs:
           PORT=8101 ../old/blood-web serve fixture &
           PORT=8102 ./blood-web serve fixture &
           sleep 1
-          python3 cache50.py
+          node browser50.cjs
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
