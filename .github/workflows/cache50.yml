@@ -1,0 +1,38 @@
+name: Cache comparison
+on: [push,workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - run: |
+          git clone -q https://github.com/slashml/blood-web.git app
+          cd app
+          git checkout "$GITHUB_SHA"
+          git worktree add ../old ad2dd0f1855c0fab919022186aa3ba723a542605
+          ./install-linux.sh .blood
+          export PATH="$PWD/.blood:$PATH"
+          ./build.sh &
+          a=$!
+          ../old/build.sh &
+          b=$!
+          mkdir capture
+          npm install --prefix /tmp/browser playwright-core@1.57.0 --ignore-scripts
+          sudo apt-get update -qq
+          sudo apt-get install -y wrk lld
+          wait "$a"
+          wait "$b"
+          sed '/^for direct/,$d' test-upstream.sh > /tmp/site.sh
+          echo 'cp -r "$site" ./fixture' >> /tmp/site.sh
+          bash /tmp/site.sh
+          PORT=8101 ../old/blood-web serve fixture &
+          PORT=8102 ./blood-web serve fixture &
+          sleep 1
+          python3 cache50.py
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: results
+          path: app/capture
