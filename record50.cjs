@@ -1,21 +1,34 @@
 const {chromium}=require('/tmp/browser/node_modules/playwright-core')
 ;(async()=>{
 const b=await chromium.launch({channel:'chrome'})
-const size={width:1280,height:800}
+const size={width:1920,height:1080}
 const ctx=await b.newContext({viewport:size,recordVideo:{dir:'capture',size}})
 const p=await ctx.newPage()
 await p.goto('http://127.0.0.1:8102/demo')
-await p.waitForTimeout(1200)
-await p.evaluate(()=>document.querySelector('.demo-card').scrollIntoView({behavior:'smooth',block:'center'}))
-await p.waitForTimeout(1100)
-console.log(await p.locator('button').allTextContents())
-const add=p.locator('.demo-card').first().locator('button').last()
-if(await add.count()){
- for(let i=0;i<3;i++){await add.click();await p.waitForTimeout(550)}
-}
-await p.waitForTimeout(1000)
-await p.evaluate(()=>window.scrollTo({top:0,behavior:'smooth'}))
-await p.waitForTimeout(1200)
+await p.evaluate(()=>{document.body.style.zoom=2.25})
+const wait=ms=>p.waitForTimeout(ms)
+const shot=async name=>{await wait(200);await p.screenshot({path:'capture/'+name+'.png'})}
+const plus=p.locator('.demo-card').first().locator('button').last()
+await plus.evaluate(e=>e.scrollIntoView({block:'center'}))
+await wait(800)
+await shot('start')
+for(let i=0;i<3;i++){await plus.click();await shot('hit'+i);await wait(490)}
+const input=p.locator('.todo__input')
+await input.evaluate(e=>e.scrollIntoView({block:'center'}))
+await wait(700)
+await p.getByText('Active',{exact:true}).first().click({timeout:3000}).catch(()=>{})
+await input.evaluate(e=>e.scrollIntoView({block:'center'}))
+await shot('initial')
+await input.pressSequentially('Launch Blood Web',{delay:90})
+await shot('typed')
+await wait(500)
+await p.getByRole('button',{name:'Add',exact:true}).click()
+await shot('added')
+await wait(700)
+await p.getByText('All',{exact:true}).first().click()
+await p.locator('input[type=checkbox]').last().check()
+await shot('done')
+await wait(1000)
 await ctx.close()
 await b.close()
 })().catch(e=>{console.error(e);process.exit(1)})
