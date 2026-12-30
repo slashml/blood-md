@@ -17,6 +17,7 @@ cp "$site/shortcuts.html" "$site/foo.html"
 for name in app.6437b3ac3846.css app.000000000000.css app.css page.6437b3ac3846.html; do
     printf abc > "$site/assets/$name"
 done
+dd if=/dev/zero of="$site/assets/module.wasm" bs=4096 count=1 2>/dev/null
 mkdir "$site/.private"
 echo hidden > "$site/.draft.md"
 echo hidden > "$site/.private/page.html"
@@ -46,6 +47,14 @@ fetch -fI "$base/assets/app.6437b3ac3846.css?v=1" | grep -Fi 'Cache-Control: pub
 for name in app.000000000000.css app.css page.6437b3ac3846.html; do
     fetch -fI "$base/assets/$name" | tr -d '\r' | grep -ix 'Cache-Control: public, max-age=60'
 done
+wasm="$base/assets/module.wasm"
+fetch -f -H 'Accept-Encoding: gzip;q=1, identity;q=0' -D "$work/headers" -o "$work/module.gz" "$wasm"
+cat "$work/headers"
+grep -Fi 'Content-Encoding: gzip' "$work/headers"
+gzip -dc "$work/module.gz" | cmp - "$site/assets/module.wasm"
+fetch -fI -H 'Accept-Encoding: GZip;Q=0.8' "$wasm" | grep -Fi 'Content-Encoding: gzip'
+fetch -f -H 'Accept-Encoding: gzip;q=0, *;q=1' "$wasm" | cmp - "$site/assets/module.wasm"
+test "$(fetch -o /dev/null -w '%{http_code}' -H 'Accept-Encoding: *;q=0' "$wasm")" = 406
 check / index.html text/html
 check /index.html index.html text/html
 check / index.md text/markdown text/markdown
