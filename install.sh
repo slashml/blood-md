@@ -1,15 +1,15 @@
 #!/bin/sh
 # Download the tested Blood Web executable. No root privileges or compiler needed.
 set -eu
-version=v0.2.0
+version=v0.3.0
 base="https://github.com/slashml/blood-web/releases/download/$version"
 case "$(uname -s)-$(uname -m)" in
   Linux-x86_64)
     target=linux-x86_64
-    digest=ccb7fc0893f12f6213d2e25ab097dcbb14910af89acd16403c7f1085ea79433b ;;
+    digest=f3acc80dc1777172e1cd295a00960959c57a16b32305e1dc3bda3f86365d5fd6 ;;
   Linux-aarch64|Linux-arm64)
     target=linux-arm64
-    digest=50d343df23751245850b81c17eca07321c0c964c1fc69b27dd29a9d6b1036162 ;;
+    digest=3c5df45160baeb48a98b083e464947a9fa6f6bc7160ca69e7237813208a31d82 ;;
   Darwin-arm64)
     major=$(sw_vers -productVersion | cut -d. -f1)
     if [ "$major" -lt 15 ]; then
@@ -17,7 +17,7 @@ case "$(uname -s)-$(uname -m)" in
       exit 1
     fi
     target=macos-arm64
-    digest=81597e762b38abaaf9e979cc6271b18afc0dca5d3e221c89a6f159ceee90bfca ;;
+    digest=826ded22eefac5389c4afc3a96e7369e530215588a6f579bc701c9b005e53146 ;;
   *) echo 'Supported platforms: Linux x86_64 or ARM64 (glibc), macOS 15+ ARM64.' >&2; exit 1 ;;
 esac
 dest=${BLOOD_WEB_INSTALL_DIR:-"$HOME/.local/bin"}

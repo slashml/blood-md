@@ -218,40 +218,41 @@ footer{display:flex;justify-content:space-between;align-items:center;border-top:
 <div class="grid"><nav id="side"><h4>Start here</h4><a href="#introduction"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h7v7H3zM14 4h7v7h-7zM3 15h7v6H3zM14 15h7v6h-7z"/></svg>Introduction</a><a href="#getting-started"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 10-13h-8z"/></svg>Getting started</a><a href="#templates"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6 1 12l6 6m10-12 6 6-6 6M14 3l-4 18"/></svg>Template mode</a><a href="#self-hosting"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 4h20v6H2zM2 14h20v6H2zM6 7h1m-1 10h1"/></svg>Deploy your site</a><h4>Reference</h4><a href="#http-reference"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5h20v15H2zM6 9l3 3-3 3m6 0h5"/></svg>HTTP and caching</a><h4>Performance</h4><a href="#benchmarks"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18M8 16v-5m5 5V5m5 11V8"/></svg>Benchmarks</a></nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve your docs<br><em>from one folder</em></h1>
-<p>Give readers HTML and agents Markdown at the same URL. Bring your built site, including styles, scripts, images and llms.txt.</p>
-<div class="actions"><a class="pill" href="#getting-started">Quickstart</a><button id="clone"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg>Copy git clone</button></div></div>
-<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
-<span class="cmd">sh</span> install.sh
-~/.local/bin/blood-web serve examples/site
-
-<span class="comment"># In a second terminal</span>
-<span class="cmd">curl</span> http://127.0.0.1:8080/shortcuts.md</code></pre></figure></div>
-<small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
-<p class="demo"><a href="https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4">Watch the 55-second demo (MP4, 17 MB)</a> · <a href="#benchmarks">See benchmark results</a></p>
-<p>This site runs the same <code>blood-web serve</code> command. <a href="https://github.com/slashml/blood-web/tree/main/docs#run-the-blood-server">Run these guides locally</a> or read the <a href="/llms.txt">Markdown index</a>.</p>
+<p>Readers get HTML. AI agents can request Markdown at the same URL.</p>
+<div class="actions"><a class="pill" href="#getting-started">Quick start</a><button id="clone"><svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8 8h12v13H8zM4 16V3h11"/></svg>Copy command</button></div></div>
+<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From a project with a built site</span>
+<span class="cmd">npx</span> --yes @docsalot/blood-web serve ./dist</code></pre></figure></div>
+<small>Open <a href="http://127.0.0.1:8080/">localhost:8080</a> · <a href="#getting-started">Install options</a></small></div></div>
+<p>Serve stylesheets, scripts, images and WebAssembly alongside your pages. Browsers can reuse verified, content-hashed files for a year. <a href="#http-reference">How caching works</a></p>
 <div class="explore"><h2>Get started</h2><div class="features"><a href="#getting-started"><span class="art" aria-hidden="true"><span class="window"><span class="toolbar">● ● ● <b>● Live</b></span><span class="lines"><i></i><i></i><i></i></span></span></span><strong>Getting started <span>→</span></strong>Install Blood Web and serve your first docs folder.</a><a href="#templates"><span class="art" aria-hidden="true"><span class="snippet"><span>Hello, <b>{{name}}</b></span><span>↓</span><span>Hello, <b>Ada</b></span></span></span><strong>Template mode <span>→</span></strong>Insert a name into your HTML on each request.</a><a href="#self-hosting"><span class="art" aria-hidden="true"><span class="network"><span>›_</span><i></i><span class="rack"><i></i><i></i></span></span></span><strong>Deploy your site <span>→</span></strong>Start with DocsAlot Cloud or bring your own host.</a></div></div><div class="explore"><h2>Reference and performance</h2><div class="features"><a href="#http-reference"><span class="art" aria-hidden="true"><span class="http"><span><b>GET</b> / <b>200 OK</b></span><span>Cache-Control: public</span><span>max-age=<b>60</b></span></span></span><strong>HTTP and caching <span>→</span></strong>Explore clean URLs, Markdown, gzip and cache headers.</a><a href="#benchmarks"><span class="art" aria-hidden="true"><span class="plot"><i></i><i></i><i></i><i></i><i></i></span></span><strong>Benchmarks <span>→</span></strong>Compare mobile page loads and server throughput.</a></div></div></section>
-<section data-page="getting-started" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Getting started</h1><p class="desc">Run the sample docs, then serve your own public directory.</p><article><h2 id="install-blood-web">Install Blood Web</h2>
-<p>Install Git, curl and tar before you start. The installer downloads a prebuilt executable for Linux x86-64 or ARM64 with glibc, or Apple Silicon with macOS 15 or newer. The Mac executable is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker</a>.</p>
+<section data-page="getting-started" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Getting started</h1><p class="desc">Serve a built site or try the sample docs.</p><article><h2 id="run-with-npm">Run with npm</h2>
+<p>From a project containing a public <code>dist/</code> directory, run the following command.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash">npx <span class="token parameter variable">--yes</span> @docsalot/blood-web serve ./dist
+</code></pre></figure>
+<p>Open <a href="http://127.0.0.1:8080/">localhost:8080</a>. Use Ctrl+C to stop the server. To keep the command available across projects, install it once.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> <span class="token function">install</span> <span class="token parameter variable">-g</span> @docsalot/blood-web
+blood-web serve ./dist
+</code></pre></figure>
+<p>The first run uses curl and tar to download the native binary, verify its SHA-256 checksum and cache it locally. Supported systems are Linux x64 or ARM64 with glibc and Apple Silicon with macOS 15 or newer. The Mac binary is ad hoc signed and unnotarized. See <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker</a> for other platforms.</p>
+<p>Use only public files that fit in memory. Restart the server to pick up changes.</p>
+<h2 id="try-the-sample">Try the sample</h2>
+<p>With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-web.git my-site
 <span class="token builtin class-name">cd</span> my-site
-<span class="token function">sh</span> install.sh
-<span class="token builtin class-name">export</span> <span class="token assign-left variable"><span class="token environment constant">PATH</span></span><span class="token operator">=</span><span class="token string">&quot;<span class="token environment constant">$HOME</span>/.local/bin:<span class="token environment constant">$PATH</span>&quot;</span>
 blood-web serve examples/site
 </code></pre></figure>
-<p>The installer verifies the download and writes to <code>~/.local/bin</code>. If you already have a binary there, use <code>BLOOD_WEB_INSTALL_DIR=&quot;$PWD/bin&quot; sh install.sh</code> and run <code>./bin/blood-web</code> instead.</p>
 <p>Open <a href="http://127.0.0.1:8080/">the sample site</a> and follow <a href="http://127.0.0.1:8080/shortcuts">Shortcuts</a>. In a second terminal, request the same guide as Markdown. Look for the heading <code># URL shortcuts</code>. The health check returns <code>ok</code>.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept: text/markdown&#x27;</span> http://127.0.0.1:8080/shortcuts
 <span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/health
 <span class="token function">curl</span> <span class="token parameter variable">-fsS</span> http://127.0.0.1:8080/llms.txt
 </code></pre></figure>
 <p>Stop the server with Ctrl+C before switching examples.</p>
-<h2 id="serve-your-own-docs">Serve your own docs</h2>
-<p>Run these commands from the repository root. If your generator already created <code>dist</code>, skip the copy. In a fresh clone, use the sample files.</p>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">cp</span> <span class="token parameter variable">-R</span> examples/site ./dist
+<h2 id="install-without-npm">Install without npm</h2>
+<p>Download the <a href="https://github.com/slashml/blood-web/releases/tag/v0.3.0">native release</a>, or run the installer from a fresh clone.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">sh</span> install.sh
+<span class="token builtin class-name">export</span> <span class="token assign-left variable"><span class="token environment constant">PATH</span></span><span class="token operator">=</span><span class="token string">&quot;<span class="token environment constant">$HOME</span>/.local/bin:<span class="token environment constant">$PATH</span>&quot;</span>
 </code></pre></figure>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">PORT</span><span class="token operator">=</span><span class="token number">8081</span> blood-web serve ./dist
-</code></pre></figure>
-<p>Open <a href="http://127.0.0.1:8081/">the built site</a> or <a href="http://127.0.0.1:8081/guide/">the nested guide</a>. Stop the server with Ctrl+C.</p>
+<p>The installer leaves existing binaries in place. To install in another directory, run <code>BLOOD_WEB_INSTALL_DIR=&quot;$PWD/bin&quot; sh install.sh</code>.</p>
 <h2 id="create-a-guide-from-scratch">Create a guide from scratch</h2>
 <p>For a tiny standalone example, create a homepage and two versions of a guide in a new directory.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">mkdir</span> public <span class="token operator">&amp;&amp;</span> <span class="token punctuation">(</span>
@@ -350,18 +351,25 @@ blood-web [FILE] [--template]
 </code></pre></figure>
 <p>When placing a cache in front of Blood Web, keep HTML and Markdown responses separate. Test the same path with each header after warming the cache.</p>
 <h2 id="gzip-compression">Gzip compression</h2>
-<p>Blood Web prepares gzip at startup for text, JSON, SVG and XML files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.</p>
+<p>Blood Web prepares gzip at startup for text, JSON, SVG, XML, web manifests and WebAssembly files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.</p>
 <p>Clients that accept gzip can receive the compressed representation. With the sample site running on port 8080, run this command and look for <code>Content-Encoding: gzip</code>.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-D</span> - <span class="token parameter variable">-o</span> /dev/null <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept-Encoding: gzip&#x27;</span> http://127.0.0.1:8080/
 </code></pre></figure>
 <h2 id="single-file-routes">Single-file routes</h2>
 <p>In single-file mode, <code>/</code> and <code>/index.html</code> serve the chosen page. With <a href="#templates">template mode</a>, the default name is <strong>World</strong> and <code>/hello/Ada</code> inserts <strong>Ada</strong>. The <code>/health</code> check works in both modes.</p>
 <h2 id="caching">Caching</h2>
-<p>Restart the process after replacing content. Successful directory responses and single-file root and index responses send <code>Cache-Control: public, max-age=60</code>. Personalized greetings send <code>Cache-Control: no-store</code>. Inspect the headers with the welcome template running on port 9090.</p>
-<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-D</span> - <span class="token parameter variable">-o</span> /dev/null http://127.0.0.1:9090/
-<span class="token function">curl</span> <span class="token parameter variable">-sS</span> <span class="token parameter variable">-D</span> - <span class="token parameter variable">-o</span> /dev/null http://127.0.0.1:9090/hello/Ada
-</code></pre></figure>
-<p>The <a href="#benchmarks">performance tests</a> send every request to the origin, including requests for prebuilt HTML.</p></article></section><section data-page="benchmarks" data-tab="benchmarks" hidden><div class="crumb">Performance</div><h1>Benchmarks</h1><p class="desc">Compare mobile page loads, file throughput and template response times.</p><article><h2 id="mobile-page-loads">Mobile page loads</h2>
+<p>Blood Web checks filenames against file contents once at startup. Restart after a build to load changes.</p>
+<ul role="list">
+<li><strong>One year</strong> for verified assets. A filename like <code>app.&lt;hash&gt;.js</code> or <code>logo.&lt;hash&gt;</code> must contain the first 12 lowercase hex digits of its BLAKE3 digest. Blood Web sends <code>Cache-Control: public, max-age=31536000, immutable</code>. Change the filename whenever the contents change.</li>
+<li><strong>60 seconds</strong> for HTML, Markdown, raw Brotli sidecars, other unverified files and single-file homepages.</li>
+<li><strong>No storage</strong> for missing pages and personalized greetings.</li>
+</ul>
+<p>Compressed responses follow the original file’s cache policy. Regenerate Brotli sidecars with each build.</p>
+<h2 id="webassembly">WebAssembly</h2>
+<p>Place the compiled module in your public directory. Blood Web serves <code>.wasm</code> as <code>application/wasm</code> so browsers can compile it while downloading. Web manifests use <code>application/manifest+json</code>. No asset manifest is required.</p>
+<p>For a file at <code>dist/assets/app.wasm</code>, check the headers with the following command.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-I</span> <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept-Encoding: gzip&#x27;</span> http://127.0.0.1:8080/assets/app.wasm
+</code></pre></figure></article></section><section data-page="benchmarks" data-tab="benchmarks" hidden><div class="crumb">Performance</div><h1>Benchmarks</h1><p class="desc">Compare mobile page loads, file throughput and template response times.</p><article><h2 id="mobile-page-loads">Mobile page loads</h2>
 <p><a href="https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4">Watch the 55-second demo (MP4, 17 MB)</a></p>
 <p>We published the same six guides with four different layouts. Google PageSpeed Insights tested the introduction three times per site on December 26, 2026. These are median mobile results from Lighthouse 13.9.0 with an emulated Moto G Power on slow 4G.</p>
 <table><thead><tr><th>Site</th><th>First paint (FCP)</th><th>Largest paint (LCP)</th><th>Score</th></tr></thead><tbody><tr><td>Blood Web</td><td>0.8 s</td><td>0.8 s</td><td>100</td></tr><tr><td>Astro Starlight</td><td>0.9 s</td><td>0.9 s</td><td>100</td></tr><tr><td>Blume</td><td>0.9 s</td><td>1.5 s</td><td>100</td></tr><tr><td>Mintlify</td><td>0.9 s</td><td>2.4 s</td><td>97</td></tr></tbody></table>
@@ -459,5 +467,5 @@ for(const cap of document.querySelectorAll('figcaption')){
  copy(button,cap.nextElementSibling.textContent.trimEnd())
  cap.append(button)
 }
-copy($('#clone'),'git clone https://github.com/slashml/blood-web.git')
+copy($('#clone'),'npx --yes @docsalot/blood-web serve ./dist')
 </script></body></html>

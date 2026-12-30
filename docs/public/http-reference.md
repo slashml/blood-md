@@ -44,7 +44,7 @@ When placing a cache in front of Blood Web, keep HTML and Markdown responses sep
 
 ## Gzip compression
 
-Blood Web prepares gzip at startup for text, JSON, SVG and XML files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
+Blood Web prepares gzip at startup for text, JSON, SVG, XML, web manifests and WebAssembly files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
 
 Clients that accept gzip can receive the compressed representation. With the sample site running on port 8080, run this command and look for `Content-Encoding: gzip`.
 
@@ -58,11 +58,20 @@ In single-file mode, `/` and `/index.html` serve the chosen page. With [template
 
 ## Caching
 
-Restart the process after replacing content. Successful directory responses and single-file root and index responses send `Cache-Control: public, max-age=60`. Personalized greetings send `Cache-Control: no-store`. Inspect the headers with the welcome template running on port 9090.
+Blood Web checks filenames against file contents once at startup. Restart after a build to load changes.
+
+- **One year** for verified assets. A filename like `app.<hash>.js` or `logo.<hash>` must contain the first 12 lowercase hex digits of its BLAKE3 digest. Blood Web sends `Cache-Control: public, max-age=31536000, immutable`. Change the filename whenever the contents change.
+- **60 seconds** for HTML, Markdown, raw Brotli sidecars, other unverified files and single-file homepages.
+- **No storage** for missing pages and personalized greetings.
+
+Compressed responses follow the original file’s cache policy. Regenerate Brotli sidecars with each build.
+
+## WebAssembly
+
+Place the compiled module in your public directory. Blood Web serves `.wasm` as `application/wasm` so browsers can compile it while downloading. Web manifests use `application/manifest+json`. No asset manifest is required.
+
+For a file at `dist/assets/app.wasm`, check the headers with the following command.
 
 ```bash
-curl -sS -D - -o /dev/null http://127.0.0.1:9090/
-curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
+curl -I -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/assets/app.wasm
 ```
-
-The [performance tests](https://blood.docsalot.dev/benchmarks.md) send every request to the origin, including requests for prebuilt HTML.

@@ -1,6 +1,6 @@
 # Incremental Markdown crawling
 
-Build a public folder using the [generator setup](../../README.md#generate-markdown-from-an-html-site) and add `--crawl`.
+Build a public folder using the [generator setup](../../CONVERSION.md) and add `--crawl`.
 
 ```sh
 .venv/bin/python tools/agent-docs/serve.py docs/public --crawl --output ./crawl-site

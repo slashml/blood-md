@@ -1,6 +1,7 @@
 """Split the precompiled DocsAlot reader into independent HTML routes."""
 import base64
 import hashlib
+import os
 import html
 import json
 import re
@@ -16,7 +17,11 @@ def split(dest, base='/', directories=False):
     def asset(name, ext, data):
         if isinstance(data, str):
             data = data.encode()
-        filename = f'{name}-{hashlib.sha256(data).hexdigest()[:12]}.{ext}'
+        if os.environ.get("BLOOD_DOCS_IMMUTABLE") == "1":
+            from blake3 import blake3
+            filename = f'{name}.{blake3(data).hexdigest()[:12]}.{ext}'
+        else:
+            filename = f'{name}-{hashlib.sha256(data).hexdigest()[:12]}.{ext}'
         (dest / filename).write_bytes(data)
         return base + filename
 

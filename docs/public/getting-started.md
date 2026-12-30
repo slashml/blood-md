@@ -1,20 +1,35 @@
 # Getting started
 
-Run the sample docs, then serve your own public directory.
+Serve a built site or try the sample docs.
 
-## Install Blood Web
+## Run with npm
 
-Install Git, curl and tar before you start. The installer downloads a prebuilt executable for Linux x86-64 or ARM64 with glibc, or Apple Silicon with macOS 15 or newer. The Mac executable is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host).
+From a project containing a public `dist/` directory, run the following command.
+
+```bash
+npx --yes @docsalot/blood-web serve ./dist
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/). Use Ctrl+C to stop the server. To keep the command available across projects, install it once.
+
+```bash
+npm install -g @docsalot/blood-web
+blood-web serve ./dist
+```
+
+The first run uses curl and tar to download the native binary, verify its SHA-256 checksum and cache it locally. Supported systems are Linux x64 or ARM64 with glibc and Apple Silicon with macOS 15 or newer. The Mac binary is ad hoc signed and unnotarized. See [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host) for other platforms.
+
+Use only public files that fit in memory. Restart the server to pick up changes.
+
+## Try the sample
+
+With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.
 
 ```bash
 git clone https://github.com/slashml/blood-web.git my-site
 cd my-site
-sh install.sh
-export PATH="$HOME/.local/bin:$PATH"
 blood-web serve examples/site
 ```
-
-The installer verifies the download and writes to `~/.local/bin`. If you already have a binary there, use `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh` and run `./bin/blood-web` instead.
 
 Open [the sample site](http://127.0.0.1:8080/) and follow [Shortcuts](http://127.0.0.1:8080/shortcuts). In a second terminal, request the same guide as Markdown. Look for the heading `# URL shortcuts`. The health check returns `ok`.
 
@@ -26,19 +41,16 @@ curl -fsS http://127.0.0.1:8080/llms.txt
 
 Stop the server with Ctrl+C before switching examples.
 
-## Serve your own docs
+## Install without npm
 
-Run these commands from the repository root. If your generator already created `dist`, skip the copy. In a fresh clone, use the sample files.
-
-```bash
-cp -R examples/site ./dist
-```
+Download the [native release](https://github.com/slashml/blood-web/releases/tag/v0.3.0), or run the installer from a fresh clone.
 
 ```bash
-PORT=8081 blood-web serve ./dist
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Open [the built site](http://127.0.0.1:8081/) or [the nested guide](http://127.0.0.1:8081/guide/). Stop the server with Ctrl+C.
+The installer leaves existing binaries in place. To install in another directory, run `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh`.
 
 ## Create a guide from scratch
 

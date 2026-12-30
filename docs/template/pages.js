@@ -72,4 +72,4 @@ for(const cap of document.querySelectorAll('figcaption')){
  copy(button,cap.nextElementSibling.textContent.trimEnd())
  cap.append(button)
 }
-if ($('#clone')) copy($('#clone'),'git clone https://github.com/slashml/blood-web.git')
+if ($('#clone')) copy($('#clone'),'npx --yes @docsalot/blood-web serve ./dist')

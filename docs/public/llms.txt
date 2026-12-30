@@ -4,8 +4,8 @@
 
 ## Documentation
 
-- [Blood Web](https://blood.docsalot.dev/introduction.md): Serve a documentation site from one directory.
-- [Getting started](https://blood.docsalot.dev/getting-started.md): Run the sample docs, then serve your own public directory.
+- [Blood Web](https://blood.docsalot.dev/introduction.md): Serve your docs from one folder.
+- [Getting started](https://blood.docsalot.dev/getting-started.md): Serve a built site or try the sample docs.
 - [Template mode](https://blood.docsalot.dev/templates.md): Use one name slot to personalize a page for each request.
 - [Deploy your site](https://blood.docsalot.dev/self-hosting.md): Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
 - [HTTP and caching](https://blood.docsalot.dev/http-reference.md): Map URLs to files, request Markdown, and check response headers.
