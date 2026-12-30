@@ -28,7 +28,7 @@ npm install -g @docsalot/blood-web
 blood-web serve ./dist
 ```
 
-The first run downloads and verifies the native binary. You’ll need curl and tar on Linux x64 or ARM64 with glibc, or Apple Silicon with macOS 15+. You can also [download a binary](https://github.com/slashml/blood-web/releases/tag/v0.3.0) or [run Docker](deploy/README.md#docker-or-a-container-host).
+The first run downloads and verifies the native binary. You’ll need curl and tar on Linux x64 or ARM64 with glibc, or Apple Silicon with macOS 15+. You can also [download a binary](https://github.com/slashml/blood-web/releases/tag/v0.3.1) or [run Docker](deploy/README.md#docker-or-a-container-host).
 
 ## One URL, two formats
 
