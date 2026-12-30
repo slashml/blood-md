@@ -94,14 +94,6 @@ priv fn media(path: str) -> str {
     mime
 }
 
-priv fn accepts_gzip(value: str) -> bool {
-    let tokens = value.split(",")
-    for i in 0..tokens.len() {
-        if std.text.trim(tokens[i]) == "gzip" { return true }
-    }
-    false
-}
-
 priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, types: Vec<str>, cached: Vec<bool>, bodies: Vec<Vec<u8>>, compressed: Vec<Vec<u8>>): http.App {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         b.add(.Get, "/", 1)?
@@ -120,7 +112,11 @@ priv layer App.Folder(routes_by_path: std.Map<str, u64>, markdown: Vec<u64>, typ
         if idx == missing { return http.Response.status(404).with_header("Cache-Control", "no-store") }
         let file = if status == 200 && markdown[idx] != idx && (req.header("Accept") ?? "") == "text/markdown" { markdown[idx] } else { idx }
         let policy = if status == 404 { "no-store" } else if cached[file] { "public, max-age=31536000, immutable" } else { "public, max-age=60" }
-        let zipped = compressed[file].len() > 0 && accepts_gzip(req.header("Accept-Encoding") ?? "")
+        let coding = encoding(req.header("Accept-Encoding") ?? "", false, compressed[file].len() > 0)
+        if coding == "" {
+            return http.Response.status(406).with_header("Vary", "Accept, Accept-Encoding").with_header("Cache-Control", "no-store")
+        }
+        let zipped = coding == "gzip"
         let body = if zipped { compressed[file].clone() } else { bodies[file].clone() }
         let reply = http.Response.bytes(status, move body).with_content_type(types[file])
             .with_header("Vary", "Accept, Accept-Encoding")
@@ -156,6 +152,7 @@ priv fn quality(p: str) -> u64 {
 // Explicit entries override '*'. Identity is the fallback unless excluded.
 priv fn encoding(value: str, has_br: bool, has_gzip: bool) -> str {
     if value == "" || value == "identity" { return "identity" }
+    if value == "gzip" && has_gzip { return "gzip" }
     let unset = 1001u64
     let br = unset
     let gz = unset
@@ -239,11 +236,10 @@ impl http.Handler for Folder {
         }
         let file = if status == 200 && h.markdown[idx] != idx && (http.request_header(req, rx, "Accept") ?? "") == "text/markdown" { h.markdown[idx] } else { idx }
         let has_gzip = h.compressed[file].len() > 0
-        let coding = if h.brotli.len() > 0 {
-            encoding(http.request_header(req, rx, "Accept-Encoding") ?? "", h.brotli[file] != missing, has_gzip)
-        } else if has_gzip && accepts_gzip(http.request_header(req, rx, "Accept-Encoding") ?? "") { "gzip" } else { "identity" }
+        let has_br = h.brotli.len() > 0 && h.brotli[file] != missing
+        let coding = encoding(http.request_header(req, rx, "Accept-Encoding") ?? "", has_br, has_gzip)
         if coding == "" {
-            let reply = http.Response.status(406).with_header("Vary", "Accept, Accept-Encoding")
+            let reply = http.Response.status(406).with_header("Vary", "Accept, Accept-Encoding").with_header("Cache-Control", "no-store")
             http.write_response(mut tx, move reply, date, close, mode)
             return .None
         }

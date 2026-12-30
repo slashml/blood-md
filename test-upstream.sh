@@ -38,8 +38,8 @@ client = http.client.HTTPConnection("127.0.0.1", int(sys.argv[2]), timeout=5)
 short = "public, max-age=60"
 long = "public, max-age=31536000, immutable"
 
-def check(url, file, mime, policy=short, status=200, coding="identity"):
-    client.request("GET", url, headers={"Accept-Encoding": coding})
+def check(url, file, mime, policy=short, status=200, coding="identity", accept=None):
+    client.request("GET", url, headers={"Accept-Encoding": accept or coding})
     r = client.getresponse()
     print(url, r.status, r.getheader("Content-Type"), r.getheader("Cache-Control"))
     assert r.status == status and r.getheader("Cache-Control") == policy
@@ -65,6 +65,9 @@ assert manifest["runtime"] in manifest["assets"].values()
 for url in manifest["assets"].values():
     for coding in ("identity", "gzip"):
         check(url, url.lstrip("/"), types[url.rsplit(".", 1)[1]], long, coding=coding)
+    if url.endswith(".wasm"):
+        check(url, url.lstrip("/"), "application/wasm", long, coding="gzip",
+              accept="gzip;q=1, identity;q=0")
 client.close()
 PY
     kill "$pid"
