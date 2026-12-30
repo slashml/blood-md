@@ -1,40 +1,53 @@
 # Blood Web
 
-Serve a documentation site from one directory.
+Serve your docs from one folder.
 
-Blood Web serves your built HTML, Markdown, stylesheets, scripts, and images from a single directory. Point it at your public build output and open the site in a browser.
+Readers get HTML. AI agents can request Markdown at the same URL. Start in a project with a built site in `dist/`.
 
 ```bash
-blood-web serve examples/site
+npx --yes @docsalot/blood-web serve ./dist
 ```
 
-In the sample, open `/shortcuts` in a browser. An agent can request `/shortcuts.md` or send `Accept: text/markdown` to the same page when a matching Markdown file exists. Include `llms.txt` in the directory to give agents a list of guides.
+Open [localhost:8080](http://127.0.0.1:8080/). Replace `./dist` with your public folder. Restart after editing files.
 
-This site runs on the same Blood Web executable. [DocsAlot](https://docsalot.dev/) compiles the guides, and [the packaging script](https://github.com/slashml/blood-web/blob/main/docs/prepare.sh) prepares the files for Blood Web.
+Blood Web serves stylesheets, scripts, images and WebAssembly alongside your pages. Browsers can reuse verified, content-hashed files for a year.
 
-[Watch the 55-second demo (MP4, 17 MB)](https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4) · [Benchmark results](https://blood.docsalot.dev/benchmarks.md)
-
-[Quick start](https://blood.docsalot.dev/getting-started.md) · [Deployment options](https://blood.docsalot.dev/self-hosting.md) · [GitHub](https://github.com/slashml/blood-web)
+[Getting started](https://blood.docsalot.dev/getting-started.md) · [HTTP and caching](https://blood.docsalot.dev/http-reference.md) · [Deployment options](https://blood.docsalot.dev/self-hosting.md) · [GitHub](https://github.com/slashml/blood-web)
 
 ---
 
 # Getting started
 
-Run the sample docs, then serve your own public directory.
+Serve a built site or try the sample docs.
 
-## Install Blood Web
+## Run with npm
 
-Install Git, curl and tar before you start. The installer downloads a prebuilt executable for Linux x86-64 or ARM64 with glibc, or Apple Silicon with macOS 15 or newer. The Mac executable is ad hoc signed and has no Apple notarization. If Gatekeeper blocks it or your system is older, try [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host).
+From a project containing a public `dist/` directory, run the following command.
+
+```bash
+npx --yes @docsalot/blood-web serve ./dist
+```
+
+Open [localhost:8080](http://127.0.0.1:8080/). Use Ctrl+C to stop the server. To keep the command available across projects, install it once.
+
+```bash
+npm install -g @docsalot/blood-web
+blood-web serve ./dist
+```
+
+The first run uses curl and tar to download the native binary, verify its SHA-256 checksum and cache it locally. Supported systems are Linux x64 or ARM64 with glibc and Apple Silicon with macOS 15 or newer. The Mac binary is ad hoc signed and unnotarized. See [Docker](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host) for other platforms.
+
+Use only public files that fit in memory. Restart the server to pick up changes.
+
+## Try the sample
+
+With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.
 
 ```bash
 git clone https://github.com/slashml/blood-web.git my-site
 cd my-site
-sh install.sh
-export PATH="$HOME/.local/bin:$PATH"
 blood-web serve examples/site
 ```
-
-The installer verifies the download and writes to `~/.local/bin`. If you already have a binary there, use `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh` and run `./bin/blood-web` instead.
 
 Open [the sample site](http://127.0.0.1:8080/) and follow [Shortcuts](http://127.0.0.1:8080/shortcuts). In a second terminal, request the same guide as Markdown. Look for the heading `# URL shortcuts`. The health check returns `ok`.
 
@@ -46,19 +59,16 @@ curl -fsS http://127.0.0.1:8080/llms.txt
 
 Stop the server with Ctrl+C before switching examples.
 
-## Serve your own docs
+## Install without npm
 
-Run these commands from the repository root. If your generator already created `dist`, skip the copy. In a fresh clone, use the sample files.
-
-```bash
-cp -R examples/site ./dist
-```
+Download the [native release](https://github.com/slashml/blood-web/releases/tag/v0.3.0), or run the installer from a fresh clone.
 
 ```bash
-PORT=8081 blood-web serve ./dist
+sh install.sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Open [the built site](http://127.0.0.1:8081/) or [the nested guide](http://127.0.0.1:8081/guide/). Stop the server with Ctrl+C.
+The installer leaves existing binaries in place. To install in another directory, run `BLOOD_WEB_INSTALL_DIR="$PWD/bin" sh install.sh`.
 
 ## Create a guide from scratch
 
@@ -271,7 +281,7 @@ When placing a cache in front of Blood Web, keep HTML and Markdown responses sep
 
 ## Gzip compression
 
-Blood Web prepares gzip at startup for text, JSON, SVG and XML files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
+Blood Web prepares gzip at startup for text, JSON, SVG, XML, web manifests and WebAssembly files of at least 1 KiB when compression saves space. The raw file stays available to clients that request identity encoding.
 
 Clients that accept gzip can receive the compressed representation. With the sample site running on port 8080, run this command and look for `Content-Encoding: gzip`.
 
@@ -285,14 +295,23 @@ In single-file mode, `/` and `/index.html` serve the chosen page. With [template
 
 ## Caching
 
-Restart the process after replacing content. Successful directory responses and single-file root and index responses send `Cache-Control: public, max-age=60`. Personalized greetings send `Cache-Control: no-store`. Inspect the headers with the welcome template running on port 9090.
+Blood Web checks filenames against file contents once at startup. Restart after a build to load changes.
+
+- **One year** for verified assets. A filename like `app.<hash>.js` or `logo.<hash>` must contain the first 12 lowercase hex digits of its BLAKE3 digest. Blood Web sends `Cache-Control: public, max-age=31536000, immutable`. Change the filename whenever the contents change.
+- **60 seconds** for HTML, Markdown, raw Brotli sidecars, other unverified files and single-file homepages.
+- **No storage** for missing pages and personalized greetings.
+
+Compressed responses follow the original file’s cache policy. Regenerate Brotli sidecars with each build.
+
+## WebAssembly
+
+Place the compiled module in your public directory. Blood Web serves `.wasm` as `application/wasm` so browsers can compile it while downloading. Web manifests use `application/manifest+json`. No asset manifest is required.
+
+For a file at `dist/assets/app.wasm`, check the headers with the following command.
 
 ```bash
-curl -sS -D - -o /dev/null http://127.0.0.1:9090/
-curl -sS -D - -o /dev/null http://127.0.0.1:9090/hello/Ada
+curl -I -H 'Accept-Encoding: gzip' http://127.0.0.1:8080/assets/app.wasm
 ```
-
-The [performance tests](https://blood.docsalot.dev/benchmarks.md) send every request to the origin, including requests for prebuilt HTML.
 
 ---
 

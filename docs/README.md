@@ -13,7 +13,9 @@ These six guides run on the same `blood-web serve` command you can use for your 
 
 ## Run the Blood server
 
-Install Python 3.10+ and [Blood Web v0.2.0 or newer](../README.md#quick-start). From the repository root, package the [checked-in files](public/) and point Blood Web at the output.
+Install the CLI with `npm install -g @docsalot/blood-web`. For the hosted build, install `blake3==1.0.8` in a Python virtual environment and run `BLOOD_DOCS_IMMUTABLE=1 ./docs/prepare.sh`. This gives the font, stylesheet, script and search index verified filenames for year-long caching. Local previews can use the default build without extra packages.
+
+Install Python 3.10+ and [Blood Web v0.3.0 or newer](../README.md#quick-start). From the repository root, package the [checked-in files](public/) and point Blood Web at the output.
 
 ```sh
 ./docs/prepare.sh

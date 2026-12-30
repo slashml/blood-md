@@ -50,17 +50,12 @@ ${read('theme.css')}</style><body>
 <div class="grid"><nav id="side">${sidebar}</nav><main>
 <section data-page="introduction" data-tab="introduction">
 <div class="hero"><div><h1>Serve your docs<br><em>from one folder</em></h1>
-<p>Give readers HTML and agents Markdown at the same URL. Bring your built site, including styles, scripts, images and llms.txt.</p>
-<div class="actions"><a class="pill" href="#getting-started">Quickstart</a><button id="clone">${icon('copy')}Copy git clone</button></div></div>
-<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From your cloned repository</span>
-<span class="cmd">sh</span> install.sh
-~/.local/bin/blood-web serve examples/site
-
-<span class="comment"># In a second terminal</span>
-<span class="cmd">curl</span> http://127.0.0.1:8080/shortcuts.md</code></pre></figure></div>
-<small><a href="#getting-started">Linux and Apple Silicon builds</a> · <a href="#self-hosting">Deploy with DocsAlot</a></small></div></div>
-<p class="demo"><a href="https://github.com/slashml/blood-web/releases/download/v0.2.0/Blood-Web-Comparison.mp4">Watch the 55-second demo (MP4, 17 MB)</a> · <a href="#benchmarks">See benchmark results</a></p>
-<p>This site runs the same <code>blood-web serve</code> command. <a href="${github}/tree/main/docs#run-the-blood-server">Run these guides locally</a> or read the <a href="/llms.txt">Markdown index</a>.</p>
+<p>Readers get HTML. AI agents can request Markdown at the same URL.</p>
+<div class="actions"><a class="pill" href="#getting-started">Quick start</a><button id="clone">${icon('copy')}Copy command</button></div></div>
+<div><div class="frame"><figure><figcaption>Bash</figcaption><pre><code><span class="comment"># From a project with a built site</span>
+<span class="cmd">npx</span> --yes @docsalot/blood-web serve ./dist</code></pre></figure></div>
+<small>Open <a href="http://127.0.0.1:8080/">localhost:8080</a> · <a href="#getting-started">Install options</a></small></div></div>
+<p>Serve stylesheets, scripts, images and WebAssembly alongside your pages. Browsers can reuse verified, content-hashed files for a year. <a href="#http-reference">How caching works</a></p>
 ${require('./cards.cjs')(groups,titles)}</section>
 ${body}<footer><a id="md" href="/introduction.md">Markdown</a><a href="/llms.txt">llms.txt</a><a class="credit" href="https://docsalot.dev/">Powered by <b>DocsAlot</b></a><a href="${github}">GitHub ↗</a></footer></main></div>
 <dialog><div><input aria-label="Search docs" placeholder="Search docs…" type="search"><button aria-label="Close search">Esc</button></div><div id="results"></div></dialog>
