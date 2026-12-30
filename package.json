@@ -1,5 +1,5 @@
 {
-  "name": "@slashml/blood-web",
+  "name": "@docsalot/blood-web",
   "version": "0.2.0",
   "description": "Serve a directory of HTML and Markdown with Blood Web",
   "license": "MIT",

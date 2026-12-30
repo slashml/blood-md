@@ -17,10 +17,16 @@
 
 ## Quick start
 
-With Node.js and npm, run this from a project containing a built site in `./dist`:
+Install the CLI once with npm.
 
 ```sh
-npx --yes https://github.com/slashml/blood-web/archive/addccd454f28590694709cd30447508e08a76797.tar.gz serve ./dist
+npm install -g @docsalot/blood-web
+```
+
+Run `blood-web serve ./dist` from your project. To serve a site without a global install, use this single command.
+
+```sh
+npx --yes @docsalot/blood-web serve ./dist
 ```
 
 Open [localhost:8080](http://127.0.0.1:8080/). Replace `./dist` with any public site directory.
