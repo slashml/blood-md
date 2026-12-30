@@ -22,6 +22,36 @@ The first run uses curl and tar to download the native binary, verify its SHA-25
 
 Use only public files that fit in memory. Restart the server to pick up changes.
 
+## What can you serve?
+
+- **Landing page** — Launch a product with a single [HTML page](https://github.com/slashml/blood-web/blob/main/examples/landing.html) at `index.html`.
+- **Marketing site** — Add `pricing.html` and `customers.html` for `/pricing` and `/customers`. Share images and styles under `assets/`.
+- **Ad campaigns** — Send search ads to `/trial/?utm_source=search` and newsletter readers to `/demo/?utm_source=newsletter`. Give each offer its own `index.html` and track conversions in your analytics tool.
+- **Documentation** — Pair `install.html` with `install.md` so readers and agents can use the same `/install` URL.
+
+### Try all four in one folder
+
+Run these commands in a new directory. Each file is ready to serve as written. If you use a site generator, build your site first and point Blood Web at its output folder.
+
+```bash
+mkdir -p site/trial site/demo
+echo '<h1>Meet Orbit</h1><a href="/pricing">See plans</a>' > site/index.html
+echo '<h1>Plans</h1><a href="/trial/">Try Orbit free</a>' > site/pricing.html
+echo '<h1>Start a 14-day trial</h1>' > site/trial/index.html
+echo '<h1>Book a guided demo</h1>' > site/demo/index.html
+echo '<h1>Install Orbit</h1>' > site/install.html
+echo '# Install Orbit' > site/install.md
+npx --yes @docsalot/blood-web serve ./site
+```
+
+Open [the landing page](http://127.0.0.1:8080/), follow **See plans**, then **Try Orbit free**. Compare the [newsletter offer](http://127.0.0.1:8080/demo/?utm_source=newsletter). Open [the install guide](http://127.0.0.1:8080/install) and run this in another terminal to see the Markdown version.
+
+```bash
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/install
+```
+
+To [deploy this example](https://blood.docsalot.dev/self-hosting), replace the sample files inside `examples/site/` in your fork with the contents of `site/`. Use `/install.md` for the static check and `/install` for the native check.
+
 ## Try the sample
 
 With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.

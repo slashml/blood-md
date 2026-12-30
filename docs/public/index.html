@@ -235,6 +235,28 @@ blood-web serve ./dist
 </code></pre></figure>
 <p>The first run uses curl and tar to download the native binary, verify its SHA-256 checksum and cache it locally. Supported systems are Linux x64 or ARM64 with glibc and Apple Silicon with macOS 15 or newer. The Mac binary is ad hoc signed and unnotarized. See <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker</a> for other platforms.</p>
 <p>Use only public files that fit in memory. Restart the server to pick up changes.</p>
+<h2 id="what-can-you-serve">What can you serve?</h2>
+<ul role="list">
+<li><strong>Landing page</strong> — Launch a product with a single <a href="https://github.com/slashml/blood-web/blob/main/examples/landing.html">HTML page</a> at <code>index.html</code>.</li>
+<li><strong>Marketing site</strong> — Add <code>pricing.html</code> and <code>customers.html</code> for <code>/pricing</code> and <code>/customers</code>. Share images and styles under <code>assets/</code>.</li>
+<li><strong>Ad campaigns</strong> — Send search ads to <code>/trial/?utm_source=search</code> and newsletter readers to <code>/demo/?utm_source=newsletter</code>. Give each offer its own <code>index.html</code> and track conversions in your analytics tool.</li>
+<li><strong>Documentation</strong> — Pair <code>install.html</code> with <code>install.md</code> so readers and agents can use the same <code>/install</code> URL.</li>
+</ul>
+<h3 id="try-all-four-in-one-folder">Try all four in one folder</h3>
+<p>Run these commands in a new directory. Each file is ready to serve as written. If you use a site generator, build your site first and point Blood Web at its output folder.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">mkdir</span> <span class="token parameter variable">-p</span> site/trial site/demo
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;&lt;h1&gt;Meet Orbit&lt;/h1&gt;&lt;a href=&quot;/pricing&quot;&gt;See plans&lt;/a&gt;&#x27;</span> <span class="token operator">&gt;</span> site/index.html
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;&lt;h1&gt;Plans&lt;/h1&gt;&lt;a href=&quot;/trial/&quot;&gt;Try Orbit free&lt;/a&gt;&#x27;</span> <span class="token operator">&gt;</span> site/pricing.html
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;&lt;h1&gt;Start a 14-day trial&lt;/h1&gt;&#x27;</span> <span class="token operator">&gt;</span> site/trial/index.html
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;&lt;h1&gt;Book a guided demo&lt;/h1&gt;&#x27;</span> <span class="token operator">&gt;</span> site/demo/index.html
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;&lt;h1&gt;Install Orbit&lt;/h1&gt;&#x27;</span> <span class="token operator">&gt;</span> site/install.html
+<span class="token builtin class-name">echo</span> <span class="token string">&#x27;# Install Orbit&#x27;</span> <span class="token operator">&gt;</span> site/install.md
+npx <span class="token parameter variable">--yes</span> @docsalot/blood-web serve ./site
+</code></pre></figure>
+<p>Open <a href="http://127.0.0.1:8080/">the landing page</a>, follow <strong>See plans</strong>, then <strong>Try Orbit free</strong>. Compare the <a href="http://127.0.0.1:8080/demo/?utm_source=newsletter">newsletter offer</a>. Open <a href="http://127.0.0.1:8080/install">the install guide</a> and run this in another terminal to see the Markdown version.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept: text/markdown&#x27;</span> http://127.0.0.1:8080/install
+</code></pre></figure>
+<p>To <a href="https://blood.docsalot.dev/self-hosting">deploy this example</a>, replace the sample files inside <code>examples/site/</code> in your fork with the contents of <code>site/</code>. Use <code>/install.md</code> for the static check and <code>/install</code> for the native check.</p>
 <h2 id="try-the-sample">Try the sample</h2>
 <p>With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/slashml/blood-web.git my-site
@@ -311,15 +333,59 @@ blood-web serve examples/site
 <p>Both markers receive the same value. Without the flag, the server leaves the markers untouched and the greeting route returns 404.</p>
 <h2 id="input-rules">Input rules</h2>
 <p>Use 1–64 ASCII letters, digits, hyphens or underscores. A matched name such as <code>bad.name</code> returns 400. Use the marker only in ordinary HTML text. There are no loops, conditionals or expression evaluation.</p>
-<p>See the <a href="#http-reference">HTTP reference</a> for cache behavior.</p></article></section><section data-page="self-hosting" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Deploy your site</h1><p class="desc">Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.</p><article><h2 id="docsalot-cloud">DocsAlot Cloud</h2>
+<p>See the <a href="#http-reference">HTTP reference</a> for cache behavior.</p></article></section><section data-page="self-hosting" data-tab="introduction" hidden><div class="crumb">Start here</div><h1>Deploy your site</h1><p class="desc">Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.</p><article><p>Choose <strong>Vercel</strong> for static pages such as a product launch. Choose <strong>Cloudflare Containers</strong> to run Blood Web itself, including HTML and Markdown at one URL, compression and verified asset caching.</p>
+<h2 id="preview-the-sample">Preview the sample</h2>
+<p><a href="https://github.com/slashml/blood-web/fork">Fork Blood Web</a>, replace <code>YOUR_USER</code> with your GitHub username and run these commands with Git and npm installed.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">git</span> clone https://github.com/YOUR_USER/blood-web.git
+<span class="token builtin class-name">cd</span> blood-web
+npx <span class="token parameter variable">--yes</span> @docsalot/blood-web serve ./examples/site
+</code></pre></figure>
+<p>Open <a href="http://127.0.0.1:8080/">the sample</a> and follow <strong>Shortcuts</strong>. Stop with Ctrl+C. Both tutorials use this folder. Keep the sample for the first deployment, then replace its contents with your built public files. Include <code>index.html</code> at the top level. Keep secrets and source files outside this folder.</p>
+<h2 id="deploy-to-vercel">Deploy to Vercel</h2>
+<ol role="list">
+<li>Open <a href="https://vercel.com/new">New Project</a>, select your team and import your GitHub fork. Grant Vercel access to the fork if it is missing.</li>
+<li>Keep the root directory at the repository root. Select <strong>Other</strong> for the framework preset. Leave build overrides off. The included <a href="https://github.com/slashml/blood-web/blob/main/vercel.json">vercel.json</a> copies <code>examples/site/</code> into <code>dist/</code> and publishes that folder.</li>
+<li>Click <strong>Deploy</strong>. Open the resulting URL and confirm the sample homepage loads. Replace the URL below with your deployment URL.</li>
+</ol>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">SITE</span><span class="token operator">=</span>https://your-project.vercel.app
+<span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> <span class="token string">&quot;<span class="token variable">$SITE</span>/shortcuts.html&quot;</span>
+<span class="token function">curl</span> <span class="token parameter variable">-fsSL</span> <span class="token string">&quot;<span class="token variable">$SITE</span>/shortcuts.md&quot;</span>
+</code></pre></figure>
+<p>Expect HTML first and Markdown starting with <code># URL shortcuts</code> second. Vercel serves the files directly. Use explicit extensions in links. If the homepage returns 404, check the root directory and confirm <code>examples/site/index.html</code> is committed. Push your changes to the production branch to update the site.</p>
+<p>For native routes on a Vercel domain, deploy the Cloudflare origin below first. Then <a href="https://github.com/slashml/blood-web/tree/main/deploy#use-vercel-with-a-live-blood-origin">configure the external rewrite</a> and repeat the native checks on the Vercel domain.</p>
+<h2 id="deploy-to-cloudflare-containers">Deploy to Cloudflare Containers</h2>
+<p>Use Node.js 24, Docker with Linux amd64 support and a <a href="https://developers.cloudflare.com/containers/get-started/">Containers-enabled Cloudflare account</a>. Review <a href="https://developers.cloudflare.com/containers/pricing/">pricing</a> before deploying. The Worker forwards requests to Blood Web on port 8080 inside the container.</p>
+<h3 id="1-choose-a-worker-name">1. Choose a Worker name</h3>
+<p>In the root <code>wrangler.jsonc</code>, change the top-level <code>name</code> from <code>blood-web</code> to a unique name such as <code>orbit-docs-demo</code>. Keep the class and binding names unchanged. Start Docker, then run these commands from the repository root in one terminal.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">docker</span> info
+<span class="token function">npm</span> ci <span class="token parameter variable">--prefix</span> deploy/cloudflare --ignore-scripts
+<span class="token assign-left variable">WRANGLER</span><span class="token operator">=</span>./deploy/cloudflare/node_modules/.bin/wrangler
+<span class="token string">&quot;<span class="token variable">$WRANGLER</span>&quot;</span> login
+<span class="token string">&quot;<span class="token variable">$WRANGLER</span>&quot;</span> <span class="token function">whoami</span>
+</code></pre></figure>
+<h3 id="2-check-and-publish">2. Check and publish</h3>
+<p>Confirm the account shown by <code>whoami</code>. Run the dry run first to check the Worker bundle. The second command builds and uploads the container and publishes the Worker.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token string">&quot;<span class="token variable">$WRANGLER</span>&quot;</span> deploy --dry-run --containers-rollout<span class="token operator">=</span>none
+<span class="token string">&quot;<span class="token variable">$WRANGLER</span>&quot;</span> deploy
+</code></pre></figure>
+<h3 id="3-verify-the-live-server">3. Verify the live server</h3>
+<p>Copy the HTTPS address Wrangler prints into <code>SITE</code> below. The first request may take longer while the container starts.</p>
+<figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token assign-left variable">SITE</span><span class="token operator">=</span>https://orbit-docs-demo.your-subdomain.workers.dev
+<span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token string">&quot;<span class="token variable">$SITE</span>/health&quot;</span>
+<span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token string">&quot;<span class="token variable">$SITE</span>/shortcuts&quot;</span>
+<span class="token function">curl</span> <span class="token parameter variable">-fsS</span> <span class="token parameter variable">-H</span> <span class="token string">&#x27;Accept: text/markdown&#x27;</span> <span class="token string">&quot;<span class="token variable">$SITE</span>/shortcuts&quot;</span>
+</code></pre></figure>
+<p>Expect <code>ok</code>, an HTML page and then Markdown. If you get a 503, check the container status in Cloudflare and run <code>&quot;$WRANGLER&quot; tail</code> while retrying the request. Confirm Docker built the image and the service listens on port 8080.</p>
+<h3 id="4-update-or-remove-the-example">4. Update or remove the example</h3>
+<p>Run <code>&quot;$WRANGLER&quot; deploy</code> again after editing files. To remove a test Worker, confirm its name and account before running <code>&quot;$WRANGLER&quot; delete</code>. Check the Containers dashboard and registry for remaining resources.</p>
+<p>For other hosts, see <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker and Cloud Run</a>.</p>
+<h2 id="docsalot-cloud">DocsAlot Cloud</h2>
 <p>DocsAlot hosts this site using Blood. For managed hosting of your own built docs folder, <a href="mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting">request access</a> with your public repository URL and preferred domain. Keep credentials out of the request.</p>
 <p>For a documentation site, the DocsAlot CLI can publish MDX directly. Start in the Blood Web repository and preview the starter.</p>
 <figure><figcaption>Bash</figcaption><pre class="language-bash"><code class="language-bash"><span class="token function">npm</span> <span class="token function">install</span> <span class="token parameter variable">-g</span> docsalot-cli
 docsalot docs preview <span class="token parameter variable">--dir</span> examples/docs <span class="token parameter variable">--port</span> <span class="token number">41329</span>
 </code></pre></figure>
 <p>Open <a href="http://127.0.0.1:41329/">your preview</a>. Edit the guides, then follow the <a href="https://github.com/slashml/blood-web/tree/main/deploy#docsalot-cloud">create, push and publish steps</a>. The CLI publishes MDX documentation. Native hosting for a built directory requires separate activation.</p>
-<h2 id="other-providers">Other providers</h2>
-<p>Run the native server on <a href="https://github.com/slashml/blood-web/tree/main/deploy#cloudflare-containers">Cloudflare Containers</a>, <a href="https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host">Docker or Cloud Run</a>. Use <a href="https://github.com/slashml/blood-web/tree/main/deploy#vercel">Vercel</a> for a static export or forward requests to an existing Blood server.</p>
 <h2 id="private-linux-preview">Private Linux preview</h2>
 <p>Blood Web is experimental and binds to loopback by default. It has no built-in authentication or TLS. Keep the listener private and serve only content suitable for every user on that machine.</p>
 <h3 id="start-on-the-server">Start on the server</h3>
