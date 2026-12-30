@@ -39,6 +39,36 @@ The first run uses curl and tar to download the native binary, verify its SHA-25
 
 Use only public files that fit in memory. Restart the server to pick up changes.
 
+## What can you serve?
+
+- **Landing page** — Launch a product with a single [HTML page](https://github.com/slashml/blood-web/blob/main/examples/landing.html) at `index.html`.
+- **Marketing site** — Add `pricing.html` and `customers.html` for `/pricing` and `/customers`. Share images and styles under `assets/`.
+- **Ad campaigns** — Send search ads to `/trial/?utm_source=search` and newsletter readers to `/demo/?utm_source=newsletter`. Give each offer its own `index.html` and track conversions in your analytics tool.
+- **Documentation** — Pair `install.html` with `install.md` so readers and agents can use the same `/install` URL.
+
+### Try all four in one folder
+
+Run these commands in a new directory. Each file is ready to serve as written. If you use a site generator, build your site first and point Blood Web at its output folder.
+
+```bash
+mkdir -p site/trial site/demo
+echo '<h1>Meet Orbit</h1><a href="/pricing">See plans</a>' > site/index.html
+echo '<h1>Plans</h1><a href="/trial/">Try Orbit free</a>' > site/pricing.html
+echo '<h1>Start a 14-day trial</h1>' > site/trial/index.html
+echo '<h1>Book a guided demo</h1>' > site/demo/index.html
+echo '<h1>Install Orbit</h1>' > site/install.html
+echo '# Install Orbit' > site/install.md
+npx --yes @docsalot/blood-web serve ./site
+```
+
+Open [the landing page](http://127.0.0.1:8080/), follow **See plans**, then **Try Orbit free**. Compare the [newsletter offer](http://127.0.0.1:8080/demo/?utm_source=newsletter). Open [the install guide](http://127.0.0.1:8080/install) and run this in another terminal to see the Markdown version.
+
+```bash
+curl -fsS -H 'Accept: text/markdown' http://127.0.0.1:8080/install
+```
+
+To [deploy this example](https://blood.docsalot.dev/self-hosting), replace the sample files inside `examples/site/` in your fork with the contents of `site/`. Use `/install.md` for the static check and `/install` for the native check.
+
 ## Try the sample
 
 With Git and the CLI installed, run these commands in a new terminal. Stop any server already using port 8080 first.
@@ -182,6 +212,80 @@ See the [HTTP reference](https://blood.docsalot.dev/http-reference.md) for cache
 
 Publish with DocsAlot Cloud or run Blood Web on your own infrastructure.
 
+Choose **Vercel** for static pages such as a product launch. Choose **Cloudflare Containers** to run Blood Web itself, including HTML and Markdown at one URL, compression and verified asset caching.
+
+## Preview the sample
+
+[Fork Blood Web](https://github.com/slashml/blood-web/fork), replace `YOUR_USER` with your GitHub username and run these commands with Git and npm installed.
+
+```bash
+git clone https://github.com/YOUR_USER/blood-web.git
+cd blood-web
+npx --yes @docsalot/blood-web serve ./examples/site
+```
+
+Open [the sample](http://127.0.0.1:8080/) and follow **Shortcuts**. Stop with Ctrl+C. Both tutorials use this folder. Keep the sample for the first deployment, then replace its contents with your built public files. Include `index.html` at the top level. Keep secrets and source files outside this folder.
+
+## Deploy to Vercel
+
+1. Open [New Project](https://vercel.com/new), select your team and import your GitHub fork. Grant Vercel access to the fork if it is missing.
+2. Keep the root directory at the repository root. Select **Other** for the framework preset. Leave build overrides off. The included [vercel.json](https://github.com/slashml/blood-web/blob/main/vercel.json) copies `examples/site/` into `dist/` and publishes that folder.
+3. Click **Deploy**. Open the resulting URL and confirm the sample homepage loads. Replace the URL below with your deployment URL.
+
+```bash
+SITE=https://your-project.vercel.app
+curl -fsSL "$SITE/shortcuts.html"
+curl -fsSL "$SITE/shortcuts.md"
+```
+
+Expect HTML first and Markdown starting with `# URL shortcuts` second. Vercel serves the files directly. Use explicit extensions in links. If the homepage returns 404, check the root directory and confirm `examples/site/index.html` is committed. Push your changes to the production branch to update the site.
+
+For native routes on a Vercel domain, deploy the Cloudflare origin below first. Then [configure the external rewrite](https://github.com/slashml/blood-web/tree/main/deploy#use-vercel-with-a-live-blood-origin) and repeat the native checks on the Vercel domain.
+
+## Deploy to Cloudflare Containers
+
+Use Node.js 24, Docker with Linux amd64 support and a [Containers-enabled Cloudflare account](https://developers.cloudflare.com/containers/get-started/). Review [pricing](https://developers.cloudflare.com/containers/pricing/) before deploying. The Worker forwards requests to Blood Web on port 8080 inside the container.
+
+### 1. Choose a Worker name
+
+In the root `wrangler.jsonc`, change the top-level `name` from `blood-web` to a unique name such as `orbit-docs-demo`. Keep the class and binding names unchanged. Start Docker, then run these commands from the repository root in one terminal.
+
+```bash
+docker info
+npm ci --prefix deploy/cloudflare --ignore-scripts
+WRANGLER=./deploy/cloudflare/node_modules/.bin/wrangler
+"$WRANGLER" login
+"$WRANGLER" whoami
+```
+
+### 2. Check and publish
+
+Confirm the account shown by `whoami`. Run the dry run first to check the Worker bundle. The second command builds and uploads the container and publishes the Worker.
+
+```bash
+"$WRANGLER" deploy --dry-run --containers-rollout=none
+"$WRANGLER" deploy
+```
+
+### 3. Verify the live server
+
+Copy the HTTPS address Wrangler prints into `SITE` below. The first request may take longer while the container starts.
+
+```bash
+SITE=https://orbit-docs-demo.your-subdomain.workers.dev
+curl -fsS "$SITE/health"
+curl -fsS "$SITE/shortcuts"
+curl -fsS -H 'Accept: text/markdown' "$SITE/shortcuts"
+```
+
+Expect `ok`, an HTML page and then Markdown. If you get a 503, check the container status in Cloudflare and run `"$WRANGLER" tail` while retrying the request. Confirm Docker built the image and the service listens on port 8080.
+
+### 4. Update or remove the example
+
+Run `"$WRANGLER" deploy` again after editing files. To remove a test Worker, confirm its name and account before running `"$WRANGLER" delete`. Check the Containers dashboard and registry for remaining resources.
+
+For other hosts, see [Docker and Cloud Run](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host).
+
 ## DocsAlot Cloud
 
 DocsAlot hosts this site using Blood. For managed hosting of your own built docs folder, [request access](mailto:faizank@docsalot.dev?subject=Blood%20Web%20hosting) with your public repository URL and preferred domain. Keep credentials out of the request.
@@ -194,10 +298,6 @@ docsalot docs preview --dir examples/docs --port 41329
 ```
 
 Open [your preview](http://127.0.0.1:41329/). Edit the guides, then follow the [create, push and publish steps](https://github.com/slashml/blood-web/tree/main/deploy#docsalot-cloud). The CLI publishes MDX documentation. Native hosting for a built directory requires separate activation.
-
-## Other providers
-
-Run the native server on [Cloudflare Containers](https://github.com/slashml/blood-web/tree/main/deploy#cloudflare-containers), [Docker or Cloud Run](https://github.com/slashml/blood-web/tree/main/deploy#docker-or-a-container-host). Use [Vercel](https://github.com/slashml/blood-web/tree/main/deploy#vercel) for a static export or forward requests to an existing Blood server.
 
 ## Private Linux preview
 
